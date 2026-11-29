@@ -27,7 +27,7 @@ Develop a collaborative movie discovery and recommendation platform that combine
 - Taste Fusion
 - Fairness-Aware Recommendation Engine
 - Consensus Repair
-- Group Memory
+- Group Mem
 
 ## Mandatory Technical Requirements
 
