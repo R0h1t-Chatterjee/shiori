@@ -1,14 +1,45 @@
-# Compiled class file
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+**/application-local.properties
+**/application-local.yml
+**/application-local.yaml
+
+# Java and Maven
+**/target/
 *.class
 
-# Log file
+# React and Node.js
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Logs
 *.log
+logs/
+
+# Operating system
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.swp
 
 # BlueJ files
 *.ctxt
-
-# Mobile Tools for Java (J2ME)
-.mtj.tmp/
 
 # Package Files #
 *.jar
