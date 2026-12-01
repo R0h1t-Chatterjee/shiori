@@ -43,6 +43,7 @@ The project is currently under active development.
 - Shreejit Mondal
 - Rohit Chatterjee
 - Soumyadeep Santra
+- Samriddha
 
 ## Contributing
 
