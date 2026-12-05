@@ -25,7 +25,7 @@ SHIORI helps individuals and groups discover movies based on personal preference
 | Layer           | Technology                              |
 | --------------- | --------------------------------------- |
 | Frontend        | React                                   |
-| Backend         | Java, Spring Boot                       |
+| Backend         | Java 25 (LTS), Spring Boot              |
 | Build Tool      | Maven                                   |
 | Database        | MySQL                                   |
 | Communication   | REST API                                |
