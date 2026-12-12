@@ -51,7 +51,7 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(
-                "https://shiori-gamma.vercel.app"
+                "https://shiori.cinema-labs.workers.dev"
         ));
 
         configuration.setAllowedMethods(List.of(
