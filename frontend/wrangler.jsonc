@@ -1,8 +1,19 @@
 {
   "name": "shiori",
+  "main": "./worker.mjs",
   "compatibility_date": "2026-12-12",
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*"]
+  },
+  "vpc_services": [
+    {
+      "binding": "SHIORI_BACKEND",
+      "service_id": "01a26bd8-0cf6-77b0-b0bd-661ac49618a9"
+    }
+  ]
 }
