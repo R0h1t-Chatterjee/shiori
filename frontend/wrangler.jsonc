@@ -2,8 +2,14 @@
   "name": "shiori",
   "main": "./worker.mjs",
   "compatibility_date": "2026-12-12",
+  "compatibility_flags": [
+    "fetch_redirect_error"
+  ],
   "workers_dev": true,
   "preview_urls": false,
+  "secrets": {
+    "required": ["TMDB_API_KEY"]
+  },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
