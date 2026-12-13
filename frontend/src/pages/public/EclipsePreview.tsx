@@ -179,7 +179,7 @@ export default function EclipsePreview() {
         <p>The production landing does not mount this experiment.</p>
       </section>
       <AuthDialog
-        mode={auth === "qr" ? "signin" : auth}
+        mode={auth === "passkey" ? "signin" : auth}
         {...(auth ? { previewView: auth } : {})}
         onPreviewView={setAuth}
         onPreviewDismiss={() => setAuth(null)}

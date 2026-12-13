@@ -136,13 +136,20 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 
 | Path | Responsibility and architectural reason |
 |---|---|
-| [features/auth/AuthDialog.tsx](../frontend/src/features/auth/AuthDialog.tsx) | URL-mode dialog, transition orchestration, focus/lifecycle and QR view coordination |
+| [features/auth/AuthDialog.tsx](../frontend/src/features/auth/AuthDialog.tsx) | URL-mode dialog, transition orchestration, focus/lifecycle and passkey panel coordination |
 | [features/auth/AuthGlass.tsx](../frontend/src/features/auth/AuthGlass.tsx) | Natural-content matte shell, bounded outer-size animation and inert outgoing content; former optics retired |
 | [features/auth/auth.motion.ts](../frontend/src/features/auth/auth.motion.ts) | Coalesced natural-height animation owner/cleanup and numeric phone-context detection; no validation or service authority |
 | [features/auth/AuthForm.tsx](../frontend/src/features/auth/AuthForm.tsx) | Member forms and exported AdminAuthForm; shared controls retain separate admin service methods |
-| [features/auth/QrSignIn.tsx](../frontend/src/features/auth/QrSignIn.tsx) | Server-driven challenge/status/countdown UI plus explicitly isolated DEV visual preview |
-| [features/auth/auth.types.ts](../frontend/src/features/auth/auth.types.ts) | AuthAdapter, member/admin session, identifier, reset/MFA and QR internal contracts |
-| [features/auth/auth.service.ts](../frontend/src/features/auth/auth.service.ts) | Unconfigured-by-default adapter, sanitized feedback and fresh-session completion/navigation |
+| [features/auth/PasskeyPanel.tsx](../frontend/src/features/auth/PasskeyPanel.tsx) | ECLIPSE passkey reveal panel connected to the native WebAuthn authentication controller and password fallback |
+| [features/auth/passkeyParticles.ts](../frontend/src/features/auth/passkeyParticles.ts) | Seeded bounded particle geometry and reversible progress calculation |
+| [tests/passkey-particles.test.ts](../frontend/tests/passkey-particles.test.ts) | Deterministic geometry and progress regression tests |
+| [tests/passkey-lifecycle.test.ts](../frontend/tests/passkey-lifecycle.test.ts) | Component-hook doubles for animation reversal, visibility, resize, reduced motion, cleanup and active WebAuthn abort |
+| [features/auth/passkey.ts](../frontend/src/features/auth/passkey.ts) | Native WebAuthn capability check, JSON parsing/serialization fallbacks, shared base64url/descriptor validators, 10-state passkey sign-in controller and injectable adapter |
+| [features/auth/passkeyManagement.ts](../frontend/src/features/auth/passkeyManagement.ts) | R04 native WebAuthn registration parsing/serialization, 11-state enrollment/credential-management controller, step-up reauth and injectable adapter boundary |
+| [tests/passkey.test.ts](../frontend/tests/passkey.test.ts) | WebAuthn sign-in capability, serialization, state machine, cancellation, stale-response and session-authority regressions |
+| [tests/passkey-management.test.tsx](../frontend/tests/passkey-management.test.tsx) | R04 registration validation/serialization, 11-state enrollment/rename/revoke/reauth lifecycle, lockout protection, account isolation and AURA profile rendering tests |
+| [features/auth/auth.types.ts](../frontend/src/features/auth/auth.types.ts) | AuthAdapter (with optional passkey and passkeyManagement boundaries), member/admin session, identifier and reset/MFA internal contracts |
+| [features/auth/auth.service.ts](../frontend/src/features/auth/auth.service.ts) | Unconfigured-by-default adapter, sanitized feedback and fresh-session completion/navigation (rejecting admin on member flows) |
 | [features/auth/auth.validation.ts](../frontend/src/features/auth/auth.validation.ts) | Country-aware E.164 parsing, email/password/confirmation/terms format validation; not ownership verification |
 | [features/auth/auth.hooks.ts](../frontend/src/features/auth/auth.hooks.ts) | Runtime reduced motion, debouncing and cancellable/pending auth action lifecycle |
 
@@ -172,8 +179,9 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 | Path | Responsibility and architectural reason |
 |---|---|
 | [features/app/AppContext.tsx](../frontend/src/features/app/AppContext.tsx) | Scoped member/profile/preferences and global overlay entry points for shell consumers |
-| [features/app/app.services.ts](../frontend/src/features/app/app.services.ts) | Injected account/personal adapters, identity checks, durable write ordering and session invalidation |
-| [features/app/UtilityOverlay.tsx](../frontend/src/features/app/UtilityOverlay.tsx) | Profile/DNA view and honest notification/AI Concierge interfaces; real logout only through adapter |
+| [features/app/app.services.ts](../frontend/src/features/app/app.services.ts) | Injected account/personal/passkey-management adapters, identity checks, durable write ordering and session invalidation |
+| [features/app/UtilityOverlay.tsx](../frontend/src/features/app/UtilityOverlay.tsx) | Profile/account security overlay (`PasskeyManagementSection`), DNA view and honest notification/AI Concierge interfaces; real logout only through adapter |
+| [features/app/PasskeyManagementSection.tsx](../frontend/src/features/app/PasskeyManagementSection.tsx) | Accessible AURA account passkey list, enrollment, rename, confirmation/reauth-gated revocation and fail-closed unavailable states |
 | [features/home/FeaturedSpotlight.tsx](../frontend/src/features/home/FeaturedSpotlight.tsx) | Manual catalogue spotlight, metadata/actions, indicators and artwork theme selection |
 | [features/home/RecommendationShelf.tsx](../frontend/src/features/home/RecommendationShelf.tsx) | Reusable shelf loading/error/empty states and app cards |
 | [features/home/home.model.ts](../frontend/src/features/home/home.model.ts) | Supported DNA discovery filters, deterministic ranking and adjacent-shelf deduplication |
@@ -210,7 +218,7 @@ All paths are under `frontend/src/styles/`. These are active imports/feature sty
 | [intro-loader.css](../frontend/src/styles/intro-loader.css) | Panel-grid entrance and reduced-motion alternative |
 | [hero-scene.css](../frontend/src/styles/hero-scene.css) | Canvas/fallback layering, pointer glyph field and readable hero overlays |
 | [pane-button.css](../frontend/src/styles/pane-button.css) | Amber/platinum tile expansion, focus and reduced motion |
-| [auth.css](../frontend/src/styles/auth.css) | Scoped PRISM V3 matte dialog, natural overflow, native selects, validation, QR and restricted cyan accent |
+| [auth.css](../frontend/src/styles/auth.css) | Scoped PRISM V3 matte dialog, natural overflow, native selects, validation, passkey reveal and restricted cyan accent |
 | [eclipse.css](../frontend/src/styles/eclipse.css) | Landing helix/static composition, restrained parallax, DEV dissolve and preview surfaces |
 | [onboarding.css](../frontend/src/styles/onboarding.css) | Four-act full-screen scenes, cards, navigation, DNA visualization and fallback layouts |
 | [optical-glass.css](../frontend/src/styles/optical-glass.css) | Shared AURA materials, specular surfaces and CSS/forced-color fallbacks |
@@ -239,7 +247,8 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 | [tests/aura.services.test.ts](../frontend/tests/aura.services.test.ts) | Account identity, personal-action ordering, logout and mismatch invalidation fixtures |
 | [tests/aura.markup.test.tsx](../frontend/tests/aura.markup.test.tsx) | Blind Mode privacy, link/current-page semantics and honest Home boundaries |
 | [tests/eclipse.test.tsx](../frontend/tests/eclipse.test.tsx) | Bounded continuous helix/dither, catalogue deduplication and retained auth validation/static semantics |
-| [tests/eclipse.lifecycle.test.ts](../frontend/tests/eclipse.lifecycle.test.ts) | Current-source hook/handler harness for stable glass observation, auth-preview reopen, QR fallback and transition cancellation; not browser acceptance |
+| [tests/prism-member.test.ts](../frontend/tests/prism-member.test.ts) | Member credential validation and asynchronous request cancellation regression tests |
+| [tests/eclipse.lifecycle.test.ts](../frontend/tests/eclipse.lifecycle.test.ts) | Current-source hook/handler harness for stable glass observation, auth-preview reopen, passkey fallback and transition cancellation; not browser acceptance |
 | [tests/phantom-waterline.test.tsx](../frontend/tests/phantom-waterline.test.tsx) | Reference constants, arc/pool/zoom/rebase/inertia, real artwork mapping, spring/drop/ripple/section math and static semantic links |
 | [tests/phantom.lifecycle.test.ts](../frontend/tests/phantom.lifecycle.test.ts) | Actual controller with DOM/clock doubles: focus identity, gestures/cancel/hold/touch, finite RAF, failures, suspension and cleanup |
 | [tests/r03-layout-motion.test.tsx](../frontend/tests/r03-layout-motion.test.tsx) | Auth disclosure/size/runtime-motion-hook and caption measured overflow/line-expansion/reduced-motion/cleanup regressions; not rendered layout |

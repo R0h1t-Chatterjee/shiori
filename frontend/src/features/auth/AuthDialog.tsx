@@ -7,7 +7,7 @@ import SentinelAuth from "./sentinel/SentinelAuth";
 import type { AdminCategory } from "./sentinel/sentinel.service";
 import type { TransitionPhase } from "./AuthGlass";
 import { AuthGlass } from "./AuthGlass";
-import { QrSignIn, QrSignInPreview } from "./QrSignIn";
+import { PasskeyPanel } from "./PasskeyPanel";
 import { useReducedMotion } from "./auth.hooks";
 import { resumeMemberSession } from "./auth.service";
 import type { AuthDraft, AuthFormMode, AuthView } from "./auth.types";
@@ -31,9 +31,9 @@ const COPY: Record<AuthView, { title: string; subtitle: string }> = {
     title: "A fresh start.",
     subtitle: "Choose a new password for your account.",
   },
-  qr: {
-    title: "Your phone. Your approval.",
-    subtitle: "Continue on this browser with a secure sign-in request.",
+  passkey: {
+    title: "Your passkey.",
+    subtitle: "A secure way to sign in on a compatible device.",
   },
   admin: {
     title: "Control Room.",
@@ -68,6 +68,8 @@ export default function AuthDialog({
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const passkeySource = useRef<DOMRect | null>(null);
+  const passkeyAnchor = useRef<HTMLButtonElement | null>(null);
   const restoreFrame = useRef(0);
   const dismissTimer = useRef<number | undefined>(undefined);
   const dismissing = useRef(false);
@@ -77,14 +79,14 @@ export default function AuthDialog({
   const titleId = useId();
   const descriptionId = useId();
 
-  const [qrOpen, setQrOpen] = useState(false);
-  const [preview, setPreview] = useState(false);
+  const [passkeyRequested, setPasskeyRequested] = useState(false);
   const [previewFeedback, setPreviewFeedback] = useState<
     "pending" | "long-error" | null
   >(null);
   const [view, setView] = useState<AuthView>(mode ?? "signin");
   const displayed = useRef<AuthView>(mode ?? "signin");
   const [phase, setPhase] = useState<TransitionPhase>("idle");
+  const switching = useRef(false);
 
   const [draft, setDraft] = useState<AuthDraft>({
     fullName: "",
@@ -94,12 +96,11 @@ export default function AuthDialog({
     country: "IN",
   });
 
+  const passkeyOpen = mode === "signin" && passkeyRequested && !(import.meta.env.DEV && previewView);
   const requested: AuthView =
     import.meta.env.DEV && previewView
       ? previewView
-      : mode === "signin" && qrOpen
-        ? "qr"
-        : (mode ?? "signin");
+      : (mode ?? "signin");
 
   const open = mode !== null;
   const active = open && !closing && phase === "idle" && requested === view;
@@ -107,8 +108,7 @@ export default function AuthDialog({
   const copy = COPY[view];
 
   useEffect(() => {
-    setQrOpen(false);
-    setPreview(false);
+    setPasskeyRequested(false);
   }, [mode]);
 
   useEffect(() => {
@@ -124,6 +124,7 @@ export default function AuthDialog({
     const element = dialog.current;
 
     if (!mode || !element) {
+      switching.current = false;
       setPhase("idle");
       return;
     }
@@ -134,14 +135,18 @@ export default function AuthDialog({
       !element.open ||
       reduced ||
       realmChange ||
-      requested === displayed.current
+      (requested === displayed.current && !switching.current)
     ) {
+      switching.current = false;
       displayed.current = requested;
       setView(requested);
       setPhase("idle");
       return;
     }
 
+    const memberSwitch = (requested === "signin" || requested === "signup") &&
+      (displayed.current === "signin" || displayed.current === "signup");
+    switching.current = memberSwitch;
     setPhase("exit");
     closeButton.current?.focus({ preventScroll: true });
 
@@ -149,15 +154,16 @@ export default function AuthDialog({
       displayed.current = requested;
       setView(requested);
       setPhase("enter");
-    }, 120);
+    }, memberSwitch ? 850 : 120);
 
     const finish = window.setTimeout(() => {
       setPhase("idle");
+      switching.current = false;
 
       if (dialog.current?.open) {
         heading.current?.focus({ preventScroll: true });
       }
-    }, 240);
+    }, memberSwitch ? 1700 : 240);
 
     return () => {
       window.clearTimeout(swap);
@@ -281,13 +287,17 @@ export default function AuthDialog({
   }
 
   function switchRoute(path: string) {
-    setQrOpen(false);
-    setPreview(false);
+    setPasskeyRequested(false);
 
     navigate(path, {
       replace: true,
       state: { authModal: modalOrigin(location.state) },
     });
+  }
+
+  function returnFromPasskey() {
+    setPasskeyRequested(false);
+    requestAnimationFrame(() => passkeyAnchor.current?.focus({ preventScroll: true }));
   }
 
   function trapTab(event: KeyboardEvent<HTMLDialogElement>) {
@@ -334,7 +344,14 @@ export default function AuthDialog({
     draft,
     onDraftChange: patchDraft,
     onForgot: () => switchRoute("/forgot-password"),
-    onQr: () => setQrOpen(true),
+    onPasskey: (source: DOMRect, element: HTMLButtonElement) => {
+      passkeySource.current = source;
+      passkeyAnchor.current = element;
+      setPasskeyRequested(true);
+    },
+    onPasskeyAnchor: (element: HTMLButtonElement | null) => {
+      passkeyAnchor.current = element;
+    },
     preview: import.meta.env.DEV && Boolean(previewView),
     previewFeedback,
   };
@@ -346,6 +363,7 @@ export default function AuthDialog({
       data-view={view}
       data-admin={isAdmin}
       data-sentinel-category={isAdmin?adminCategory:undefined}
+      data-passkey-open={passkeyOpen ? "true" : undefined}
       data-closing={closing}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
@@ -365,14 +383,14 @@ export default function AuthDialog({
         <span aria-hidden="true">×</span>
       </button>
 
-      <AuthGlass view={view} phase={phase} reduced={reduced}>
+      <AuthGlass view={view} phase={phase} reduced={reduced} target={requested} switching={switching.current}>
         {import.meta.env.DEV && previewView && onPreviewView && (
           <nav
             className="prism-demo-controls"
             aria-label="Development authentication states"
           >
             {(
-              ["signin", "signup", "qr", "forgot", "reset", "admin"] as const
+              ["signin", "signup", "passkey", "forgot", "reset", "admin"] as const
             ).map((next) => (
               <button
                 key={next}
@@ -414,7 +432,7 @@ export default function AuthDialog({
             </button>
           </nav>
         )}
-        <header className="prism-head">
+        <div className="prism-main"><header className="prism-head">
           <p className="prism-emblem">
             <span aria-hidden="true">栞</span>
             SHIORI{" "}
@@ -430,35 +448,27 @@ export default function AuthDialog({
           <p id={descriptionId}>{copy.subtitle}</p>
         </header>
 
-        {view === "qr" ? (
+        {passkeyOpen ? (
           <>
-            {import.meta.env.DEV && (preview || previewView === "qr") ? (
-              <QrSignInPreview
-                active={active}
-                onUsePassword={() => {
-                  setQrOpen(false);
-                  if (import.meta.env.DEV) onPreviewView?.("signin");
-                }}
+            <div className="prism-passkey-underlay" aria-hidden="true" inert>
+              <AuthForm
+                key={`passkey-anchor:${location.search}`}
+                mode="signin"
+                {...sharedFormProps}
+                active={false}
               />
-            ) : (
-              <QrSignIn
-                active={active}
-                onUsePassword={() => setQrOpen(false)}
-              />
-            )}
-
-            {import.meta.env.DEV && (
-              <button
-                type="button"
-                className="prism-text-button prism-preview-toggle"
-                aria-pressed={preview}
-                onClick={() => setPreview((value) => !value)}
-              >
-                {preview
-                  ? "Return to connected QR sign-in"
-                  : "Preview QR states without authentication"}
-              </button>
-            )}
+            </div>
+            <PasskeyPanel
+              source={passkeySource.current}
+              anchorRef={passkeyAnchor}
+              reduced={reduced}
+              active={active}
+              onBack={returnFromPasskey}
+            />
+          </>
+        ) : view === "passkey" ? (
+          <>
+            <PasskeyPanel source={passkeySource.current} reduced={reduced} active={active} preview={import.meta.env.DEV && Boolean(previewView)} onBack={() => { setPasskeyRequested(false); if (import.meta.env.DEV) onPreviewView?.("signin"); }} />
           </>
         ) : view === "admin" ? (
           <SentinelAuth key={`sentinel:${location.pathname}`} active={active} reduced={reduced} preview={import.meta.env.DEV && Boolean(previewView)} onCategory={setAdminCategory}/>
@@ -470,29 +480,30 @@ export default function AuthDialog({
           />
         )}
 
-        {!isAdmin && (
+        </div>{!isAdmin && (
           <nav className="prism-mode-navigation" aria-label="Authentication">
-            {view === "signin" || view === "qr" ? (
+            {view === "signin" || view === "passkey" ? (
               <>
-                <span>New to SHIORI?</span>
+                <span className="prism-invitation-title">New to SHIORI?</span>
+                <span className="prism-invitation-copy">Bring your people together for the next great movie night.</span>
                 <Link
                   to="/register"
                   replace
                   state={{ authModal: modalOrigin(location.state) }}
-                  onClick={() => setQrOpen(false)}
+                  onClick={() => setPasskeyRequested(false)}
                 >
-                  Create an account
+                  Create an account →
                 </Link>
               </>
             ) : (
-              <Link
+              <><span className="prism-invitation-title">Welcome back.</span><span className="prism-invitation-copy">Your cinema and your people are waiting.</span><Link
                 to="/login"
                 replace
                 state={{ authModal: modalOrigin(location.state) }}
-                onClick={() => setQrOpen(false)}
+                onClick={() => setPasskeyRequested(false)}
               >
                 ← Back to sign in
-              </Link>
+              </Link></>
             )}
           </nav>
         )}

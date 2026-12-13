@@ -24,7 +24,7 @@ function harness(kind:"auth"|"room",adapter:Record<string,any>,initial:Record<st
   const source=new Bun.Transpiler({loader:"tsx",tsconfig:{compilerOptions:{jsx:"react"}}}).transformSync(readFileSync(new URL(`../src/features/auth/sentinel/${filename}.tsx`,import.meta.url),"utf8"))
     .replace(/^import[\s\S]*?from\s+["'][^"']+["'];?\s*/gm,"").replace(/^import\s*["'][^"']+["'];?\s*/gm,"").replace(`export default function ${filename}`,`function ${filename}`).replaceAll("import.meta.env.DEV","true");
   const component=new Function("React","useEffect","useRef","useState","useLocation","useNavigate","Link","publicAuthError","administratorIdValid","sentinel","SentinelProblem",`${source};return ${filename};`)
-    ({createElement},useEffect,useRef,useState,()=>({pathname:"/admin/login"}),()=>navigate,"Link",(e:unknown)=>e instanceof Error?e.message:"Error",administratorIdValid,adapter,SentinelProblem);
+    ({createElement},useEffect,useRef,useState,()=>({pathname:initial.pathname??"/admin/login"}),()=>navigate,"Link",(e:unknown)=>e instanceof Error?e.message:"Error",administratorIdValid,adapter,SentinelProblem);
   const render=()=>{let guard=0;do{if(++guard>50)throw Error("Render did not settle");dirty=false;cursor=0;tree=component(props);pending.splice(0).forEach(fn=>fn());}while(dirty);};
   const nodes=(node:any=tree):Node[]=>{if(Array.isArray(node))return node.flatMap(v=>nodes(v));if(!node||typeof node!=="object"||!("type"in node))return [];return[node,...node.children.flatMap((child:any)=>nodes(child))];};
   render();
@@ -56,6 +56,16 @@ function credentials(h:ReturnType<typeof harness>) {
   h.change(n=>n.props.name==="password","An individual fixture passphrase");h.submit();
 }
 describe("SENTINEL actual component security lifecycle",()=>{
+  test("enrollment requires matching 15-character password before calling the service",async()=>{
+    const f=fake();let calls=0;f.adapter.startEnrollment=async()=>{calls++;return {challengeId:"challenge",expiresAt:"2100-01-01T00:00:00Z",manualSecret:"TEST",modules:[]};};
+    const h=harness("auth",f.adapter,{pathname:"/admin/enroll",reduced:true});
+    try{
+      h.change(n=>n.props.name==="invitationToken","test-token");
+      h.change(n=>n.props.name==="password","short");h.change(n=>n.props.name==="confirmation","short");h.submit();await h.flush();expect(calls).toBe(0);
+      h.change(n=>n.props.name==="password","a sufficiently long password");h.change(n=>n.props.name==="confirmation","different long password");h.submit();await h.flush();expect(calls).toBe(0);expect(h.nodes().some(n=>n.props.role==="alert")).toBe(true);
+      h.change(n=>n.props.name==="confirmation","a sufficiently long password");h.submit();await h.flush();expect(calls).toBe(1);expect(h.navigations).toEqual([]);
+    }finally{h.close();}
+  });
   test("category selection synchronizes accent state and is sent as a credential hint only",async()=>{
     const f=fake(),categories:string[]=[],h=harness("auth",f.adapter,{reduced:true,onCategory:(value:string)=>categories.push(value)});
     try{

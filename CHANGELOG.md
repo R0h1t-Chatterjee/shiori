@@ -12,6 +12,10 @@ No formal project release has been recorded. This file starts with the current w
 
 ### Added
 
+- R04 passkey enrollment and credential management: injectable `PasskeyManagementAdapter`, typed 11-state registration and management controller (`passkeyManagement.ts`), native `PublicKeyCredential.parseCreationOptionsFromJSON()` / `toJSON()` feature detection with unpadded RFC 4648 base64url fallbacks, AURA profile overlay integration (`PasskeyManagementSection.tsx` inside `UtilityOverlay.tsx`) with inline confirmation, step-up recent-authentication prompts and lockout messaging, R03 contract consistency fixes, plus isolated unit/lifecycle and Chromium virtual-authenticator verification. Production backend WebAuthn endpoints remain unconfigured.
+
+- R03 native WebAuthn passkey frontend engineering: injectable `PasskeyAdapter` on `AuthAdapter`, strict `PublicKeyCredential.parseRequestOptionsFromJSON()` / `toJSON()` feature detection with RFC 4648 base64url fallback helpers, a 10-state passkey controller with `AbortController`/generation cancellation and stale-response rejection, authoritative member-session verification rejecting admin sessions, `PasskeyPanel` controller integration, and dedicated WebAuthn/lifecycle regressions. Production backend WebAuthn integration remains unconfigured.
+
 - SENTINEL dedicated SUPER_ADMIN/MODERATOR realm, additive V2 schema, secure IDs, mandatory encrypted RFC6238 TOTP, one-time enrollment/recovery, explicit console provisioning and role/CSRF/version/expiry-protected sessions. Shared Neon remains untouched.
 
 - Real administrative HTTP adapter, PRISM category/ID/MFA/enrollment/recovery interfaces and minimal server-verified Control Room; isolated PostgreSQL/HTTP and frontend lifecycle regressions plus operator/threat documentation.
@@ -46,6 +50,8 @@ No formal project release has been recorded. This file starts with the current w
 - Reconciled documentation with the actual AURA shell, catalogue, incomplete Spring Boot bootstrap and legacy database configuration.
 
 ### Removed
+
+- Obsolete proprietary member QR sign-in component (`QrSignIn.tsx`), `AuthAdapter.qr` contract, QR challenge types, and QR-only styles after auditing all references; SENTINEL TOTP enrollment QR remains intact.
 
 - Unreferenced pre-AURA `MemberHomeBoundary` export from the onboarding page; live routes use the existing guarded AppShell. No existing file, adapter, preview, fallback, dependency or backend implementation was removed.
 

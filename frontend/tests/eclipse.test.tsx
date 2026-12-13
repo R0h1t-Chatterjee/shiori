@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AuthGlass } from "../src/features/auth/AuthGlass";
 import { AuthForm } from "../src/features/auth/AuthForm";
-import { QrSignInPreview } from "../src/features/auth/QrSignIn";
+import { PasskeyPanel } from "../src/features/auth/PasskeyPanel";
 import {
   DEFAULT_PASSWORD_POLICY,
   hasErrors,
@@ -46,7 +46,7 @@ const props = {
   draft,
   onDraftChange: () => {},
   onForgot: () => {},
-  onQr: () => {},
+  onPasskey: () => {},
 };
 
 describe("ECLIPSE bounded helical motion", () => {
@@ -116,7 +116,7 @@ describe("PRISM V3 keeps authentication validation and semantics", () => {
     expect(normalizePhone("+442079460018 ext 123", "IN")).toBeNull();
     expect(identify("bad@example", "IN")).toBeNull();
   });
-  test("registration still requires every approved field, matching passwords and terms", () => {
+  test("registration validates required fields and optional phone, matching passwords and terms", () => {
     const form = data({
       fullName: "Member",
       email: "member@example.com",
@@ -134,7 +134,9 @@ describe("PRISM V3 keeps authentication validation and semantics", () => {
     const errors = validateForm(form, "signup", "IN", DEFAULT_PASSWORD_POLICY);
     expect(errors.confirmation).toBeDefined();
     expect(errors.terms).toBeDefined();
-    expect(errors.phone).toBeDefined();
+    expect(errors.phone).toBeUndefined();
+    form.delete("phone");
+    expect(validateForm(form, "signup", "IN", DEFAULT_PASSWORD_POLICY).phone).toBeUndefined();
     expect(
       Object.keys(
         validateForm(new FormData(), "signup", "IN", DEFAULT_PASSWORD_POLICY),
@@ -143,7 +145,6 @@ describe("PRISM V3 keeps authentication validation and semantics", () => {
       expect.arrayContaining([
         "fullName",
         "email",
-        "phone",
         "password",
         "confirmation",
         "terms",
@@ -151,6 +152,10 @@ describe("PRISM V3 keeps authentication validation and semantics", () => {
     );
   });
   test("password policy counts Unicode codepoints and recovery/admin remain separate", () => {
+    expect(passwordIssue("1234567", DEFAULT_PASSWORD_POLICY)).toBeDefined();
+    expect(passwordIssue("12345678", DEFAULT_PASSWORD_POLICY)).toBeUndefined();
+    expect(passwordIssue("🎬".repeat(19), DEFAULT_PASSWORD_POLICY)).toBeDefined();
+    expect(passwordIssue("🎬".repeat(18), DEFAULT_PASSWORD_POLICY)).toBeUndefined();
     expect(
       passwordIssue("🎬".repeat(15), DEFAULT_PASSWORD_POLICY),
     ).toBeUndefined();
@@ -200,23 +205,26 @@ describe("PRISM V3 keeps authentication validation and semantics", () => {
     expect(output).not.toContain("height:");
     expect(output).not.toContain("prism-optics");
   });
-  test("member form retains labelled fields, native country semantics and accessible password controls", () => {
+  test("member registration has only required fields and accessible password controls", () => {
     const output = renderToStaticMarkup(<AuthForm {...props} mode="signup" />);
     for (const name of [
       "fullName",
       "email",
-      "phone",
-      "country",
       "password",
       "confirmation",
       "terms",
     ])
       expect(output).toContain(`name="${name}"`);
-    expect(output).toContain('value="IN" selected=""');
-    expect(output).toContain("<select");
-    expect(output).toContain("Find a country");
+    expect(output).not.toContain('name="phone"');
+    expect(output).not.toContain('name="country"');
     expect(output).toContain('aria-label="Show new password"');
     expect(output).toContain('aria-label="Show confirm password"');
+  });
+  test("passkey activation remains a native non-submitting button", () => {
+    const output = renderToStaticMarkup(<AuthForm {...props} mode="signin" />);
+    expect(output).toContain('type="button"');
+    expect(output).toContain("Sign in with passkey");
+    expect(output).not.toContain("onkeydown");
   });
   test("administrator form cannot register, choose a role, use QR or Google", () => {
     const output = renderToStaticMarkup(<AuthForm {...props} mode="admin" />);
@@ -230,14 +238,14 @@ describe("PRISM V3 keeps authentication validation and semantics", () => {
     ])
       expect(output).not.toContain(text);
   });
-  test("QR preview remains visibly non-scannable and offers password fallback", () => {
+  test("passkey preview stays non-authenticating and offers password fallback", () => {
     const output = renderToStaticMarkup(
-      <QrSignInPreview active onUsePassword={() => {}} />,
+      <PasskeyPanel active preview reduced onBack={() => {}} />,
     );
-    expect(output).toContain("Development preview · no authentication");
-    expect(output).toContain("DEMO");
+    expect(output).toContain("Development preview");
+    expect(output).toContain("Continue with passkey · unavailable");
+    expect(output).toContain("disabled");
     expect(output).toContain("Use password instead");
-    expect(output).not.toContain("<svg");
-    expect(output).not.toContain("<img");
+    expect(output).not.toContain("DEMO");
   });
 });

@@ -24,6 +24,7 @@ export default function SentinelAuth({active,preview=false,reduced=false,onCateg
     if(reduced&&nextStage.current){const next=nextStage.current;stopTransition();nextStage.current=null;setStage(next);setPhase("idle");}
   },[reduced]);
   const [id,setId]=useState(""),[password,setPassword]=useState(""),[visible,setVisible]=useState(false);
+  const [confirmation,setConfirmation]=useState("");
   const [otp,setOtp]=useState(""),[invitation,setInvitation]=useState(""),[recovery,setRecovery]=useState("");
   const [challenge,setChallenge]=useState<AdminChallenge|AdminEnrollment|null>(null),[codes,setCodes]=useState<string[]>([]);
   const [pending,setPending]=useState(false),[error,setError]=useState("");
@@ -36,7 +37,7 @@ export default function SentinelAuth({active,preview=false,reduced=false,onCateg
     if(token&&!committed.current) void sentinel.cancel(token,AbortSignal.timeout(5000)).catch(()=>{});
   };
   useEffect(()=>{
-    if(!active) {cancel();stopTransition();setPhase("idle");nextStage.current=null;setPending(false);setPassword("");setOtp("");setInvitation("");setRecovery("");setChallenge(null);setCodes([]);setStage("credentials");}
+    if(!active) {cancel();stopTransition();setPhase("idle");nextStage.current=null;setPending(false);setPassword("");setConfirmation("");setOtp("");setInvitation("");setRecovery("");setChallenge(null);setCodes([]);setStage("credentials");}
     return ()=>{cancel();stopTransition();};
   },[active]);
   useEffect(()=>{if(!challenge)return;setClock(Date.now());const timer=window.setInterval(()=>setClock(Date.now()),1000);return()=>window.clearInterval(timer);},[challenge]);
@@ -61,8 +62,9 @@ export default function SentinelAuth({active,preview=false,reduced=false,onCateg
       committed.current=true;attempt.current=null;navigate("/admin/control-room",{replace:true});
     } else if(stage==="enroll") {
       if([...password].length<15||new TextEncoder().encode(password).length>72) {setError("Use at least 15 characters and no more than 72 UTF-8 bytes.");return;}
+      if(password!==confirmation) {setError("The passwords must match.");return;}
       const next=await sentinel.startEnrollment(invitation,password,signal);signal.throwIfAborted();
-      attempt.current=next.challengeId;setChallenge(next);setPassword("");setInvitation("");setOtp("");go("enroll-code");
+      attempt.current=next.challengeId;setChallenge(next);setPassword("");setConfirmation("");setInvitation("");setOtp("");go("enroll-code");
     } else if(stage==="enroll-code"&&challenge) {
       const next=await sentinel.finishEnrollment(challenge.challengeId,otp,signal);signal.throwIfAborted();
       attempt.current=null;setCodes(next);setChallenge(null);setOtp("");go("codes");
@@ -71,7 +73,7 @@ export default function SentinelAuth({active,preview=false,reduced=false,onCateg
       setInvitation(next.invitationToken);setPassword("");setRecovery("");go("enroll");
     }
   }
-  const back=()=>{cancel();setPending(false);setChallenge(null);setPassword("");setOtp("");setError("");setCodes([]);setInvitation("");setRecovery("");go("credentials");};
+  const back=()=>{cancel();setPending(false);setChallenge(null);setPassword("");setConfirmation("");setOtp("");setError("");setCodes([]);setInvitation("");setRecovery("");go("credentials");};
   const secret=stage==="enroll-code"&&challenge&&"manualSecret" in challenge?challenge:null;
   return <div className="sentinel-auth" data-stage={stage} data-phase={phase} inert={phase!=="idle"}>
     {demo&&<p className="prism-help">Development presentation only. Backend authentication is required.</p>}
@@ -88,6 +90,7 @@ export default function SentinelAuth({active,preview=false,reduced=false,onCateg
         {(stage==="credentials"||stage==="recovery")&&<label className="prism-field">Administrator ID<input className="sentinel-input" name="administratorId" type="text" value={id} onChange={e=>setId(e.currentTarget.value)} autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} minLength={12} maxLength={16} required aria-describedby="sentinel-id-hint"/><span id="sentinel-id-hint" className="prism-help">Case-sensitive. {category==="SUPER_ADMIN"?"SA@":"MD@"} prefix is an identifier convention, not authorization.</span></label>}
         {stage==="enroll"&&<label className="prism-field">Private enrollment token<input className="sentinel-input" name="invitationToken" type="password" autoComplete="off" value={invitation} onChange={e=>setInvitation(e.currentTarget.value)} required maxLength={64}/></label>}
         {(stage==="credentials"||stage==="enroll"||stage==="recovery")&&<label className="prism-field">{stage==="enroll"?"New individual password":"Password"}<span className="prism-input-wrap"><input name="password" type={visible?"text":"password"} autoComplete={stage==="enroll"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.currentTarget.value)} required/><button className="prism-eye" type="button" aria-label={visible?"Hide password":"Show password"} aria-pressed={visible} onClick={()=>setVisible(!visible)}>{visible?"Hide":"Show"}</button></span></label>}
+        {stage==="enroll"&&<label className="prism-field">Confirm password<input name="confirmation" type="password" autoComplete="new-password" value={confirmation} onChange={e=>setConfirmation(e.currentTarget.value)} required/></label>}
         {stage==="recovery"&&<label className="prism-field">Single-use recovery code<input className="sentinel-input" name="recoveryCode" type="password" autoComplete="off" value={recovery} onChange={e=>setRecovery(e.currentTarget.value)} required maxLength={64}/><span className="prism-help">Recovery revokes existing sessions and requires new authenticator enrollment. It does not bypass MFA.</span></label>}
         {secret&&<div className="sentinel-enrollment">
           <svg className="sentinel-enrollment-qr" role="img" aria-label="SENTINEL authenticator enrollment QR, not member QR sign-in" viewBox={`0 0 ${secret.modules.length} ${secret.modules.length}`} shapeRendering="crispEdges"><rect width="100%" height="100%" fill="white"/>{secret.modules.flatMap((row,y)=>row.map((dark,x)=>dark?<rect key={`${x}:${y}`} x={x} y={y} width="1" height="1" fill="black"/>:null))}</svg>
