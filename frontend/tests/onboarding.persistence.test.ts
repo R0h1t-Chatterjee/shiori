@@ -35,14 +35,6 @@ const auth: AuthAdapter = {
   resetPassword: async () => {},
   beginGoogle: async () => {},
   adminSignIn: async () => ({ next: "session" }),
-  qr: {
-    create: async () => {
-      throw Error("fixture not implemented");
-    },
-    read: async () => {
-      throw Error("fixture not implemented");
-    },
-  },
   destinations: {
     memberOnboarding: "/legacy-onboarding",
     memberDashboard: "/legacy-home",

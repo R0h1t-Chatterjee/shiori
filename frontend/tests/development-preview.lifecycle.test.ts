@@ -16,7 +16,7 @@ function compiled(path: string, name: string) {
     .replaceAll("import.meta.env.DEV", "true");
 }
 
-function harness(kind: "auth" | "hero" = "auth") {
+function harness(kind: "auth" | "hero" = "auth", reduced = false) {
   const saved = Object.fromEntries(
     [
       "window",
@@ -170,9 +170,7 @@ function harness(kind: "auth" | "hero" = "auth") {
     "Link",
     "AuthGlass",
     "AuthForm",
-    "AdminAuthForm",
-    "QrSignIn",
-    "QrSignInPreview",
+    "PasskeyPanel",
   ];
   const authComponent = () =>
     new Function(
@@ -189,14 +187,12 @@ function harness(kind: "auth" | "hero" = "auth") {
       () =>
         (...args: any[]) =>
           navigations.push(args),
-      () => false,
+      () => reduced,
       async () => false,
       "Link",
       "AuthGlass",
       "AuthForm",
-      "AdminAuthForm",
-      "QrSignIn",
-      "QrSignInPreview",
+      "PasskeyPanel",
     );
   const heroComponent = () =>
     new Function(
@@ -241,7 +237,7 @@ function harness(kind: "auth" | "hero" = "auth") {
   const update = (view: string | null) => {
     preview = view;
     props = {
-      mode: view === "qr" ? "signin" : view,
+      mode: view === "passkey" ? "signin" : view,
       previewView: view,
       onPreviewView: update,
       onPreviewDismiss: () => update(null),
@@ -343,14 +339,14 @@ describe("preview current dialog lifecycle", () => {
       h.dispose();
     }
   });
-  test("controlled QR preview password fallback changes the view without authentication", () => {
+  test("controlled passkey preview password fallback changes the view without authentication", () => {
     const h = harness();
     try {
-      h.update("qr");
+      h.update("passkey");
       h.tick(300);
       h.nodes()
-        .find((node) => node.type === "QrSignInPreview")!
-        .props.onUsePassword();
+        .find((node) => node.type === "PasskeyPanel")!
+        .props.onBack();
       h.tick(300);
       expect(h.preview).toBe("signin");
       expect(h.nodes().some((node) => node.type === "AuthForm")).toBe(true);
@@ -377,5 +373,42 @@ describe("preview current dialog lifecycle", () => {
     } finally {
       h.dispose();
     }
+  });
+  test("member switch hands off while inactive and reverses without stale timers", () => {
+    const h = harness();
+    try {
+      h.update("signin"); h.update("signup");
+      let shell = h.nodes().find(node => node.type === "AuthGlass")!;
+      expect(shell.props.target).toBe("signup"); expect(shell.props.phase).toBe("exit");
+      expect(h.nodes().find(node => node.type === "AuthForm")!.props.active).toBe(false);
+      h.tick(850); shell = h.nodes().find(node => node.type === "AuthGlass")!;
+      expect(shell.props.view).toBe("signup"); expect(shell.props.phase).toBe("enter");
+      h.update("signin"); h.tick(850);
+      shell = h.nodes().find(node => node.type === "AuthGlass")!;
+      expect(shell.props.view).toBe("signin"); expect(shell.props.phase).toBe("enter");
+      h.tick(850); expect(h.nodes().find(node => node.type === "AuthForm")!.props.active).toBe(true);
+      expect(h.timerCount).toBe(0);
+    } finally { h.dispose(); }
+  });
+  test("rapid reversal cancels the previous handoff", () => {
+    const h = harness();
+    try {
+      h.update("signin"); h.update("signup"); h.tick(200); h.update("signin");
+      expect(h.nodes().find(node => node.type === "AuthForm")!.props.active).toBe(false);
+      h.tick(1700);
+      expect(h.nodes().find(node => node.type === "AuthGlass")!.props.view).toBe("signin");
+      expect(h.nodes().find(node => node.type === "AuthForm")!.props.active).toBe(true);
+      expect(h.timerCount).toBe(0);
+    } finally { h.dispose(); }
+  });
+  test("reduced motion switches immediately without timers", () => {
+    const h = harness("auth", true);
+    try {
+      h.update("signin"); h.update("signup");
+      const shell = h.nodes().find(node => node.type === "AuthGlass")!;
+      expect(shell.props.view).toBe("signup"); expect(shell.props.phase).toBe("idle");
+      expect(h.nodes().find(node => node.type === "AuthForm")!.props.active).toBe(true);
+      expect(h.timerCount).toBe(0);
+    } finally { h.dispose(); }
   });
 });

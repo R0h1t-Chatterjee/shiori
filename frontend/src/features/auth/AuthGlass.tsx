@@ -11,7 +11,9 @@ export function AuthGlass({
   phase,
   reduced = false,
   children,
-}: PropsWithChildren<{ view: AuthView; phase: TransitionPhase; reduced?: boolean }>) {
+  target = view,
+  switching = false,
+}: PropsWithChildren<{ view: AuthView; phase: TransitionPhase; reduced?: boolean; target?: AuthView; switching?: boolean }>) {
   const card = useRef<HTMLElement>(null);
   const content = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -19,8 +21,8 @@ export function AuthGlass({
       return observeAuthSize(card.current, content.current, reduced);
   }, [reduced]);
   return (
-    <section ref={card} className="auth-card" data-view={view} data-phase={phase}>
-      <div ref={content} className="auth-content" inert={phase !== "idle"}>
+    <section ref={card} className="prism-card" data-view={view} data-target={target} data-phase={phase} data-switching={switching}>
+      <div ref={content} className="prism-content" inert={phase !== "idle"}>
         {children}
       </div>
     </section>

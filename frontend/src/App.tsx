@@ -14,6 +14,7 @@ const OnboardingPage = lazy(() => import("./pages/onboarding/OnboardingPage"));
 const AppShell = lazy(() => import("./layouts/AppShell"));
 const HomePage = lazy(() => import("./pages/app/HomePage"));
 const ModuleBoundary = lazy(() => import("./pages/app/ModuleBoundary"));
+const TermsPage = lazy(() => import("./features/auth/TermsPage"));
 const OpticalPlayground = import.meta.env.DEV
   ? lazy(() => import("./pages/app/OpticalPlayground"))
   : null;
@@ -67,6 +68,7 @@ export default function App() {
             />
           )}
           <Route element={<PublicShell />}>
+            <Route path="terms" element={<TermsPage />} />
             <Route index element={null} />
             <Route path="login" element={null} />
             <Route path="register" element={null} />

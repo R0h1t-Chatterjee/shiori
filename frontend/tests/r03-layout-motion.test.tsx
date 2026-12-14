@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
-import { needsPhoneRegion, observeAuthSize } from "../src/features/auth/auth.motion";
+import { observeAuthSize } from "../src/features/auth/auth.motion";
 import { AuthForm } from "../src/features/auth/AuthForm";
 import { createPosterCaption } from "../src/features/landing/poster-gallery/posterCaption";
 
@@ -91,18 +91,20 @@ describe("R03 auth sizing and phone disclosure", () => {
       else Reflect.deleteProperty(globalThis, "window");
     }
   });
-  test("email/empty remain compact; international and local phone inputs reveal context", () => {
-    for (const value of ["", " person@example.com", "a", "123@example.com"]) expect(needsPhoneRegion(value)).toBe(false);
-    for (const value of ["+44", "9876543210", " (212) 555-1212"]) expect(needsPhoneRegion(value)).toBe(true);
-    const props = { mode: "signin" as const, active: true, onDraftChange() {}, onForgot() {}, onQr() {} };
-    const draft = { fullName: "", email: "", identifier: "person@example.com", phone: "", country: "IN" as const };
-    const email = renderToStaticMarkup(<AuthForm {...props} draft={draft} />);
-    const phone = renderToStaticMarkup(<AuthForm {...props} draft={{ ...draft, identifier: "9876543210" }} />);
-    expect(email).toMatch(/<details class="auth-phone-region">/);
-    expect(phone).toMatch(/<details class="auth-phone-region" open="">/);
-    expect(email).toContain("<summary>");
-    expect(email).toContain('value="IN" selected=""');
-    expect(email).toContain('name="identifier"');
+  test("member forms keep email login and the approved username-free, phone-optional registration contract", () => {
+    const props = { active: true, onDraftChange() {}, onForgot() {}, onPasskey() {} };
+    const draft = { fullName: "", email: "person@example.com", identifier: "person@example.com", phone: "", country: "IN" as const };
+    const signin = renderToStaticMarkup(<AuthForm {...props} mode="signin" draft={draft} />);
+    const signup = renderToStaticMarkup(<AuthForm {...props} mode="signup" draft={draft} />);
+    expect(signin).toContain('name="identifier"');
+    expect(signin).toContain('type="email"');
+    expect(signin).not.toContain('name="phone"');
+    expect(signup).toContain('name="fullName"');
+    expect(signup).toContain('name="email"');
+    expect(signup).toContain('name="confirmation"');
+    expect(signup).toContain('name="terms"');
+    expect(signup).not.toContain('name="username"');
+    expect(signup).not.toContain('name="phone"');
   });
   test("resize starts at previous natural height, coalesces, restores auto sizing and cancels on interruption", () => {
     const h = geometryHarness();
@@ -202,8 +204,8 @@ describe("R03 focused caption expansion", () => {
     expect(css).toMatch(/data-expanded="true"[^}]+overflow-y:\s*auto/s);
     const auth = readFileSync(new URL("../src/styles/auth.css", import.meta.url), "utf8");
     expect(auth).not.toMatch(/scrollbar-width:\s*none|::-webkit-scrollbar/);
-    expect(auth).toContain("auth-open 280ms");
-    expect(auth).toContain("auth-close 180ms");
+    expect(auth).toContain("prism-open 280ms");
+    expect(auth).toContain("prism-close 180ms");
     expect(auth).toContain("prefers-reduced-motion");
   });
 });

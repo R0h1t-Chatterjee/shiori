@@ -49,9 +49,9 @@ Restart development after local configuration changes. No token is required for 
 | `/onboarding` | Fresh incomplete-member session; completed/admin sessions bypass |
 | `/app/home` | Fresh completed-member session; Home inside persistent shell |
 | `/app/discover`, `/app/arena`, `/app/social`, `/app/planner`, `/app/library` | Guarded boundaries, not complete modules |
-| `/dev/onboarding`, `/dev/app/home`, sibling `/dev/app/*` modules, `/dev/optics` | Development only; no production session is created |
+| `/dev/onboarding`, `/dev/app/home`, sibling `/dev/app/*` modules, `/dev/preview`, `/dev/optics` | Development only; no production session is created; routes are gated by `import.meta.env.DEV` |
 
-Production member flows need configured AuthAdapter, OnboardingPreferenceAdapter, MovieCatalogAdapter and account/personal-action adapters. The administrator adapter calls the current `/api/admin` source; production routing and deployment are unverified. Host SPA history rewrites remain unverified. See [API Contracts](API-CONTRACTS.md).
+The member AuthAdapter is configured before React renders and calls the same-origin `/api/auth` contract. Run the backend with an explicitly local/disposable datasource and the `dev` terms fixture for end-to-end development; never point an ordinary preview startup at shared Neon. Production terms/email verification and deployed routing remain unverified. Onboarding preference persistence and MovieCatalog/account-personal-action adapters have their own integration boundaries. The administrator adapter calls `/api/admin`; host SPA history rewrites remain unverified. See [API Contracts](API-CONTRACTS.md).
 
 ## Backend
 

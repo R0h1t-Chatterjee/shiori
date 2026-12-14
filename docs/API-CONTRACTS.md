@@ -2,13 +2,28 @@
 
 ## Admin API
 
-The checkout contains a dedicated administrator adapter and matching Spring API under `/api/admin`. The endpoint, request/response and authorization table in [Admin security](ADMIN-SECURITY.md#implemented-api-contract) is authoritative. The older generic `AuthAdapter.adminSignIn(email)` declaration remains unused by administrator routes. The member authentication adapter is not configured.
+The checkout contains a dedicated administrator adapter and matching Spring API under `/api/admin`. The endpoint, request/response and authorization table in [Admin security](ADMIN-SECURITY.md#implemented-api-contract) is authoritative. The older generic `AuthAdapter.adminSignIn(email)` contract is retained only for compatibility and is not used by administrator routes; administrator login goes through its separate adapter and realm.
 
 Admin mutations require same-origin cookies and a fresh synchronizer token from GET `/api/admin/auth/csrf`, sent in `X-ADMIN-CSRF`. ID/password/category POST returns only an expiring, browser-bound MFA challenge; server TOTP validation may then issue a separate opaque HttpOnly session cookie. Category is never a grant and an ID prefix never authorizes. Protected operations resolve current status, MFA, credential version and role. Provisioning, status changes and audit access are Super Admin-only, with recent MFA for sensitive changes. Source and prior disposable-database HTTP evidence do not establish shared-database or production acceptance.
 
-Frontend presentation updates dated 2026-12-10 changed authentication visuals only. The authentication adapter, validation rules, QR challenge/session authority and catalogue transport were preserved at that checkpoint. Development form previews validate input but issue no authentication requests; the QR preview is explicitly marked as a non-scannable demonstration. No production member session is created by those previews.
+Frontend presentation updates changed authentication visuals while preserving the member adapter and server authority. The custom member QR flow is retired; native WebAuthn passkeys remain a typed, unavailable boundary until backend support exists. Administrator TOTP enrollment continues to use its own backend-generated QR. Development authentication previews never issue authentication requests or create a session.
 
-Member frontend boundary snapshot: 2026-12-08; backend-branch observations reconciled 2026-12-09. **Member sign-in is not connected to the Spring API.** Member frontend methods below remain internal TypeScript boundaries; the administrator API is a separate implemented flow described above.
+## Current member API
+
+The current frontend initializes `createSpringAuthAdapter()` before React renders. It uses same-origin `/api` requests with `credentials: "include"`, the `XSRF-TOKEN` cookie value in `X-XSRF-TOKEN` on mutations, cancellation signals, and fresh `/api/auth/me` verification before navigation. Browser authentication remains unverified; see [Acceptance](ACCEPTANCE.md).
+
+| Request | Contract and authority |
+|---|---|
+| `GET /api/auth/csrf` | Initializes the member CSRF cookie; the SPA sends the decoded raw cookie value in `X-XSRF-TOKEN`, never the masked JSON token. |
+| `GET /api/auth/terms` | Returns the configured terms version and development-only disclosure, or unavailable when no terms document/configuration is approved. |
+| `POST /api/auth/register` | `{ "fullName": string, "email": string, "password": string, "acceptedTerms": true, "termsVersion": string }`; returns `201` with no session. The server chooses role/status, normalizes email, hashes the password, records terms transactionally and leaves username null. |
+| `POST /api/auth/login` | `{ "email": string, "password": string }`; returns `204` after session fixation protection and session-context persistence. Invalid credentials remain generic. |
+| `GET /api/auth/me` | Returns `{ "kind":"member", "userId":string, "role":"USER", "onboardingComplete":boolean }` from the current database account, or `401`. |
+| `POST /api/auth/logout` | Requires current CSRF, invalidates the server session and returns `204`. |
+
+The member session uses the HTTP-only `JSESSIONID` cookie and server-side `HttpSessionSecurityContextRepository`; production cookies are Secure/SameSite=Lax. Development's `dev` profile disables Secure only for the loopback HTTP environment. The frontend routes only after a fresh server session lookup: incomplete members to `/onboarding`, completed members to `/app/home`. Registration itself does not authenticate.
+
+The backend-branch observations below are a dated historical snapshot, not the current integration contract.
 
 The current local checkout contains Java/Spring/PostgreSQL/Flyway source. The earlier repository-handover snapshot and pinned branch observations below are historical and do not describe the current local paths. See the [backend guide](../backend/README.md). Root documentation tooling adds no endpoint or production integration.
 
@@ -24,36 +39,36 @@ Read-only inspection of [AuthController](https://github.com/ZenX-Soumyadeep/shio
 | `GET /api/auth/me` | Returns message/username/role; no immutable userId or onboarding-completion field in this response |
 | `/api/auth/logout` security configuration | Invalidates session, clears authentication and deletes JSESSIONID; method/CSRF/client behavior still requires agreement and runtime verification |
 
-These declarations are **not a ratified production contract**. Registration lacks authentication's full-name/phone/terms fields; branch login accepts username/email rather than verified phone. Branch registration validates password length 8–72, while the current frontend default policy is 15–128 codepoints. Member/admin mapping, stable identity/onboarding status, CSRF/cookie/CORS behavior and error handling need coordinated fixtures. QR approval, OAuth, recovery, verification/OTP, separate admin/MFA, preference and personal-action contracts are not supplied by this branch inspection. Do not wire adapters or infer server authorization from these docs. No backend build, migration, security audit or live endpoint test was run.
+Those historical declarations were superseded by the local integration source described above. They remain evidence of the separate branch state at that time only; do not use them as current request/response shapes.
 
 ## Current authentication boundary
 
-Source: [AuthAdapter types](../frontend/src/features/auth/auth.types.ts) and [service wiring](../frontend/src/features/auth/auth.service.ts). `configuredAdapter` starts null; a source search found only the `configureAuthAdapter` declaration, no registration call. Missing integration fails closed.
+Source: [AuthAdapter types](../frontend/src/features/auth/auth.types.ts), [service wiring](../frontend/src/features/auth/auth.service.ts), [Spring adapter](../frontend/src/features/auth/springAuthAdapter.ts) and [entry initialization](../frontend/src/main.tsx). The member adapter is configured before render and remains server-authoritative.
 
 | Existing boundary | Declared responsibility |
 |---|---|
 | `getServerSession(signal)` | Return a backend-confirmed member/admin session or null |
-| `memberSignIn(input, signal)` | Email-or-phone identifier and password; no Remember me field in this checkout |
-| `register(input, signal)` | Full name, email, E.164 phone, password and accepted terms |
+| `memberSignIn(input, signal)` | Email and password; phone sign-in is not advertised as available |
+| `register(input, signal)` | Full name, email, password, explicit terms acceptance and server-disclosed terms version; phone and public username are omitted |
 | `requestPasswordReset(input, signal)` | Email-based reset request |
 | `readResetContext(url)` / `resetPassword(input, signal)` | Adapter-defined reset context and new password; no assumed token parameter name |
 | `beginGoogle(signal)` | Backend/provider-controlled Google sign-in boundary |
 | `adminSignIn(input, signal)` | Separate admin credentials; next session or MFA challenge |
 | `continueAdminMfa?(challengeId, signal)` | Optional real backend/provider verification |
-| `qr.create(signal)` / `qr.read(challengeId, signal)` | Challenge id, absolute expiry, modules or approved image, and state updates |
+| Native passkey adapter | WebAuthn remains a typed, unavailable boundary until server-generated options and server verification are implemented; member QR challenge polling is retired |
 | `destinations`, `termsUrl`, optional `passwordPolicy` | Approved integration configuration; no implemented destination screens implied |
 
 Member `ServerSession` includes `userId` and `onboardingComplete`; admin session includes `userId`. Session completion must perform a fresh server lookup and validate expected member/admin kind before navigating. Form feedback, a QR scan, a timer or a local role must never create authentication.
 
 ## Approved authentication behavior requiring integration
 
-- Member login distinguishes email/phone identifiers. National numbers default to India (+91), international input is country-aware and normalizes to E.164 using libphonenumber-js. Registration needs name, email, phone/country, password/confirmation and accepted terms; Remember me must become a server-controlled persistence preference, not stored credentials.
+- Member login uses email/password. Registration requires full name, email, password/confirmation and terms acceptance; phone is deferred to account settings and username is not public registration data.
 
-- Format validation is not ownership verification. Email verification and phone OTP are backend responsibilities. Phone login requires a verified phone; both identifiers resolve to the same member identity. The current default new-password policy is 15–128 Unicode codepoints, overridable by adapter configuration; final enforcement belongs on the server.
+- Format validation is not ownership verification. Email verification remains a production requirement before unrestricted registration. Member passwords require at least eight Unicode code points and no more than 72 UTF-8 bytes, without composition rules; login does not apply registration minimums. This is the specified product policy and is not a claim of password-only NIST alignment.
 
 - Recovery links, reset context, expiry, one-time use and credential changes are server-controlled. Do not assume endpoint paths, request/response fields or token query names from UI routes.
 
-- Approved QR lifecycle: **waiting → scanned → awaiting phone approval → confirmed**, with expiry/refresh paths. The current internal union has only waiting/scanned/confirmed/expired and combines scan/approval messaging; this is a documented checkout gap, not a production protocol decision. Use server-generated expiring, single-use challenges and explicit approval from an authenticated device. A server-confirmed session is still required after approval.
+- The prior member QR lifecycle is retired in favor of native WebAuthn passkeys. Browser/OS cross-device QR presentation is not authored or controlled by SHIORI. Passkey entry stays unavailable until the backend supplies expiring single-use challenges, origin/RP validation, credential verification and a server session. Administrator TOTP enrollment QR is a distinct retained flow.
 
 - Backend Spring Security must enforce administrator identity, authorization and MFA where required. Admin route separation and frontend checks do not confer privileges. No client-selected administrator role is allowed.
 

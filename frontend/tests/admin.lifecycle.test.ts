@@ -23,8 +23,8 @@ function harness(kind:"auth"|"room",adapter:Record<string,any>,initial:Record<st
   const filename=kind==="auth"?"AdminAuth":"AdminRoute";
   const source=new Bun.Transpiler({loader:"tsx",tsconfig:{compilerOptions:{jsx:"react"}}}).transformSync(readFileSync(new URL(`../src/features/admin/${filename}.tsx`,import.meta.url),"utf8"))
     .replace(/^import[\s\S]*?from\s+["'][^"']+["'];?\s*/gm,"").replace(/^import\s*["'][^"']+["'];?\s*/gm,"").replace(`export default function ${filename}`,`function ${filename}`).replaceAll("import.meta.env.DEV","true");
-  const component=new Function("React","useEffect","useRef","useState","useLocation","useNavigate","Link","publicAuthError","administratorIdValid","admin","AdminProblem",`${source};return ${filename};`)
-    ({createElement},useEffect,useRef,useState,()=>({pathname:"/admin/login"}),()=>navigate,"Link",(e:unknown)=>e instanceof Error?e.message:"Error",administratorIdValid,adapter,AdminProblem);
+  const component=new Function("React","useEffect","useRef","useState","useLocation","useNavigate","Link","publicAuthError","administratorIdValid","admin","AdminProblem","AdminDashboard",`${source};return ${filename};`)
+    ({createElement},useEffect,useRef,useState,()=>({pathname:props.pathname??"/admin/login"}),()=>navigate,"Link",(e:unknown)=>e instanceof Error?e.message:"Error",administratorIdValid,adapter,AdminProblem,()=>null);
   const render=()=>{let guard=0;do{if(++guard>50)throw Error("Render did not settle");dirty=false;cursor=0;tree=component(props);pending.splice(0).forEach(fn=>fn());}while(dirty);};
   const nodes=(node:any=tree):Node[]=>{if(Array.isArray(node))return node.flatMap(v=>nodes(v));if(!node||typeof node!=="object"||!("type"in node))return [];return[node,...node.children.flatMap((child:any)=>nodes(child))];};
   render();
@@ -46,6 +46,7 @@ function fake() {
     async verify(...args:any[]){calls.push(["verify",...args]);return session();},
     async session(){calls.push(["session"]);return session();},
     async cancel(...args:any[]){calls.push(["cancel",...args]);},
+    async startEnrollment(...args:any[]){calls.push(["startEnrollment",...args]);return {challengeId:"enrollment-fixture",expiresAt:"2100-01-01T00:00:00Z",modules:Array.from({length:21},()=>Array(21).fill(false)),manualSecret:"A".repeat(32)};},
     async adminDashboard(){return {session:session(),capabilities:["ADMINISTRATOR_PROVISIONING"]};},
     async reauthenticate(){},async provision(){return {accountId:"new",administratorId:"MD@Abcdef123!xyz",invitationToken:"fixture-token",expiresAt:"2100-01-01T00:00:00Z"};},
   };
@@ -56,6 +57,21 @@ function credentials(h:ReturnType<typeof harness>) {
   h.change(n=>n.props.name==="password","An individual fixture passphrase");h.submit();
 }
 describe("ADMIN actual component security lifecycle",()=>{
+  test("private administrator enrollment keeps its independent 15-character and 72-byte password policy",async()=>{
+    const f=fake(),h=harness("auth",f.adapter,{pathname:"/admin/enroll",reduced:true});
+    try{
+      h.change(n=>n.props.name==="invitationToken","private-fixture-token");
+      h.change(n=>n.props.name==="password","A".repeat(14));h.submit();await h.flush();
+      expect(f.calls.some(v=>v[0]==="startEnrollment")).toBe(false);
+      expect(h.nodes().some(n=>n.props.role==="alert"&&String(n.children).includes("15 characters"))).toBe(true);
+      h.change(n=>n.props.name==="password","🎬".repeat(19));h.submit();await h.flush();
+      expect(f.calls.some(v=>v[0]==="startEnrollment")).toBe(false);
+      expect(h.nodes().some(n=>n.props.role==="alert"&&String(n.children).includes("72 UTF-8 bytes"))).toBe(true);
+      h.change(n=>n.props.name==="password","A".repeat(15));h.submit();await h.flush();
+      expect(f.calls.some(v=>v[0]==="startEnrollment")).toBe(true);
+      expect(h.nodes().find(n=>n.props.className==="admin-auth")!.props["data-stage"]).toBe("enroll-code");
+    }finally{h.close();}
+  });
   test("category selection synchronizes accent state and is sent as a credential hint only",async()=>{
     const f=fake(),categories:string[]=[],h=harness("auth",f.adapter,{reduced:true,onCategory:(value:string)=>categories.push(value)});
     try{
@@ -106,6 +122,7 @@ describe("ADMIN actual component security lifecycle",()=>{
   });
   test("Admin dashboard identity loss/switch clears typed secrets and aborts stale actions",async()=>{
     const f=fake(),pending=defer<void>();let actionSignal:AbortSignal|undefined;
+    f.adapter.adminDashboard=async()=>({session:session("admin-a","MODERATOR"),capabilities:["MODERATION_BOUNDARY"]});
     f.adapter.reauthenticate=async(_password:string,_code:string,signal:AbortSignal)=>{actionSignal=signal;await pending.promise;};
     const h=harness("room",f.adapter);
     try{

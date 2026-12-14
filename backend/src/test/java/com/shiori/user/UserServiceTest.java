@@ -20,26 +20,29 @@ class UserServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private MemberTermsService memberTermsService;
+
     @InjectMocks
     private UserService userService;
 
     @Test
-    void rejectsPasswordLongerThan72Utf8BytesBeforeHashing() {
-        RegistrationRequest request = new RegistrationRequest();
-        request.setUsername("unicode_user");
-        request.setEmail("unicode@example.com");
-        request.setPassword("é".repeat(37));
+    void rejectsInvalidMemberPasswordBeforeDatabaseOrTermsAccess() {
+        MemberRegistrationRequest request = new MemberRegistrationRequest(
+                "Example Member",
+                "unicode@example.com",
+                "é".repeat(37),
+                true,
+                "test-terms-v1");
 
         InvalidPasswordException exception = assertThrows(
                 InvalidPasswordException.class,
-                () -> userService.register(request)
+                () -> userService.registerMember(request)
         );
 
-        assertEquals(
-                "Password must be 72 UTF-8 bytes or fewer",
-                exception.getMessage()
-        );
+        assertEquals("Password must contain at least 8 Unicode characters and at most 72 UTF-8 bytes",
+                exception.getMessage());
 
-        verifyNoInteractions(userRepository, passwordEncoder);
+        verifyNoInteractions(userRepository, passwordEncoder, memberTermsService);
     }
 }

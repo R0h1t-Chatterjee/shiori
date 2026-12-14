@@ -6,7 +6,7 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 |---|---|
 | Frontend | Vite entry → Router → Landing Page/User Authentication, User Preferences, or persistent User Dashboard |
 | Data boundaries | Auth, preferences, catalogue and account adapters isolate rendering from server authority |
-| Backend | Integration checkout 14435fd contains restored Java/PostgreSQL/auth source; earlier branch snapshots below remain historical, runtime/integration unverified |
+| Backend | Current integration checkout contains Java/PostgreSQL member authentication and a separate administrator realm; browser and production acceptance remain distinct |
 | Documentation | Product/design/contracts describe intent; Acceptance records evidence; this map owns paths |
 
 ## Root
@@ -136,15 +136,21 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 
 | Path | Responsibility and architectural reason |
 |---|---|
-| [features/auth/AuthDialog.tsx](../frontend/src/features/auth/AuthDialog.tsx) | URL-mode dialog, transition orchestration, focus/lifecycle and QR view coordination |
+| [features/auth/AuthDialog.tsx](../frontend/src/features/auth/AuthDialog.tsx) | URL-mode dialog, member mode transition orchestration, focus/lifecycle and separate admin entry |
 | [features/auth/AuthGlass.tsx](../frontend/src/features/auth/AuthGlass.tsx) | Natural-content matte shell, bounded outer-size animation and inert outgoing content; former optics retired |
-| [features/auth/auth.motion.ts](../frontend/src/features/auth/auth.motion.ts) | Coalesced natural-height animation owner/cleanup and numeric phone-context detection; no validation or service authority |
-| [features/auth/AuthForm.tsx](../frontend/src/features/auth/AuthForm.tsx) | Member forms and exported AdminAuthForm; shared controls retain separate admin service methods |
-| [features/auth/QrSignIn.tsx](../frontend/src/features/auth/QrSignIn.tsx) | Server-driven challenge/status/countdown UI plus explicitly isolated DEV visual preview |
-| [features/auth/auth.types.ts](../frontend/src/features/auth/auth.types.ts) | AuthAdapter, member/admin session, identifier, reset/MFA and QR internal contracts |
-| [features/auth/auth.service.ts](../frontend/src/features/auth/auth.service.ts) | Unconfigured-by-default adapter, sanitized feedback and fresh-session completion/navigation |
-| [features/auth/auth.validation.ts](../frontend/src/features/auth/auth.validation.ts) | Country-aware E.164 parsing, email/password/confirmation/terms format validation; not ownership verification |
+| [features/auth/auth.motion.ts](../frontend/src/features/auth/auth.motion.ts) | Coalesced natural-height animation owner and cleanup; no validation or service authority |
+| [features/auth/AuthForm.tsx](../frontend/src/features/auth/AuthForm.tsx) | Member email/password, registration, recovery and reset forms; administrator credentials are handled by the separate admin feature |
+| [features/auth/PasskeyPanel.tsx](../frontend/src/features/auth/PasskeyPanel.tsx) | Native WebAuthn presentation boundary; backend transport remains unavailable and no member QR credential is generated |
+| [features/auth/springAuthAdapter.ts](../frontend/src/features/auth/springAuthAdapter.ts) | Same-origin Spring member API adapter, raw cookie CSRF header, authoritative session parsing and app account boundary |
+| [features/auth/auth.types.ts](../frontend/src/features/auth/auth.types.ts) | Typed member adapter/session, registration terms and optional passkey boundaries |
+| [features/auth/auth.service.ts](../frontend/src/features/auth/auth.service.ts) | Adapter registry, sanitized feedback and fresh-session completion/navigation; the Spring adapter is initialized by main.tsx |
+| [features/auth/auth.validation.ts](../frontend/src/features/auth/auth.validation.ts) | Member email/password/confirmation/terms validation; not identity or ownership verification |
 | [features/auth/auth.hooks.ts](../frontend/src/features/auth/auth.hooks.ts) | Runtime reduced motion, debouncing and cancellable/pending auth action lifecycle |
+| [features/auth/TermsPage.tsx](../frontend/src/features/auth/TermsPage.tsx) | Server-provided member terms disclosure, including explicit development-only fixture wording |
+| [features/auth/passkey.ts](../frontend/src/features/auth/passkey.ts) | Typed WebAuthn capability and authentication boundary; backend support is unavailable until configured |
+| [features/auth/passkeyParticles.ts](../frontend/src/features/auth/passkeyParticles.ts) | Deterministic decorative key-symbol particle geometry/timeline, independent of authentication status |
+| [features/auth/passkeyManagement.ts](../frontend/src/features/auth/passkeyManagement.ts) | Authenticated-account passkey enrollment and management boundary with server authorization checks |
+| [features/app/PasskeyManagementSection.tsx](../frontend/src/features/app/PasskeyManagementSection.tsx) | Account security surface for registered passkeys; honest unconfigured states and no fabricated credentials |
 
 </details>
 
@@ -210,7 +216,7 @@ All paths are under `frontend/src/styles/`. These are active imports/feature sty
 | [intro-loader.css](../frontend/src/styles/intro-loader.css) | Panel-grid entrance and reduced-motion alternative |
 | [hero-scene.css](../frontend/src/styles/hero-scene.css) | Canvas/fallback layering, pointer glyph field and readable hero overlays |
 | [pane-button.css](../frontend/src/styles/pane-button.css) | Amber/platinum tile expansion, focus and reduced motion |
-| [auth.css](../frontend/src/styles/auth.css) | Scoped authentication V3 matte dialog, natural overflow, native selects, validation, QR and restricted cyan accent |
+| [auth.css](../frontend/src/styles/auth.css) | Scoped matte member dialog, passkey reveal, administrator MFA/TOTP enrollment QR and accent states |
 | [development-preview.css](../frontend/src/styles/development-preview.css) | Landing helix/static composition, restrained parallax, DEV dissolve and preview surfaces |
 | [onboarding.css](../frontend/src/styles/onboarding.css) | Four-stage full-screen scenes, cards, navigation, preference summary and fallback layouts |
 | [optical-glass.css](../frontend/src/styles/optical-glass.css) | Shared User Dashboard materials, specular surfaces and CSS/forced-color fallbacks |
@@ -243,6 +249,12 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 | [tests/poster-gallery-navigation.test.tsx](../frontend/tests/poster-gallery-navigation.test.tsx) | Reference constants, arc/pool/zoom/rebase/inertia, real artwork mapping, spring/drop/ripple/section math and static semantic links |
 | [tests/poster-gallery.lifecycle.test.ts](../frontend/tests/poster-gallery.lifecycle.test.ts) | Actual controller with DOM/clock doubles: focus identity, gestures/cancel/hold/touch, finite RAF, failures, suspension and cleanup |
 | [tests/r03-layout-motion.test.tsx](../frontend/tests/r03-layout-motion.test.tsx) | Auth disclosure/size/runtime-motion-hook and caption measured overflow/line-expansion/reduced-motion/cleanup regressions; not rendered layout |
+| [tests/prism-member.test.ts](../frontend/tests/prism-member.test.ts) | Member field validation, password limits, terms, cancellation and stale-response boundaries |
+| [tests/passkey.test.ts](../frontend/tests/passkey.test.ts) | WebAuthn capability, option serialization and server-authoritative authentication lifecycle |
+| [tests/passkey-particles.test.ts](../frontend/tests/passkey-particles.test.ts) | Deterministic bounded particle geometry, reversals, coordinate transforms and static fallback |
+| [tests/passkey-lifecycle.test.ts](../frontend/tests/passkey-lifecycle.test.ts) | Canvas/RAF visibility, resize, reduced-motion, cleanup and fallback lifecycle |
+| [tests/passkey-management.test.tsx](../frontend/tests/passkey-management.test.tsx) | Authenticated enrollment, credential listing/revocation and authorization boundaries |
+| [tests/spring-auth-csrf.test.ts](../frontend/tests/spring-auth-csrf.test.ts) | Spring member cookie/header CSRF matching, session parsing and safe error mapping |
 | [tests/navigation.gl.test.ts](../frontend/tests/navigation.gl.test.ts) | Allocation/compile/link/context-failure contracts and idempotent disposal using a GL double; not real shader compilation |
 | [tests/navigation.lifecycle.test.ts](../frontend/tests/navigation.lifecycle.test.ts) | Current-source hook harness for viewport/document/auth visibility, dynamic reduced motion, coalesced resize, StrictMode replay and context-loss fallback |
 | `public/artwork/` references | Four images remain named in committed heroArtwork.ts but are absent from HEAD; ignored local copies are not reproducible assets. Amber/background/poster-placeholder fallback source is committed; artwork rights remain unresolved. |
@@ -258,7 +270,7 @@ The Bun script discovers tests under `frontend/tests/`. Test fixtures are not ap
 
 ### Administrator Authentication
 
-Administrator Authentication uses a dedicated administrative realm; the original member source below remains unchanged. [Administrator Authentication guide](ADMIN-SECURITY.md) owns contracts, provisioning and isolated evidence.
+Administrator Authentication uses a dedicated realm and `/api/admin` adapter. Member sessions cannot inherit administrator privileges. [Administrator Authentication guide](ADMIN-SECURITY.md) owns contracts, provisioning and isolated evidence.
 
 <details>
 <summary>Administrator identity, MFA, session, dashboard and tests</summary>
@@ -300,9 +312,9 @@ Administrator Authentication uses a dedicated administrative realm; the original
 </details>
 
 <details>
-<summary>Current integration checkout inventory (14435fd)</summary>
+<summary>Current member backend inventory</summary>
 
-The owner merged backend source before frontend updates. These local paths are present in this checkout; frontend updates does not modify or run them. Java 25 / Boot 4.2.0 match the local POM. The following historical subsection records the earlier documentation-only snapshot and its pinned evidence, not the present directory state.
+These local paths are present in this integration checkout. Java 25 / Spring Boot 4.2.0 match the local POM. Member requests use the typed adapter and the backend source below; current browser/production acceptance is recorded separately.
 
 | Local path | Responsibility |
 |---|---|
@@ -314,19 +326,33 @@ The owner merged backend source before frontend updates. These local paths are p
 | [User.java](../backend/src/main/java/com/shiori/user/User.java) | JPA identity/account entity |
 | [UserRepository.java](../backend/src/main/java/com/shiori/user/UserRepository.java) | JPA user persistence and account lookup |
 | [UserService.java](../backend/src/main/java/com/shiori/user/UserService.java) | Registration service boundary |
-| [RegistrationRequest.java](../backend/src/main/java/com/shiori/user/RegistrationRequest.java) | Validated registration input |
+| [MemberRegistrationRequest.java](../backend/src/main/java/com/shiori/user/MemberRegistrationRequest.java) | Validated full-name/email/password/terms request; no client role or username |
 | [LoginRequest.java](../backend/src/main/java/com/shiori/user/LoginRequest.java) | Validated credential input |
-| [LoginResponse.java](../backend/src/main/java/com/shiori/user/LoginResponse.java) | Session-login response shape |
-| [UserResponse.java](../backend/src/main/java/com/shiori/user/UserResponse.java) | Public user response mapping |
+| [MemberSessionResponse.java](../backend/src/main/java/com/shiori/auth/MemberSessionResponse.java) | Current authoritative member ID, role and onboarding response |
+| [MemberPasswordPolicy.java](../backend/src/main/java/com/shiori/user/MemberPasswordPolicy.java) | Code-point and UTF-8 BCrypt input limits shared by member flows |
+| [MemberTermsService.java](../backend/src/main/java/com/shiori/user/MemberTermsService.java) | Server terms disclosure/version and transactional acceptance persistence |
 | [Role.java](../backend/src/main/java/com/shiori/user/Role.java) / [AccountStatus.java](../backend/src/main/java/com/shiori/user/AccountStatus.java) | Server-owned role/account-state enums |
 | [UserAlreadyExistsException.java](../backend/src/main/java/com/shiori/user/UserAlreadyExistsException.java) | Registration conflict signal |
 | [InvalidPasswordException.java](../backend/src/main/java/com/shiori/user/InvalidPasswordException.java) | Invalid member password failure type |
 | [UserServiceTest.java](../backend/src/test/java/com/shiori/user/UserServiceTest.java) | Member service validation and registration tests |
 | [ErrorResponse.java](../backend/src/main/java/com/shiori/error/ErrorResponse.java) / [GlobalExceptionHandler.java](../backend/src/main/java/com/shiori/error/GlobalExceptionHandler.java) | Shared API error shape/handling |
 | [application.properties](../backend/src/main/resources/application.properties) | Backend runtime configuration; values intentionally not reproduced |
-| [V1__CreateUsers.sql](../backend/src/main/resources/db/migration/V1__CreateUsers.sql) | Initial users migration; execution not verified here |
+| [application-dev.properties](../backend/src/main/resources/application-dev.properties) | Loopback development settings and clearly marked terms fixture; not production legal terms |
+| [MemberPrincipal.java](../backend/src/main/java/com/shiori/security/MemberPrincipal.java) | Immutable database user ID and member authority attached to the authenticated session |
+| [MemberSessionFilter.java](../backend/src/main/java/com/shiori/security/MemberSessionFilter.java) | Revalidates member account status for protected requests and invalidates unavailable identities |
+| [MemberTermsUnavailableException.java](../backend/src/main/java/com/shiori/user/MemberTermsUnavailableException.java) | Fail-closed signal when server-published terms are not available |
+| [InvalidMemberTermsVersionException.java](../backend/src/main/java/com/shiori/user/InvalidMemberTermsVersionException.java) | Rejects stale or unaccepted current terms versions |
+| [MemberTermsServiceTest.java](../backend/src/test/java/com/shiori/user/MemberTermsServiceTest.java) | Terms disclosure/version and acceptance-service behavior |
+| [V1__CreateUsers.sql](../backend/src/main/resources/db/migration/V1__CreateUsers.sql) | Initial member table; immutable applied migration |
+| [V2__AddOnboardingStatus.sql](../backend/src/main/resources/db/migration/V2__AddOnboardingStatus.sql) | Member onboarding status; immutable applied migration |
+| [V3__SentinelRealm.sql](../backend/src/main/resources/db/migration/V3__SentinelRealm.sql) | Separate administrator tables; historical filename/table names retained |
+| [V4__MemberIdentityFoundation.sql](../backend/src/main/resources/db/migration/V4__MemberIdentityFoundation.sql) | Full name, email verification and terms acceptance foundation |
+| [V5__AllowNullableUsername.sql](../backend/src/main/resources/db/migration/V5__AllowNullableUsername.sql) | Allows username-free new members while preserving legacy values |
 
-Source presence does not establish frontend adapter integration, database connectivity or production security. Backend implementation remains outside frontend updates.
+| [MemberPersistencePostgresTest.java](../backend/src/test/java/com/shiori/user/MemberPersistencePostgresTest.java) | Disposable-loopback persistence, transaction rollback, identity and session HTTP integration |
+| [MemberRegistrationRequestTest.java](../backend/src/test/java/com/shiori/user/MemberRegistrationRequestTest.java) | Member registration request and password/terms validation |
+
+The frontend adapter is configured, but source presence and isolated tests do not establish an actual browser journey, shared-database connectivity or production security.
 
 </details>
 

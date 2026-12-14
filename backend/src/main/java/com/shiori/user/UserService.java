@@ -1,8 +1,8 @@
 package com.shiori.user;
 
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
-
+import java.sql.SQLException;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,51 +10,52 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class UserService {
 
-    private static final int MAX_PASSWORD_BYTES = 72;
-
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final MemberTermsService memberTermsService;
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            MemberTermsService memberTermsService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.memberTermsService = memberTermsService;
     }
 
     @Transactional
-    public User register(RegistrationRequest request) {
-        String username = request.getUsername().trim();
-        String email = request.getEmail().trim().toLowerCase(Locale.ROOT);
-
-        int passwordBytes = request.getPassword()
-                .getBytes(StandardCharsets.UTF_8)
-                .length;
-
-        if (passwordBytes > MAX_PASSWORD_BYTES) {
-            throw new InvalidPasswordException(
-                    "Password must be 72 UTF-8 bytes or fewer"
-            );
+    public User registerMember(MemberRegistrationRequest request) {
+        MemberPasswordPolicy.validate(request.password());
+        String termsVersion = request.termsVersion();
+        memberTermsService.requireCurrentVersion(termsVersion);
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByNormalizedEmail(email)) {
+            throw new UserAlreadyExistsException("Email is already registered");
         }
-
-        if (userRepository.existsByUsername(username)) {
-            throw new UserAlreadyExistsException(
-                    "Username is already registered"
-            );
+        User user = User.newMember(
+                request.fullName().trim(),
+                email,
+                passwordEncoder.encode(request.password()));
+        try {
+            User saved = userRepository.saveAndFlush(user);
+            memberTermsService.recordAcceptance(saved.getId(), termsVersion);
+            return saved;
+        } catch (DataIntegrityViolationException exception) {
+            if (isEmailUniqueViolation(exception)) {
+                throw new UserAlreadyExistsException("An account already exists for these details");
+            }
+            throw exception;
         }
+    }
 
-        if (userRepository.existsByEmail(email)) {
-            throw new UserAlreadyExistsException(
-                    "Email is already registered"
-            );
+    private boolean isEmailUniqueViolation(DataIntegrityViolationException exception) {
+        for (Throwable cause = exception; cause != null; cause = cause.getCause()) {
+            if (cause instanceof SQLException sql
+                    && "23505".equals(sql.getSQLState())) {
+                return true;
+            }
         }
-
-        String passwordHash
-                = passwordEncoder.encode(request.getPassword());
-
-        User user = new User(username, email, passwordHash);
-
-        return userRepository.save(user);
+        return false;
     }
 }

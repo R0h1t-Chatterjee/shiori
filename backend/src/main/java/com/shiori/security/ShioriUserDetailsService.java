@@ -7,7 +7,7 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
-import com.shiori.user.AccountStatus;
+import com.shiori.user.Role;
 import com.shiori.user.User;
 import com.shiori.user.UserRepository;
 
@@ -24,22 +24,17 @@ public class ShioriUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String usernameOrEmail)
             throws UsernameNotFoundException {
 
-        String identifier = usernameOrEmail.trim();
+        String email = usernameOrEmail.trim().toLowerCase(Locale.ROOT);
 
-        User user = userRepository
-                .findByUsername(identifier)
-                .or(() -> userRepository.findByEmail(
-                        identifier.toLowerCase(Locale.ROOT)
-                ))
+        User user = userRepository.findByNormalizedEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException(
-                        "Invalid username or password"
+                        "Invalid email or password"
                 ));
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getUsername())
-                .password(user.getPasswordHash())
-                .roles(user.getRole().name())
-                .disabled(user.getStatus() != AccountStatus.ACTIVE)
-                .build();
+        if (user.getRole() != Role.USER) {
+            throw new UsernameNotFoundException("Invalid email or password");
+        }
+
+        return new MemberPrincipal(user);
     }
 }

@@ -488,6 +488,56 @@
   padding: 12px 20px;
   border-radius: 12px;
 }
+
+/* Retained authenticated passkey management surface from the member branch. */
+.aura-passkeys {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #ffffff14;
+  display: grid;
+  gap: 14px;
+}
+.aura-passkeys-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.aura-passkeys-header h3,
+.aura-passkey-reauth h4,
+.aura-passkeys-header p,
+.aura-passkey-reauth p { margin: 0; }
+.aura-passkeys-status {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border-left: 2px solid var(--amber);
+  background: var(--graphite);
+  color: var(--platinum);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.aura-passkeys-status.is-error { border-left-color: var(--crimson); }
+.aura-passkey-add { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.aura-passkey-add-field { flex: 1 1 220px; display: grid; gap: 6px; }
+.aura-passkey-add-field label,
+.aura-passkey-reauth-form label { font-size: 12px; color: var(--titanium); }
+.aura-passkey-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.aura-passkey-item { display: grid; gap: 12px; padding: 14px 16px; border-radius: 14px; border: 1px solid #ffffff17; background: var(--graphite); }
+.aura-passkey-meta { display: grid; gap: 4px; }
+.aura-passkey-meta strong { font-weight: 500; color: var(--platinum); }
+.aura-passkey-row-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.aura-passkey-rename,
+.aura-passkey-confirm,
+.aura-passkey-reauth,
+.aura-passkey-reauth-form { display: grid; gap: 10px; }
+.aura-passkey-reauth,
+.aura-passkey-confirm { padding: 14px; border-radius: 12px; border: 1px solid #ffffff1c; background: #090d11b3; }
+.aura-danger-button { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 44px; padding: 12px 18px; border-radius: 12px; border: 1px solid var(--crimson); background: #ff52631f; color: var(--platinum); font-size: 12px; font-weight: 500; }
+.aura-danger-button:hover:not(:disabled) { background: #ff526336; }
+.member-profile-actions > button:disabled,
+.member-personal-actions > button:disabled { padding: 10px; background: #ffffff08; border: 1px solid #ffffff12; border-radius: 12px; }
 .member-credits {
   padding: 24px var(--member-gutter);
   font-size: 11px;

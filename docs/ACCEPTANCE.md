@@ -157,7 +157,7 @@ No commits, deployment, backend restoration or database operation was performed.
 | Public landing | Implementation and visual approval completed, as reported | Development Workflow V2 states completion; matching landing modules exist. No new browser audit performed here. |
 | authentication manual acceptance | Reported PASS, all 12 final manual checks | Development Workflow V2 reports animations, validation, QR interfaces, administrator portal, accessibility, responsiveness and final build. Exact 12-item checklist, capture set and accepted source revision were not supplied with this report; do not fabricate them. |
 | Current authentication source parity | Discrepancy; reconciliation pending | Concrete checkout markers below differ from the approved correction direction. Reported acceptance is retained, not recast as fresh verification of this checkout. |
-| Operational authentication | Pending / UNVERIFIED | Frontend adapter remains unconfigured; separate origin/backend 1f16fe8 has session-auth source, not a verified integrated service. Form validation, branch declarations or success UI do not establish operational authentication. |
+| Operational authentication at 2026-12-08 bootstrap | Historical pending snapshot; superseded by the member integration described below | Adapter absence and the separate-branch observation applied only to that dated checkout. The current local integration branch configures the Spring adapter before render; browser authentication must still be verified independently. |
 | Browser behavior | Reported manual acceptance retained; independent current-checkout verification UNVERIFIED | No new motion, focus, screen-reader, mobile-keyboard or cross-browser evidence gathered for this docs task. |
 | Component licensing | Pending / UNVERIFIED | repository handover adds the previously missing [notices record](../frontend/THIRD_PARTY_NOTICES.md); it does not verify AuthGlass's asserted MIT adaptation or provide missing original licence evidence. |
 | Production readiness | Pending / UNVERIFIED | No production service, deployment, security, load or full device verification in this milestone. |
@@ -266,3 +266,18 @@ Updated current frontend labels and active product/engineering documentation to 
 | `bun --no-env-file run docs:check` at repository root | PASS: 36 documents, 638 local links, 169 inventoried sources and 10 SVG assets. |
 | `bun --no-env-file run docs:test` at repository root | PASS: 9 tests, 17 assertions. |
 | `git diff --check` | PASS. No staging, commit, push, merge or branch change was performed. |
+
+## Frontend/admin merge integration (2026-12-14 IST)
+
+This merge joins the existing member auth backend to the frontend/Admin naming update. Member registration, login, server session, CSRF, logout, terms behavior and V1–V5 remain unchanged. The administrator interface now has one `frontend/src/features/admin/` implementation; member QR login remains retired while administrator TOTP enrollment QR remains. Login returns 204, and test/profile configuration uses the current `shiori.admin.*` property names.
+
+| Check | Evidence / limitation |
+|---|---|
+| Backend regression | `mvn -B -o -f backend/pom.xml clean test` with explicitly named disposable loopback PostgreSQL databases: 61 tests, 0 failures, 0 errors, 0 skips. PostgreSQL 18.7 was used; Neon was not accessed. |
+| Frontend regression | In `frontend/`, `bun run typecheck`, `bun test`, and `bun run build` pass; 283 tests / 15,795 assertions. Vite reports the existing ignored React Router `use client` directive as a nonfatal warning. |
+| Documentation | Root `bun run docs:check` passes (36 documents, 644 local links, 190 important sources, 10 SVGs); `bun run docs:test` passes (9 tests / 17 assertions). |
+| Migration integrity | SHA-256 for V1–V5 exactly matches commit `1b3ae53`; no migration changes were made. |
+| Browser integration | UNVERIFIED: browser access host returned unavailable. Local backend and Vite started, but no browser session could be opened. Automated real-HTTP persistence/session tests passed; they are not browser evidence. |
+| Runtime scope | Both local servers use the isolated loopback PostgreSQL test database and development terms fixture. No Neon or production service was accessed. Development preview route source is guarded by `import.meta.env.DEV`; production bundle check remains source/build evidence, not a browser route attempt. |
+
+The historical browser 403 is not declared fixed. Manual browser verification, with the local backend and Vite running, is: open `http://127.0.0.1:5173/register`; use a disposable name/email/password, accept the clearly labelled development terms fixture and submit; then open `/login`, sign in with the same credentials and verify the browser reaches `/onboarding` and `/api/auth/me` reports that account's real ID with `onboardingComplete:false`. Independently open `/dev/onboarding`, `/dev/app/home`, `/dev/app/discover` and `/dev/preview` to check the development-only previews. Logout is covered by the isolated real-HTTP integration test; the authenticated dashboard journey still requires a persisted account with onboarding complete, which this merge does not implement. After testing, stop the local Spring/Vite/PostgreSQL processes; no shared database is involved.

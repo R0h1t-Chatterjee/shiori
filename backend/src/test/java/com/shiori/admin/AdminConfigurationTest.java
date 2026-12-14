@@ -66,4 +66,14 @@ class AdminConfigurationTest {
         }
         assertEquals(configured, documented, "IDE metadata must cover the actual custom profile settings");
     }
+
+    @Test void adminProfileDoesNotOverrideMemberSessionCookiePolicy() throws IOException {
+        Properties properties = profile();
+        assertFalse(properties.containsKey("server.servlet.session.cookie.secure"));
+        assertFalse(properties.containsKey("server.servlet.session.cookie.http-only"));
+        assertFalse(properties.containsKey("server.servlet.session.cookie.same-site"));
+        Properties legacy = PropertiesLoaderUtils.loadProperties(
+                new ClassPathResource("application-sentinel.properties"));
+        assertEquals("classpath:application-admin.properties", legacy.getProperty("spring.config.import"));
+    }
 }

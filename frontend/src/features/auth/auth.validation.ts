@@ -3,7 +3,7 @@ import { getCountries, getCountryCallingCode } from "libphonenumber-js";
 import { parsePhoneNumberWithError } from "libphonenumber-js/max";
 
 import type {
-  AuthFormMode,
+  MemberAuthFormMode,
   AuthIdentifier,
   PasswordPolicy,
 } from "./auth.types";
@@ -11,8 +11,8 @@ import type {
 export type FieldErrors = Record<string, string | undefined>;
 
 export const DEFAULT_PASSWORD_POLICY: PasswordPolicy = {
-  minLength: 15,
-  maxLength: 128,
+  minLength: 8,
+  maxLength: 72,
 };
 
 const regionNames =
@@ -85,8 +85,8 @@ export function passwordIssue(
     return `Use at least ${policy.minLength} characters.`;
   }
 
-  if (length > policy.maxLength) {
-    return `Use no more than ${policy.maxLength} characters.`;
+  if (new TextEncoder().encode(password).length > 72) {
+    return "Use no more than 72 UTF-8 bytes.";
   }
 
   if (!password.trim()) {
@@ -98,19 +98,19 @@ export function passwordIssue(
 
 export function validateForm(
   data: FormData,
-  mode: AuthFormMode,
-  country: CountryCode,
+  mode: MemberAuthFormMode,
+  _country: CountryCode,
   policy: PasswordPolicy,
 ): FieldErrors {
   const errors: FieldErrors = {};
 
   if (mode === "signin") {
-    if (!identify(text(data, "identifier"), country)) {
-      errors.identifier = "Enter a valid email address or phone number.";
+    if (!validEmail(text(data, "identifier"))) {
+      errors.identifier = "Enter a valid email address.";
     }
   }
 
-  if (mode === "signup" || mode === "forgot" || mode === "admin") {
+  if (mode === "signup" || mode === "forgot") {
     if (!validEmail(text(data, "email"))) {
       errors.email = "Enter a valid email address.";
     }
@@ -125,17 +125,13 @@ export function validateForm(
       errors.fullName = "Use no more than 120 characters.";
     }
 
-    if (!normalizePhone(text(data, "phone"), country)) {
-      errors.phone =
-        "Enter a valid number for the selected country, or use +country code.";
-    }
 
     if (data.get("terms") !== "on") {
       errors.terms = "Accept the terms before continuing.";
     }
   }
 
-  if (mode === "signin" || mode === "admin") {
+  if (mode === "signin") {
     if (!text(data, "password")) {
       errors.password = "Enter your password.";
     }

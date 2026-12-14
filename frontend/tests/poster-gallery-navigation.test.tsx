@@ -17,14 +17,14 @@ import {
   makeNavigationState,
   navigationRipple,
   navigationTarget,
-  navigation,
+  NAVIGATION_CONFIG,
 } from "../src/features/landing/navigation/navigationPhysics";
 import { activeLandingSection } from "../src/features/landing/navigation/useLandingSections";
 import { LiquidNavbar } from "../src/features/landing/navigation/LiquidNavbar";
 
 describe("poster reference geometry and corrected finite motion", () => {
   test("baseline constants and horizontal arc match the supplied reference", () => {
-    expect(poster).toMatchObject({
+    expect(POSTER_GALLERY).toMatchObject({
       cellSize: 200,
       cellPadding: 10,
       gap: 12,
@@ -162,7 +162,7 @@ function transition() {
 }
 describe("navigation supplied springs, bounded waves and native semantics", () => {
   test("the leading/trailing delay and first 60Hz spring step retain original coefficients", () => {
-    expect(navigation).toEqual({
+    expect(NAVIGATION_CONFIG).toEqual({
       leadingStiffness: 210,
       trailingStiffness: 72,
       leadingDamping: 25,

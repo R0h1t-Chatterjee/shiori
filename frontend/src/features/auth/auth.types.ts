@@ -1,8 +1,11 @@
 import type { CountryCode } from "libphonenumber-js";
+import type { PasskeyAdapter } from "./passkey";
+import type { PasskeyManagementAdapter } from "./passkeyManagement";
 
 export type AuthFormMode = "signin" | "signup" | "forgot" | "reset" | "admin";
+export type MemberAuthFormMode = Exclude<AuthFormMode, "admin">;
 
-export type AuthView = AuthFormMode | "qr";
+export type AuthView = AuthFormMode | "passkey";
 
 export type AuthIdentifier =
   | { kind: "email"; value: string }
@@ -21,6 +24,12 @@ export interface PasswordPolicy {
   maxLength: number;
 }
 
+export interface RegistrationTerms {
+  version: string;
+  developmentOnly: boolean;
+  notice: string;
+}
+
 export type ServerSession =
   | {
       kind: "member";
@@ -35,23 +44,6 @@ export type ServerSession =
 export type AdminSignInResult =
   | { next: "session" }
   | { next: "mfa"; challengeId: string };
-
-export type QrStatus = "waiting" | "scanned" | "confirmed" | "expired";
-
-export interface QrChallenge {
-  id: string;
-  /** Absolute expiry time, normalized by the adapter to milliseconds. */
-  expiresAt: number;
-  /** Prefer modules; the renderer adds a four-module quiet zone. */
-  modules?: boolean[][];
-  /** Alternatively, a same-origin URL or PNG/WebP data URL. */
-  imageSrc?: string;
-}
-
-export interface QrUpdate {
-  challengeId: string;
-  status: QrStatus;
-}
 
 export interface AuthAdapter {
   /**
@@ -72,12 +64,15 @@ export interface AuthAdapter {
     input: {
       fullName: string;
       email: string;
-      phoneE164: string;
       password: string;
       acceptedTerms: true;
+      termsVersion: string;
     },
     signal: AbortSignal,
   ): Promise<void>;
+
+  /** Returns the exact terms version shown before registration. */
+  getRegistrationTerms?(signal: AbortSignal): Promise<RegistrationTerms>;
 
   requestPasswordReset(
     input: { email: string },
@@ -115,13 +110,17 @@ export interface AuthAdapter {
    */
   continueAdminMfa?(challengeId: string, signal: AbortSignal): Promise<void>;
 
-  qr: {
-    /**
-     * The server must rotate/revoke previous challenges for this browser.
-     */
-    create(signal: AbortSignal): Promise<QrChallenge>;
-    read(challengeId: string, signal: AbortSignal): Promise<QrUpdate>;
-  };
+  /**
+   * Optional WebAuthn passkey authentication boundary.
+   * When omitted, passkey sign-in remains honestly unavailable.
+   */
+  passkey?: PasskeyAdapter;
+
+  /**
+   * Optional authenticated member passkey enrollment and management boundary.
+   * When omitted, passkey enrollment and credential management remain unavailable.
+   */
+  passkeyManagement?: PasskeyManagementAdapter;
 
   /** Existing, approved authenticated destinations supplied at integration. */
   destinations: {

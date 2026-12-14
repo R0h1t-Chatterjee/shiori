@@ -47,7 +47,9 @@ class AdminPostgresTest {
                 "--spring.datasource.url="+url,"--spring.datasource.username=postgres","--spring.datasource.password=",
                 "--spring.flyway.url="+url,"--spring.flyway.user=postgres","--spring.flyway.password=",
                 "--spring.jpa.show-sql=false","--shiori.admin.enabled=true","--shiori.admin.secure-cookie=false",
-                "--shiori.admin.totp-key="+Base64.getEncoder().encodeToString(key),"--logging.level.root=WARN");
+                "--shiori.admin.totp-key="+Base64.getEncoder().encodeToString(key),
+                "--shiori.member.terms.enabled=true","--shiori.member.terms.version=development-fixture-v1",
+                "--shiori.member.terms.development-fixture=true","--logging.level.root=WARN");
         service=context.getBean(AdminService.class); store=context.getBean(AdminStore.class);crypto=context.getBean(AdminCrypto.class);jdbc=context.getBean(JdbcTemplate.class);
         assertEquals("admin_test",jdbc.queryForObject("select current_database()",String.class));
         mvc=MockMvcBuilders.webAppContextSetup((WebApplicationContext)context).apply(springSecurity()).build();
@@ -73,7 +75,7 @@ class AdminPostgresTest {
     Actor initial(){return enroll(service.bootstrap("Initial Super Admin"),"browser-super");}
     AdminProblem problem(org.junit.jupiter.api.function.Executable action,String code){var p=assertThrows(AdminProblem.class,action);assertEquals(code,p.code);return p;}
     @Test void migrationIsPostgresAdditiveCaseSensitiveAndLegacyAdminStaysSeparate() {
-        assertEquals(3,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND type='SQL'",Integer.class));
+        assertEquals(5,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND type='SQL'",Integer.class));
         jdbc.update("INSERT INTO users(username,email,password_hash,role) VALUES('legacy','legacy@example.invalid','hash','ADMIN')");
         var invitation=service.bootstrap("Initial");
         assertNotNull(store.byLogin(invitation.administratorId()));
@@ -254,11 +256,13 @@ class AdminPostgresTest {
     }
     @Test void realMemberRegistrationNeverGrantsAdminAndMemberContextCannotEnterRealm() throws Exception {
         mvc.perform(post("/api/auth/register").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType("application/json").content("{\"username\":\"member\",\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\",\"role\":\"SUPER_ADMIN\"}"))
-            .andExpect(status().isCreated()).andExpect(jsonPath("$.role").value("USER"));
+            .contentType("application/json").content("{\"fullName\":\"Member Fixture\",\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\",\"acceptedTerms\":true,\"termsVersion\":\"development-fixture-v1\",\"role\":\"SUPER_ADMIN\"}"))
+            .andExpect(status().isCreated());
+        assertEquals("USER",jdbc.queryForObject("SELECT role FROM users WHERE email='member@example.invalid'",String.class));
+        assertNull(jdbc.queryForObject("SELECT username FROM users WHERE email='member@example.invalid'",String.class));
         var login=mvc.perform(post("/api/auth/login").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType("application/json").content("{\"usernameOrEmail\":\"member\",\"password\":\"A long member passphrase\"}"))
-            .andExpect(status().isOk()).andReturn();
+            .contentType("application/json").content("{\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\"}"))
+            .andExpect(status().isNoContent()).andReturn();
         mvc.perform(get("/api/admin/dashboard").session((MockHttpSession)login.getRequest().getSession(false))).andExpect(status().isUnauthorized());
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM sentinel_accounts",Integer.class));
     }

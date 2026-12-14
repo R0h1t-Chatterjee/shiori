@@ -1,9 +1,8 @@
 import type { FocusEvent, FormEvent, InputHTMLAttributes } from "react";
-import { useId, useRef, useState } from "react";
-import { needsPhoneRegion } from "./auth.motion";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import type { AuthNotice } from "./auth.hooks";
-import { useAuthAction, useDebouncedValue } from "./auth.hooks";
+import { useAuthAction } from "./auth.hooks";
 import {
   AuthProblem,
   finishAuthentication,
@@ -11,37 +10,34 @@ import {
   getResetContext,
   requireAuthAdapter,
   resumeMemberSession,
+  publicAuthError,
 } from "./auth.service";
-import type { AuthDraft, AuthFormMode } from "./auth.types";
+import type { AuthDraft, MemberAuthFormMode } from "./auth.types";
 import type { FieldErrors } from "./auth.validation";
 import {
-  COUNTRY_OPTIONS,
   DEFAULT_PASSWORD_POLICY,
   hasErrors,
-  identify,
-  normalizePhone,
   text,
   validateForm,
 } from "./auth.validation";
 
 interface FormProps {
-  mode: AuthFormMode;
+  mode: MemberAuthFormMode;
   active: boolean;
   draft: AuthDraft;
   onDraftChange: (patch: Partial<AuthDraft>) => void;
   onForgot: () => void;
-  onQr: () => void;
+  onPasskey: (source: DOMRect, element: HTMLButtonElement) => void;
+  onPasskeyAnchor?: (element: HTMLButtonElement | null) => void;
   preview?: boolean;
   previewFeedback?: "pending" | "long-error" | null;
 }
-
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   name: string;
   error?: string | undefined;
   secret?: boolean;
 }
-
 function Field({
   label,
   name,
@@ -58,10 +54,10 @@ function Field({
       .join(" ") || undefined;
 
   return (
-    <div className="auth-field">
+    <div className="prism-field">
       <label htmlFor={id}>{label}</label>
 
-      <div className="auth-input-wrap">
+      <div className="prism-input-wrap">
         <input
           {...props}
           id={id}
@@ -75,7 +71,7 @@ function Field({
         {secret && (
           <button
             type="button"
-            className="auth-eye"
+            className="prism-eye"
             aria-controls={id}
             aria-pressed={visible}
             aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
@@ -88,7 +84,7 @@ function Field({
       </div>
 
       {error && (
-        <span id={`${id}-error`} className="auth-field-error">
+        <span id={`${id}-error`} className="prism-field-error">
           {error}
         </span>
       )}
@@ -101,7 +97,7 @@ export function Notice({ notice }: { notice: AuthNotice | null }) {
 
   return (
     <p
-      className="auth-notice"
+      className="prism-notice"
       data-error={notice.kind === "error"}
       role={notice.kind === "error" ? "alert" : "status"}
     >
@@ -116,36 +112,61 @@ export function AuthForm({
   draft,
   onDraftChange,
   onForgot,
-  onQr,
+  onPasskey,
+  onPasskeyAnchor,
   preview = false,
   previewFeedback = null,
 }: FormProps) {
   const form = useRef<HTMLFormElement>(null);
+  const passkeyButton = useRef<HTMLButtonElement>(null);
   const touched = useRef(new Set<string>());
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [mfaChallenge, setMfaChallenge] = useState<string | null>(null);
+  const [termsVersion, setTermsVersion] = useState<string | null>(null);
+  const [termsNotice, setTermsNotice] = useState<string | null>(null);
+  const [termsLoading, setTermsLoading] = useState(false);
+  const [termsFailure, setTermsFailure] = useState<string | null>(null);
   const action = useAuthAction(active);
   const pending =
     action.pending ||
     (import.meta.env.DEV && preview && previewFeedback === "pending");
 
-  const countryId = useId();
-  const identifierHintId = useId();
   const termsErrorId = useId();
-  const countrySearchId = useId();
-  const [countrySearchOpen, setCountrySearchOpen] = useState(false);
-  const [countryQuery, setCountryQuery] = useState("");
-  const [regionOverride, setRegionOverride] = useState<{ phone: boolean; open: boolean } | null>(null);
-  const phoneIdentifier = needsPhoneRegion(draft.identifier);
-  const regionOpen = regionOverride?.phone === phoneIdentifier ? regionOverride.open : phoneIdentifier;
 
-  const policy = getAuthAdapter()?.passwordPolicy ?? DEFAULT_PASSWORD_POLICY;
+  const policy = DEFAULT_PASSWORD_POLICY;
 
-  const delayedIdentifier = useDebouncedValue(draft.identifier);
-  const detected = identify(delayedIdentifier, draft.country);
+  useEffect(() => {
+    if (mode !== "signup" || !active || preview) {
+      setTermsVersion(null);
+      setTermsNotice(null);
+      setTermsFailure(null);
+      setTermsLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const loadTerms = getAuthAdapter()?.getRegistrationTerms;
+    setTermsVersion(null);
+    setTermsNotice(null);
+    setTermsFailure(null);
+    if (!loadTerms) {
+      setTermsFailure("Account creation is unavailable until current terms are configured.");
+      return () => controller.abort();
+    }
+    setTermsLoading(true);
+    void loadTerms(controller.signal).then((terms) => {
+      if (controller.signal.aborted) return;
+      setTermsVersion(terms.version);
+      setTermsNotice(terms.notice);
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setTermsFailure(publicAuthError(error));
+    }).finally(() => {
+      if (!controller.signal.aborted) setTermsLoading(false);
+    });
+    return () => controller.abort();
+  }, [active, mode, preview]);
+
 
   const newPassword = mode === "signup" || mode === "reset";
-  const isAdmin = mode === "admin";
 
   function currentErrors(): FieldErrors {
     return form.current
@@ -207,6 +228,10 @@ export function AuthForm({
       });
   }
 
+  useLayoutEffect(() => {
+    if (!active && form.current) clearSecrets(form.current);
+  }, [active]);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!active || pending) return;
@@ -240,17 +265,11 @@ export function AuthForm({
     }
 
     void action.run(async (signal) => {
-      try {
+        clearSecrets(node);
         const adapter = requireAuthAdapter();
 
         if (mode === "signin") {
-          const identifier = identify(text(data, "identifier"), draft.country);
-
-          if (!identifier) {
-            throw new AuthProblem(
-              "Enter a valid email address or phone number.",
-            );
-          }
+          const identifier = { kind: "email" as const, value: text(data, "identifier").trim() };
 
           await adapter.memberSignIn(
             {
@@ -260,32 +279,31 @@ export function AuthForm({
             signal,
           );
 
+          signal.throwIfAborted();
           await finishAuthentication("member", signal);
           return;
         }
 
         if (mode === "signup") {
-          const phoneE164 = normalizePhone(text(data, "phone"), draft.country);
-
-          if (!phoneE164 || data.get("terms") !== "on") {
+          if (data.get("terms") !== "on") {
             throw new AuthProblem("Check your details and accept the terms.");
+          }
+          if (!preview && !termsVersion) {
+            throw new AuthProblem(termsFailure ?? "The current terms could not be verified.");
           }
 
           await adapter.register(
             {
               fullName: text(data, "fullName").trim(),
               email: text(data, "email").trim(),
-              phoneE164,
               password: text(data, "password"),
               acceptedTerms: true,
+              termsVersion: termsVersion ?? "development-preview",
             },
             signal,
           );
 
-          return (
-            "Check your email for the next step. " +
-            "Phone sign-in becomes available after ownership verification."
-          );
+          return "Account created. Sign in with your email address and password.";
         }
 
         if (mode === "forgot") {
@@ -296,7 +314,7 @@ export function AuthForm({
 
           return (
             "If an account matches that email, " +
-            "you’ll receive password-reset instructions."
+            "the service may send password-reset instructions."
           );
         }
 
@@ -320,102 +338,7 @@ export function AuthForm({
           return "Password updated. Sign in with your new password.";
         }
 
-        const result = await adapter.adminSignIn(
-          {
-            email: text(data, "email").trim(),
-            password: text(data, "password"),
-          },
-          signal,
-        );
-
-        if (signal.aborted) return;
-
-        if (result.next === "mfa") {
-          if (!result.challengeId) {
-            throw new AuthProblem("Your security check could not be started.");
-          }
-
-          setMfaChallenge(result.challengeId);
-          return;
-        }
-
-        if (result.next !== "session") {
-          throw new AuthProblem(
-            "Administrator sign-in could not be confirmed.",
-          );
-        }
-
-        await finishAuthentication("admin", signal);
-      } finally {
-        clearSecrets(node);
-      }
     });
-  }
-
-  if (isAdmin && mfaChallenge) {
-    const canContinue = Boolean(getAuthAdapter()?.continueAdminMfa);
-
-    return (
-      <section className="auth-mfa" aria-label="Administrator verification">
-        <p role="status">
-          An additional security check is required. Access remains locked until
-          it is completed.
-        </p>
-
-        <button
-          type="button"
-          className="auth-submit"
-          disabled={!canContinue || pending}
-          onClick={() => {
-            void action.run(async (signal) => {
-              const adapter = requireAuthAdapter();
-
-              if (!adapter.continueAdminMfa) {
-                throw new AuthProblem(
-                  "Additional verification is currently unavailable.",
-                );
-              }
-
-              await adapter.continueAdminMfa(mfaChallenge, signal);
-
-              await finishAuthentication("admin", signal);
-            });
-          }}
-        >
-          {pending ? "Verifying…" : "Continue verification"}
-        </button>
-
-        {!canContinue && (
-          <p className="auth-help">
-            Additional verification is currently unavailable. Contact your
-            administrator.
-          </p>
-        )}
-
-        <button
-          type="button"
-          className="auth-text-button"
-          disabled={pending}
-          onClick={() => {
-            setMfaChallenge(null);
-            action.clearNotice();
-          }}
-        >
-          Back to administrator sign-in
-        </button>
-
-        <Notice
-          notice={
-            import.meta.env.DEV && preview && previewFeedback === "long-error"
-              ? {
-                  kind: "error",
-                  text: "Preview only: this deliberately long validation message checks wrapping and reachability at browser zoom and on small screens. No account request was sent. Please review your details and try again after checking your connection.",
-                }
-              : action.notice
-          }
-        />
-      </section>
-    );
   }
 
   const submitLabel = {
@@ -423,88 +346,14 @@ export function AuthForm({
     signup: "Create account",
     forgot: "Send reset instructions",
     reset: "Update password",
-    admin: "Sign in as administrator",
   }[mode];
 
-  const countrySelector = (
-    <div className="auth-field auth-country">
-      <label htmlFor={countryId}>Country code</label>
-
-      <select
-        id={countryId}
-        name="country"
-        value={draft.country}
-        onChange={(event) => {
-          const country = COUNTRY_OPTIONS.find(
-            (option) => option.country === event.currentTarget.value,
-          )?.country;
-
-          if (country) {
-            onDraftChange({ country });
-            setErrors((previous) => ({
-              ...previous,
-              phone: undefined,
-              identifier: undefined,
-            }));
-          }
-        }}
-      >
-        {COUNTRY_OPTIONS.filter(
-          (option) =>
-            option.country === draft.country ||
-            !countrySearchOpen ||
-            option.label
-              .toLocaleLowerCase()
-              .includes(countryQuery.trim().toLocaleLowerCase()),
-        ).map((option) => (
-          <option key={option.country} value={option.country}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-      <button
-        type="button"
-        className="auth-text-button auth-country-toggle"
-        aria-expanded={countrySearchOpen}
-        aria-controls={countrySearchId}
-        onClick={() => setCountrySearchOpen((value) => !value)}
-      >
-        {countrySearchOpen ? "Close country search" : "Find a country"}
-      </button>
-      {countrySearchOpen && (
-        <div className="auth-country-filter" id={countrySearchId}>
-          <label htmlFor={`${countrySearchId}-input`}>
-            Filter country list
-          </label>
-          <input
-            id={`${countrySearchId}-input`}
-            className="auth-country-search"
-            type="search"
-            value={countryQuery}
-            autoComplete="off"
-            onChange={(event) => setCountryQuery(event.currentTarget.value)}
-            onKeyDown={(event) => {
-              if (event.key !== "Escape") return;
-              event.preventDefault();
-              event.stopPropagation();
-              setCountrySearchOpen(false);
-              document.getElementById(countryId)?.focus();
-            }}
-          />
-          <p className="auth-help" role="status">
-            Matching countries appear in the country-code selector above. Your
-            current selection is retained.
-          </p>
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <>
       <form
         ref={form}
-        className="auth-form"
+        className="prism-form"
         noValidate
         aria-label={submitLabel}
         aria-busy={pending}
@@ -533,15 +382,14 @@ export function AuthForm({
           {mode === "signin" && (
             <>
               <Field
-                label="Email or phone number"
+                label="Email address"
                 name="identifier"
-                type="text"
+                type="email"
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
                 required
                 value={draft.identifier}
-                aria-describedby={identifierHintId}
                 error={errors.identifier}
                 onChange={(event) => {
                   onDraftChange({
@@ -550,59 +398,15 @@ export function AuthForm({
                 }}
               />
 
-              <div className="auth-identifier-context">
-              <p
-                id={identifierHintId}
-                className="auth-help auth-live-hint"
-                aria-live="polite"
-              >
-                {detected
-                  ? detected.kind === "email"
-                    ? "Email address detected."
-                    : "Phone number detected."
-                  : "Use your email or a verified phone number."}
-              </p>
-
-              <details
-                className="auth-phone-region"
-                open={regionOpen}
-                onToggle={(event) => {
-                  const open = event.currentTarget.open;
-                  if (open !== regionOpen) setRegionOverride({ phone: phoneIdentifier, open });
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape" && event.currentTarget.open) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    event.currentTarget.open = false;
-                    setRegionOverride({ phone: phoneIdentifier, open: false });
-                    event.currentTarget.querySelector("summary")?.focus();
-                  }
-                }}
-              >
-                <summary>
-                  Phone region ·{" "}
-                  {
-                    COUNTRY_OPTIONS.find(
-                      (option) => option.country === draft.country,
-                    )?.label
-                  }
-                </summary>
-                {countrySelector}
-                <p className="auth-help">
-                  Applies to numbers without an international + prefix.
-                </p>
-              </details>
-              </div>
             </>
           )}
 
-          {(mode === "signup" || mode === "forgot" || isAdmin) && (
+          {(mode === "signup" || mode === "forgot") && (
             <Field
-              label={isAdmin ? "Administrator email" : "Email address"}
+              label="Email address"
               name="email"
               type="email"
-              autoComplete={isAdmin ? "username" : "email"}
+              autoComplete="email"
               autoCapitalize="none"
               spellCheck={false}
               required
@@ -614,37 +418,9 @@ export function AuthForm({
             />
           )}
 
-          {mode === "signup" && (
-            <>
-              <div className="auth-phone-row">
-                {countrySelector}
-
-                <Field
-                  label="Phone number"
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  required
-                  value={draft.phone}
-                  error={errors.phone}
-                  onChange={(event) => {
-                    onDraftChange({
-                      phone: event.currentTarget.value,
-                    });
-                  }}
-                />
-              </div>
-
-              <p className="auth-help">
-                India (+91) is selected initially. An international + prefix
-                overrides the selected country.
-              </p>
-            </>
-          )}
 
           {mode !== "forgot" && (
-            <div className={newPassword ? "auth-pair" : undefined}>
+            <div className={newPassword ? "prism-pair" : undefined}>
               <Field
                 label={newPassword ? "New password" : "Password"}
                 name="password"
@@ -668,21 +444,21 @@ export function AuthForm({
           )}
 
           {newPassword && (
-            <p className="auth-help">
-              {policy.minLength}–{policy.maxLength} characters. Spaces and
-              Unicode are allowed.
+            <p className="prism-help">
+              At least {policy.minLength} characters and at most 72 UTF-8 bytes.
+              Longer passwords offer more protection; spaces and Unicode are allowed.
             </p>
           )}
 
           {mode === "signin" && (
-            <div className="auth-options">
-              <span className="auth-help">
-                Your account. Either identifier.
+            <div className="prism-options">
+              <span className="prism-help">
+                Sign in with your email address.
               </span>
 
               <button
                 type="button"
-                className="auth-text-button"
+                className="prism-text-button"
                 onClick={onForgot}
               >
                 Forgot password?
@@ -692,7 +468,7 @@ export function AuthForm({
 
           {mode === "signup" && (
             <div>
-              <label className="auth-check">
+              <label className="prism-check">
                 <input
                   type="checkbox"
                   name="terms"
@@ -706,8 +482,6 @@ export function AuthForm({
                   {getAuthAdapter() ? (
                     <a
                       href={getAuthAdapter()?.termsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
                     >
                       terms of use
                     </a>
@@ -719,13 +493,17 @@ export function AuthForm({
               </label>
 
               {errors.terms && (
-                <p id={termsErrorId} className="auth-field-error">
+                <p id={termsErrorId} className="prism-field-error">
                   {errors.terms}
                 </p>
               )}
 
+              {termsLoading && !preview && <p className="prism-help" role="status">Loading the current terms…</p>}
+              {termsNotice && !preview && <p className="prism-help" role="note">{termsNotice}</p>}
+              {termsFailure && !preview && <p className="prism-field-error" role="alert">{termsFailure}</p>}
+
               {!getAuthAdapter() && (
-                <p className="auth-help">
+                <p className="prism-help">
                   Account creation and published terms are not available yet.
                 </p>
               )}
@@ -733,12 +511,12 @@ export function AuthForm({
           )}
 
           {mode === "reset" && !getResetContext() && (
-            <p className="auth-help">
+            <p className="prism-help">
               Open a valid password-reset link from your email to continue.
             </p>
           )}
 
-          <button type="submit" className="auth-submit">
+          <button type="submit" className="prism-submit" disabled={mode === "signup" && !preview && (termsLoading || !termsVersion)}>
             <span>{pending ? "Please wait…" : submitLabel}</span>
             <span aria-hidden="true">→</span>
           </button>
@@ -758,11 +536,11 @@ export function AuthForm({
 
       {mode === "signin" && (
         <>
-          <div className="auth-divider">or continue with</div>
+          <div className="prism-divider">or continue with</div>
 
           <button
             type="button"
-            className="auth-secondary"
+            className="prism-secondary"
             disabled={pending}
             onClick={() => {
               void action.run(async (signal) => {
@@ -783,17 +561,20 @@ export function AuthForm({
 
           <button
             type="button"
-            className="auth-text-button auth-qr-entry"
-            onClick={onQr}
+            className="prism-text-button prism-passkey-entry"
+            ref={(element) => {
+              passkeyButton.current = element;
+              onPasskeyAnchor?.(element);
+            }}
+            onClick={() => {
+              const element = passkeyButton.current;
+              if (element) onPasskey(element.getBoundingClientRect(), element);
+            }}
           >
-            Scan a QR code instead <span aria-hidden="true">↗</span>
+            Sign in with passkey <span aria-hidden="true">↗</span>
           </button>
         </>
       )}
     </>
   );
-}
-
-export function AdminAuthForm(props: Omit<FormProps, "mode">) {
-  return <AuthForm {...props} mode="admin" />;
 }

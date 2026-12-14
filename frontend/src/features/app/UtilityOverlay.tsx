@@ -4,6 +4,7 @@ import GlassOverlay from "../../components/glass/GlassOverlay";
 import AppIcon from "../../components/navigation/AppIcon";
 import { useAppContext } from "./AppContext";
 import { hasAccountAdapter, logoutMember } from "./app.services";
+import { PasskeyManagementSection } from "./PasskeyManagementSection";
 import { useCatalogResource } from "../onboarding/onboarding.hooks";
 import type { CatalogGenre } from "../../services/movieCatalog/movieCatalog.types";
 export default function UtilityOverlay({
@@ -143,6 +144,7 @@ export default function UtilityOverlay({
               guard is preserved.
             </p>
           )}
+          <PasskeyManagementSection userId={userId} preview={preview} />
           <div className="member-profile-actions">
             <button type="button" className="member-subtle-button" disabled>
               Account settings · pending
