@@ -3,9 +3,9 @@ import type {
   CatalogLanguage,
   CatalogMovie,
   CatalogProvider,
-  MovieCatalogAdapter,
   CatalogVideo,
   MovieAvailability,
+  MovieCatalogAdapter,
 } from "./movieCatalog.types";
 
 type RecordValue = Record<string, unknown>;
@@ -23,7 +23,9 @@ export function imageUrl(
 ): string | null {
   return typeof path === "string" &&
     /^\/[A-Za-z0-9_-]+\.(?:jpg|png|webp)$/.test(path)
-    ? `https://image.tmdb.org/t/p/${size}${path}`
+    ? import.meta.env.PROD
+      ? `/api/images/${size}${path}`
+      : `https://image.tmdb.org/t/p/${size}${path}`
     : null;
 }
 export function mapMovie(raw: unknown): CatalogMovie | null {
@@ -141,6 +143,7 @@ export function mapAvailability(
 }
 export function createTmdbCatalog(
   fetcher: typeof fetch = fetch,
+  basePath = "/__dev/catalog",
 ): MovieCatalogAdapter {
   const cache = new Map<string, { until: number; data: unknown }>();
   async function request(
@@ -150,7 +153,7 @@ export function createTmdbCatalog(
   ): Promise<unknown> {
     signal.throwIfAborted();
     const query = new URLSearchParams(params).toString();
-    const url = `/__dev/catalog${path}${query ? `?${query}` : ""}`;
+    const url = `${basePath}${path}${query ? `?${query}` : ""}`;
     const cached = cache.get(url);
     if (cached && cached.until > Date.now()) return cached.data;
     let response: Response;
