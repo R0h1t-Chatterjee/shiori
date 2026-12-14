@@ -18,42 +18,42 @@ export default function RecommendationShelf({
 }) {
   const { openDetails } = useAppContext();
   return (
-    <section className="aura-shelf" aria-label={title}>
-      <header className="aura-section-heading">
+    <section className="member-shelf" aria-label={title}>
+      <header className="member-section-heading">
         <div>
           <h2>{title}</h2>
           <p>{subtitle}</p>
         </div>
-        <span className="aura-section-mark" aria-hidden="true">
+        <span className="member-section-mark" aria-hidden="true">
           ↗
         </span>
       </header>
       {loading ? (
         <div
-          className="aura-shelf-grid"
+          className="member-shelf-grid"
           role="status"
           aria-label={`Loading ${title}`}
         >
           {Array.from({ length: 6 }, (_, index) => (
-            <div className="aura-poster aura-skeleton" key={index} />
+            <div className="member-poster member-skeleton" key={index} />
           ))}
         </div>
       ) : error ? (
-        <div className="aura-inline-state" role="status">
+        <div className="member-inline-state" role="status">
           <p>{error}</p>
-          <button type="button" className="aura-subtle-button" onClick={retry}>
+          <button type="button" className="member-subtle-button" onClick={retry}>
             Retry catalogue
           </button>
         </div>
       ) : movies.length ? (
-        <div className="aura-shelf-grid">
+        <div className="member-shelf-grid">
           {movies.map((movie) => (
             <MovieCard key={movie.id} movie={movie} onDetails={openDetails} />
           ))}
         </div>
       ) : (
-        <p className="aura-inline-state">
-          No additional movies matched this shelf. Adjust Cinema DNA or explore
+        <p className="member-inline-state">
+          No additional movies matched this shelf. Adjust User Preferences or explore
           the catalogue.
         </p>
       )}

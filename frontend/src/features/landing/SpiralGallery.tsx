@@ -16,8 +16,8 @@ import {
   useCatalogResource,
 } from "../onboarding/onboarding.hooks";
 import type { CatalogMovie } from "../../services/movieCatalog/movieCatalog.types";
-import { galleryMovies, scrollProgress } from "./eclipse.model";
-import "../../styles/eclipse.css";
+import { galleryMovies, scrollProgress } from "./preview.model";
+import "../../styles/development-preview.css";
 
 const SpiralCanvas = lazy(() => import("./SpiralCanvas"));
 
@@ -40,7 +40,7 @@ class GalleryBoundary extends Component<
 function Poster({ movie }: { movie: CatalogMovie | undefined }) {
   const [failed, setFailed] = useState(false);
   return (
-    <div className="eclipse-static-poster">
+    <div className="preview-static-poster">
       {movie?.posterUrl && !failed ? (
         <img
           src={movie.posterUrl}
@@ -74,7 +74,7 @@ export default function SpiralGallery({
   const [load, setLoad] = useState(false);
   // The resource key changes only once the viewport is approached, never per scroll frame.
   const loadedCatalog = useCatalogResource<CatalogMovie[]>(
-    load ? "eclipse-artwork" : "eclipse-idle",
+    load ? "preview-artwork" : "preview-idle",
     [],
     (adapter, signal) => (load ? adapter.popular(signal) : Promise.resolve([])),
   );
@@ -97,7 +97,7 @@ export default function SpiralGallery({
       const rect = element.getBoundingClientRect();
       progress.current = scrollProgress(rect.top, rect.height);
       element.style.setProperty(
-        "--eclipse-parallax",
+        "--preview-parallax",
         `${progress.current * 24}px`,
       );
     };
@@ -159,12 +159,12 @@ export default function SpiralGallery({
   return (
     <div
       ref={root}
-      className="eclipse-gallery"
-      style={{ "--eclipse-atmosphere": atmosphere } as CSSProperties}
+      className="preview-gallery"
+      style={{ "--preview-atmosphere": atmosphere } as CSSProperties}
     >
-      <div className="eclipse-art" aria-hidden="true">
+      <div className="preview-art" aria-hidden="true">
         {(!showCanvas || !ready) && (
-          <div className="eclipse-static">
+          <div className="preview-static">
             {Array.from({ length: 5 }, (_, i) => (
               <Poster key={movies[i]?.id ?? i} movie={movies[i]} />
             ))}
@@ -173,7 +173,7 @@ export default function SpiralGallery({
         {showCanvas && (
           <GalleryBoundary onFailure={fail}>
             <Suspense fallback={null}>
-              <div className="eclipse-canvas" data-ready={ready}>
+              <div className="preview-canvas" data-ready={ready}>
                 <SpiralCanvas
                   movies={movies}
                   active={active}
@@ -186,7 +186,7 @@ export default function SpiralGallery({
           </GalleryBoundary>
         )}
       </div>
-      <p className="eclipse-art-status" role="status">
+      <p className="preview-art-status" role="status">
         {loading || (showCanvas && !ready)
           ? "Preparing cinema artwork…"
           : !movies.length
@@ -197,7 +197,7 @@ export default function SpiralGallery({
       </p>
       {!loading && !movies.length && (
         <button
-          className="eclipse-retry"
+          className="preview-retry"
           type="button"
           onClick={loadedCatalog.retry}
         >

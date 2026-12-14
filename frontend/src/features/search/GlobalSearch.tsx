@@ -14,7 +14,7 @@ export default function GlobalSearch({ onDismiss }: { onDismiss: () => void }) {
     normalized = query.trim(),
     { preview, openDetails } = useAppContext();
   const result = useCatalogResource<CatalogMovie[]>(
-    `aura-search-${normalized}`,
+    `member-search-${normalized}`,
     [],
     (c, s) =>
       normalized.length >= 2 ? c.search(normalized, s) : Promise.resolve([]),
@@ -22,25 +22,25 @@ export default function GlobalSearch({ onDismiss }: { onDismiss: () => void }) {
   );
   return (
     <GlassOverlay title="Find your next story" onDismiss={onDismiss} wide>
-      <label className="aura-search-label" htmlFor="aura-global-search">
+      <label className="member-search-label" htmlFor="member-global-search">
         Search movies
       </label>
-      <div className="aura-search-input">
+      <div className="member-search-input">
         <AppIcon name="search" />
         <input
-          id="aura-global-search"
+          id="member-global-search"
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value.slice(0, 120))}
           autoComplete="off"
           placeholder="A title, a memory, a movie…"
           autoFocus
-          aria-describedby="aura-search-status"
+          aria-describedby="member-search-status"
         />
       </div>
       <p
-        id="aura-search-status"
-        className="aura-small"
+        id="member-search-status"
+        className="member-small"
         role="status"
         aria-live="polite"
       >
@@ -53,7 +53,7 @@ export default function GlobalSearch({ onDismiss }: { onDismiss: () => void }) {
       {normalized.length >= 2 && result.error && (
         <button
           type="button"
-          className="aura-subtle-button"
+          className="member-subtle-button"
           onClick={result.retry}
         >
           Retry search
@@ -64,7 +64,7 @@ export default function GlobalSearch({ onDismiss }: { onDismiss: () => void }) {
         !result.error &&
         !result.data.length && <p>No movies found. Try another title.</p>}
       {normalized.length >= 2 && result.data.length > 0 && (
-        <ul className="aura-search-results">
+        <ul className="member-search-results">
           {result.data.map((movie) => (
             <li key={movie.id}>
               <button
@@ -87,7 +87,7 @@ export default function GlobalSearch({ onDismiss }: { onDismiss: () => void }) {
                     }}
                   />
                 ) : (
-                  <span className="aura-search-missing" aria-hidden="true">
+                  <span className="member-search-missing" aria-hidden="true">
                     栞
                   </span>
                 )}
@@ -102,7 +102,7 @@ export default function GlobalSearch({ onDismiss }: { onDismiss: () => void }) {
         </ul>
       )}
       <h3>Go somewhere</h3>
-      <div className="aura-quick-links">
+      <div className="member-quick-links">
         {appNavigation.map((item) => (
           <Link
             key={item.id}

@@ -9,7 +9,7 @@ import {
   GenreSelection,
   LanguageMoodSelection,
 } from "../../features/onboarding/PreferenceScenes";
-import { CinemaDnaReveal } from "../../features/onboarding/CinemaDnaReveal";
+import { MoviePreferencesReveal } from "../../features/onboarding/MoviePreferencesReveal";
 import {
   adjacentStage,
   changeRegion,
@@ -124,7 +124,7 @@ export default function OnboardingPage({
   useEffect(() => {
     const controller = new AbortController();
     const previousTitle = document.title;
-    document.title = "Cinema DNA | SHIORI";
+    document.title = "User Preferences | SHIORI";
     if (isPreview) {
       try {
         const saved = readPreview(window.localStorage);
@@ -141,7 +141,7 @@ export default function OnboardingPage({
       setReady(true);
     } else if (!getAuthAdapter())
       setUnavailable(
-        "Member authentication is not connected yet. Cinema DNA requires a server-confirmed member session.",
+        "User Authentication is not connected yet. User Preferences requires a server-confirmed member session.",
       );
     else
       void currentMember(controller.signal)
@@ -264,7 +264,7 @@ export default function OnboardingPage({
   useLayoutEffect(() => {
     if (ready && phase !== "exit")
       document
-        .getElementById("dna-scene-title")
+        .getElementById("preferences-scene-title")
         ?.focus({ preventScroll: true });
   }, [ready, draft.progress.stage, phase, finished]);
 
@@ -365,41 +365,41 @@ export default function OnboardingPage({
   }
   if (unavailable)
     return (
-      <div className="cinema-dna dna-access">
-        <a className="dna-brand" href="/">
+      <div className="movie-preferences preferences-access">
+        <a className="preferences-brand" href="/">
           SHIORI <span>栞</span>
         </a>
-        <p className="dna-eyebrow">Your cinema is waiting</p>
-        <h1>Cinema DNA</h1>
+        <p className="preferences-eyebrow">Your cinema is waiting</p>
+        <h1>User Preferences</h1>
         <p role="status">{unavailable}</p>
-        <Link className="dna-primary" to="/login">
+        <Link className="preferences-primary" to="/login">
           Return to sign in ↗
         </Link>
       </div>
     );
   if (!ready)
     return (
-      <div className="cinema-dna dna-access">
+      <div className="movie-preferences preferences-access">
         <p role="status">Preparing your opening scene…</p>
       </div>
     );
   if (finished)
     return (
-      <div className="cinema-dna dna-access dna-preview-finished">
-        <p className="dna-eyebrow">
+      <div className="movie-preferences preferences-access preferences-preview-finished">
+        <p className="preferences-eyebrow">
           Development preview · local preferences only
         </p>
-        <h1 id="dna-scene-title" tabIndex={-1}>
+        <h1 id="preferences-scene-title" tabIndex={-1}>
           The next story
           <br />
           is <em>yours.</em>
         </h1>
         <p>
-          Your preview DNA is saved in this browser. No authenticated session
-          was created. Continue into the isolated AURA application preview.
+          Your preview preferences is saved in this browser. No authenticated session
+          was created. Continue into the isolated User Dashboard preview.
         </p>
         <button
-          className="dna-primary"
+          className="preferences-primary"
           type="button"
           onClick={() => {
             setFinished(false);
@@ -411,14 +411,14 @@ export default function OnboardingPage({
             setDirty(true);
           }}
         >
-          Edit my preview DNA ↗
+          Edit my preview preferences ↗
         </button>
         {import.meta.env.DEV && (
-          <Link className="dna-primary" to="/dev/app/home">
+          <Link className="preferences-primary" to="/dev/app/home">
             Enter the application preview ↗
           </Link>
         )}
-        <Link className="dna-text-button" to="/">
+        <Link className="preferences-text-button" to="/">
           Return to SHIORI’s landing page
         </Link>
       </div>
@@ -453,7 +453,7 @@ export default function OnboardingPage({
         onAct={(act) => go(actStages[act] ?? "opening")}
       >
         {error && (
-          <p className="dna-error" role="alert">
+          <p className="preferences-error" role="alert">
             {error}
           </p>
         )}
@@ -506,7 +506,7 @@ export default function OnboardingPage({
           />
         )}
         {stage === "reveal" && (
-          <CinemaDnaReveal
+          <MoviePreferencesReveal
             draft={draft}
             genres={genres.data}
             languages={languages.data}
@@ -517,12 +517,12 @@ export default function OnboardingPage({
         )}
       </OnboardingLayout>
       {finishing && (
-        <div className="dna-completion" role="status">
-          <span className="dna-completion-sigil" aria-hidden="true">
+        <div className="preferences-completion" role="status">
+          <span className="preferences-completion-sigil" aria-hidden="true">
             栞
           </span>
           <p>
-            {isPreview ? "Your preview is ready." : "Your Cinema DNA is saved."}
+            {isPreview ? "Your preview is ready." : "Your User Preferences are saved."}
           </p>
           <h2>The next story is yours.</h2>
         </div>

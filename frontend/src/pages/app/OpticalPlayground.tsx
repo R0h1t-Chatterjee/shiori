@@ -14,11 +14,11 @@ export default function OpticalPlayground() {
   if (!import.meta.env.DEV) return null;
   return (
     <ArtworkThemeProvider>
-      <main className="aura-shell" style={{ padding: 32 }}>
-        <Link className="aura-text-link" to="/dev/app/home">
+      <main className="member-shell" style={{ padding: 32 }}>
+        <Link className="member-text-link" to="/dev/app/home">
           Application preview ↗
         </Link>
-        <h1>AURA optical playground</h1>
+        <h1>member optical playground</h1>
         <p>
           Development only. An SVG candidate is not a claim of verified optical
           rendering.
@@ -77,7 +77,7 @@ export default function OpticalPlayground() {
                 <p>
                   Resize this page and compare edges over the striped scene.
                 </p>
-                <button type="button" className="aura-subtle-button">
+                <button type="button" className="member-subtle-button">
                   Readable control
                 </button>
               </div>

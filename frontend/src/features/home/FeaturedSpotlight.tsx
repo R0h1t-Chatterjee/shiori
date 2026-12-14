@@ -25,8 +25,8 @@ export default function FeaturedSpotlight({
   }, [movie?.id, movie?.backdropUrl, movie?.posterUrl, feature]);
   if (!movie)
     return (
-      <section className="aura-spotlight aura-feature-empty">
-        <p className="aura-eyebrow">The spotlight</p>
+      <section className="member-spotlight member-feature-empty">
+        <p className="member-eyebrow">The spotlight</p>
         <h2>Your next great movie awaits.</h2>
         <p>Featured films appear when the catalogue is available.</p>
       </section>
@@ -36,8 +36,8 @@ export default function FeaturedSpotlight({
     .filter(Boolean)
     .slice(0, 3);
   return (
-    <section className="aura-spotlight" aria-labelledby="spotlight-title">
-      <div className="aura-feature-art" key={movie.id}>
+    <section className="member-spotlight" aria-labelledby="spotlight-title">
+      <div className="member-feature-art" key={movie.id}>
         {movie.backdropUrl ? (
           <img
             src={movie.backdropUrl}
@@ -53,30 +53,30 @@ export default function FeaturedSpotlight({
             }}
           />
         ) : (
-          <span className="aura-feature-art-fallback" aria-hidden="true">
+          <span className="member-feature-art-fallback" aria-hidden="true">
             栞
           </span>
         )}
       </div>
-      <div className="aura-feature-gradient" aria-hidden="true" />
+      <div className="member-feature-gradient" aria-hidden="true" />
       <GlassLens />
-      <div className="aura-feature-copy" key={`copy-${movie.id}`}>
-        <p className="aura-eyebrow">
+      <div className="member-feature-copy" key={`copy-${movie.id}`}>
+        <p className="member-eyebrow">
           In the spotlight{" "}
           <span> / {String((index % movies.length) + 1).padStart(2, "0")}</span>
         </p>
         <h2 id="spotlight-title">{movie.title}</h2>
-        <p className="aura-feature-meta">
+        <p className="member-feature-meta">
           {[movie.year, ...labels].filter(Boolean).join(" · ")}
         </p>
-        <p className="aura-feature-synopsis">
+        <p className="member-feature-synopsis">
           {movie.overview ||
             "Explore this film’s details and find a new story for your next movie night."}
         </p>
-        <div className="aura-feature-actions">
+        <div className="member-feature-actions">
           <button
             type="button"
-            className="aura-primary-button"
+            className="member-primary-button"
             onClick={() => openDetails(movie.id)}
           >
             Explore movie <span aria-hidden="true">↗</span>
@@ -84,10 +84,10 @@ export default function FeaturedSpotlight({
           <WishlistButton id={movie.id} title={movie.title} />
         </div>
       </div>
-      <div className="aura-feature-controls">
+      <div className="member-feature-controls">
         <button
           type="button"
-          className="aura-icon-button"
+          className="member-icon-button"
           aria-label="Previous featured movie"
           onClick={() =>
             setIndex((v) => (v - 1 + movies.length) % movies.length)
@@ -96,7 +96,7 @@ export default function FeaturedSpotlight({
           ←
         </button>
         <div
-          className="aura-feature-dots"
+          className="member-feature-dots"
           aria-label="Featured movie selection"
         >
           {movies.map((m, i) => (
@@ -111,13 +111,13 @@ export default function FeaturedSpotlight({
         </div>
         <button
           type="button"
-          className="aura-icon-button"
+          className="member-icon-button"
           aria-label="Next featured movie"
           onClick={() => setIndex((v) => (v + 1) % movies.length)}
         >
           →
         </button>
-        <span className="aura-sr-only" role="status">
+        <span className="member-sr-only" role="status">
           Featured movie {(index % movies.length) + 1} of {movies.length}:{" "}
           {movie.title}
         </span>

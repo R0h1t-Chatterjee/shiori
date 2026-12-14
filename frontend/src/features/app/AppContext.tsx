@@ -9,7 +9,7 @@ export interface AppContextValue {
   preferenceError: string;
   openDetails: (id: number) => void;
   openUtility: (
-    utility: "search" | "concierge" | "notifications" | "profile",
+    utility: "search" | "help" | "notifications" | "profile",
   ) => void;
 }
 export const AppContext = createContext<AppContextValue | null>(null);

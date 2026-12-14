@@ -37,7 +37,7 @@ export default function GlassOverlay({
   return (
     <dialog
       ref={dialog}
-      className={`aura-dialog ${wide ? "aura-dialog-wide" : ""} ${closing ? "is-closing" : ""}`}
+      className={`member-dialog ${wide ? "member-dialog-wide" : ""} ${closing ? "is-closing" : ""}`}
       aria-labelledby={id}
       onCancel={(e) => {
         e.preventDefault();
@@ -57,21 +57,21 @@ export default function GlassOverlay({
       }}
     >
       <OpticalGlass material="frosted">
-        <header className="aura-dialog-heading">
+        <header className="member-dialog-heading">
           <div>
-            <p className="aura-eyebrow">SHIORI 栞</p>
+            <p className="member-eyebrow">SHIORI 栞</p>
             <h2 id={id}>{title}</h2>
           </div>
           <button
             type="button"
-            className="aura-icon-button"
+            className="member-icon-button"
             aria-label="Close dialog"
             onClick={() => setClosing(true)}
           >
             ×
           </button>
         </header>
-        <div className="aura-dialog-body" inert={closing}>
+        <div className="member-dialog-body" inert={closing}>
           {children}
         </div>
       </OpticalGlass>

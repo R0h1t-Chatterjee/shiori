@@ -30,7 +30,7 @@ export default function OpticalGlass({
   ...props
 }: OpticalGlassProps) {
   const root = useRef<HTMLDivElement>(null),
-    id = `aura-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+    id = `member-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [map, setMap] = useState<{
     url: string;
     width: number;
@@ -58,7 +58,7 @@ export default function OpticalGlass({
       forceFallback ||
       !scale ||
       !/Chrome|Chromium|Edg\//.test(navigator.userAgent) ||
-      !CSS.supports("backdrop-filter", 'url("#aura-probe")') ||
+      !CSS.supports("backdrop-filter", 'url("#member-probe")') ||
       activeFilters >= 3
     ) {
       setMap(null);

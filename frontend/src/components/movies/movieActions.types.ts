@@ -1,7 +1,7 @@
 export type PersonalMovieAction =
   "like" | "dislike" | "wishlist" | "watched" | "rewatch" | "remind";
 export type PersonalMovieState = Partial<Record<PersonalMovieAction, boolean>>;
-/** Personal preferences only: never Arena ballots. */
+/** Personal preferences only: never Cinema Arena ballots. */
 export function togglePersonalAction(
   state: PersonalMovieState,
   action: PersonalMovieAction,

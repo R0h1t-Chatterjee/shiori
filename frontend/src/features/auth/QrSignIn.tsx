@@ -298,27 +298,27 @@ function QrView({
 
   return (
     <section
-      className="prism-qr"
+      className="auth-qr"
       aria-label={demo ? "QR visual preview" : "QR sign-in"}
       data-state={status}
       data-unavailable={unavailable}
     >
       {demo && (
-        <p className="prism-demo-label" role="status">
+        <p className="auth-demo-label" role="status">
           Development preview · no authentication
         </p>
       )}
 
-      <div className="prism-qr-layout">
-        <div className="prism-code-column">
-          <div className="prism-code-frame">
-            <div className="prism-code-tile">
+      <div className="auth-qr-layout">
+        <div className="auth-code-column">
+          <div className="auth-code-frame">
+            <div className="auth-code-tile">
               <div
-                className="prism-code-art"
+                className="auth-code-art"
                 aria-hidden={unavailable || status === "confirmed" || undefined}
               >
                 {demo ? (
-                  <div className="prism-demo-pattern" aria-hidden="true">
+                  <div className="auth-demo-pattern" aria-hidden="true">
                     DEMO
                   </div>
                 ) : modules ? (
@@ -356,24 +356,24 @@ function QrView({
                     referrerPolicy="no-referrer"
                   />
                 ) : (
-                  <span className="prism-code-placeholder">
+                  <span className="auth-code-placeholder">
                     {pending ? "Preparing…" : "Code unavailable"}
                   </span>
                 )}
               </div>
 
               {hasCode && status === "waiting" && !unavailable && (
-                <span className="prism-scan-line" aria-hidden="true" />
+                <span className="auth-scan-line" aria-hidden="true" />
               )}
 
               {status === "scanned" && !unavailable && (
-                <span className="prism-phone-stamp" aria-hidden="true">
+                <span className="auth-phone-stamp" aria-hidden="true">
                   ↗
                 </span>
               )}
 
               {status === "confirmed" && !error && (
-                <span className="prism-confirmed-stamp" aria-hidden="true">
+                <span className="auth-confirmed-stamp" aria-hidden="true">
                   ✓
                 </span>
               )}
@@ -381,7 +381,7 @@ function QrView({
               {unavailable && (
                 <button
                   type="button"
-                  className="prism-code-refresh"
+                  className="auth-code-refresh"
                   onClick={onRefresh}
                   disabled={pending}
                 >
@@ -390,7 +390,7 @@ function QrView({
               )}
             </div>
 
-            <span className="prism-countdown" aria-hidden="true">
+            <span className="auth-countdown" aria-hidden="true">
               {status === "confirmed"
                 ? demo
                   ? "Preview only"
@@ -404,7 +404,7 @@ function QrView({
           </div>
 
           <p
-            className="prism-qr-status"
+            className="auth-qr-status"
             role={error ? "alert" : "status"}
             aria-live={error ? "assertive" : "polite"}
             aria-atomic="true"
@@ -413,8 +413,8 @@ function QrView({
           </p>
         </div>
 
-        <div className="prism-qr-guidance">
-          <p className="prism-eyebrow">Phone → desktop</p>
+        <div className="auth-qr-guidance">
+          <p className="auth-eyebrow">Phone → desktop</p>
           <h3>
             Point. Confirm.
             <br />
@@ -434,17 +434,17 @@ function QrView({
             ))}
           </ol>
 
-          <p className="prism-help">
+          <p className="auth-help">
             Scanning alone does not sign you in. Approval and session
             confirmation are required.
           </p>
         </div>
       </div>
 
-      <footer className="prism-qr-footer">
+      <footer className="auth-qr-footer">
         <button
           type="button"
-          className="prism-text-button"
+          className="auth-text-button"
           onClick={onRefresh}
           disabled={pending}
         >
@@ -453,7 +453,7 @@ function QrView({
 
         <button
           type="button"
-          className="prism-text-button"
+          className="auth-text-button"
           onClick={onUsePassword}
         >
           Use password instead →
@@ -511,15 +511,15 @@ export function QrSignInPreview({ active, onUsePassword }: QrProps) {
         onUsePassword={onUsePassword}
       />
 
-      <div className="prism-demo-controls" aria-label="Preview QR states">
-        <button type="button" className="prism-text-button" aria-pressed={feedback === "pending"} onClick={() => setFeedback((value) => value === "pending" ? null : "pending")}>Pending</button>
-        <button type="button" className="prism-text-button" aria-pressed={feedback === "error"} onClick={() => setFeedback((value) => value === "error" ? null : "error")}>Error</button>
+      <div className="auth-demo-controls" aria-label="Preview QR states">
+        <button type="button" className="auth-text-button" aria-pressed={feedback === "pending"} onClick={() => setFeedback((value) => value === "pending" ? null : "pending")}>Pending</button>
+        <button type="button" className="auth-text-button" aria-pressed={feedback === "error"} onClick={() => setFeedback((value) => value === "error" ? null : "error")}>Error</button>
         {(["waiting", "scanned", "confirmed", "expired"] as const).map(
           (next) => (
             <button
               key={next}
               type="button"
-              className="prism-text-button"
+              className="auth-text-button"
               aria-pressed={status === next}
               onClick={() => {
                 setFeedback(null);

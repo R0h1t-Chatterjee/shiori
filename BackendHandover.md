@@ -24,11 +24,11 @@ This is a detailed transfer of the recorded work, current implementation and out
 12. [Member CSRF and CORS](#12-member-csrf-and-cors)
 13. [Member API and error reference](#13-member-api-and-error-reference)
 14. [Frontend contract gaps](#14-frontend-contract-gaps)
-15. [SENTINEL purpose and permissions](#15-sentinel-purpose-and-permissions)
-16. [SENTINEL identity and lifecycle](#16-sentinel-identity-and-lifecycle)
-17. [SENTINEL passwords, TOTP and encryption](#17-sentinel-passwords-totp-and-encryption)
-18. [SENTINEL sessions, CSRF and browser deployment](#18-sentinel-sessions-csrf-and-browser-deployment)
-19. [SENTINEL endpoint reference](#19-sentinel-endpoint-reference)
+15. [admin security purpose and permissions](#15-admin-security-purpose-and-permissions)
+16. [admin security identity and lifecycle](#16-admin-security-identity-and-lifecycle)
+17. [admin security passwords, TOTP and encryption](#17-admin-security-passwords-totp-and-encryption)
+18. [admin security sessions, CSRF and browser deployment](#18-admin-security-sessions-csrf-and-browser-deployment)
+19. [admin security endpoint reference](#19-admin-security-endpoint-reference)
 20. [Provisioning and recovery](#20-provisioning-and-recovery)
 21. [Concurrency, rate limits and audit](#21-concurrency-rate-limits-and-audit)
 22. [Local build and startup](#22-local-build-and-startup)
@@ -55,14 +55,14 @@ There are now **two separate authentication systems**:
 | Password encoder | BCrypt, default cost 10 | BCrypt cost 12 |
 | MFA | Not implemented | Mandatory authenticator TOTP |
 | Authentication state | Spring Security context in HTTP session | Opaque cookie, hashed token in PostgreSQL |
-| CSRF | `XSRF-TOKEN` cookie and `X-XSRF-TOKEN` header | Session-backed XOR token and `X-SENTINEL-CSRF` header |
+| CSRF | `XSRF-TOKEN` cookie and `X-XSRF-TOKEN` header | Session-backed XOR token and `X-ADMIN-CSRF` header |
 | Frontend connection | Member adapter still unconfigured | Real dedicated adapter exists; same-origin deployment needed |
 
-The early curl tests proved member registration/login/session/logout against the deployed backend. They did **not** prove the Vercel member login page was connected. Later SENTINEL integration introduced a real administrator adapter without completing member integration.
+The early curl tests proved member registration/login/session/logout against the deployed backend. They did **not** prove the Vercel member login page was connected. Later admin security integration introduced a real administrator adapter without completing member integration.
 
-The latest repair renamed the Sentinel migration from V2 to V3. It was committed and pushed to the owner's fork. All three scripts applied in disposable local PostgreSQL. **A successful Render deployment after that push has not yet been supplied or independently confirmed.**
+The latest repair renamed the admin security migration from V2 to V3. It was committed and pushed to the owner's fork. All three scripts applied in disposable local PostgreSQL. **A successful Render deployment after that push has not yet been supplied or independently confirmed.**
 
-No shared production administrator has been confirmed provisioned in this conversation. The earlier observed member `demo_user_01` is a normal `USER`, not a Sentinel administrator.
+No shared production administrator has been confirmed provisioned in this conversation. The earlier observed member `demo_user_01` is a normal `USER`, not an administrator account.
 
 ## 2. People, repositories and environments
 
@@ -170,15 +170,15 @@ The local checkout was compared against the team's live main ref at `f929a27`; i
 - After correction, supplied Render logs reported successful validation of two migrations and a live service. No database reset or Flyway-history deletion was needed.
 - During failures, one health response returned 503 with `db: UP`, `livenessState: DOWN` and `readinessState: OUT_OF_SERVICE`. Reachable PostgreSQL alone did not mean Spring startup was healthy.
 
-### 3.8 SENTINEL integration and latest repair
+### 3.8 admin security integration and latest repair
 
 - The owner specified two administrative categories, Super Admin and Moderator, no public admin registration, a separate `/admin/login`, and eventually Admin ID + password + TOTP rather than email-only admin login.
 - Earlier discussion of restricting access to four email addresses was a proposed access model. The current implementation instead provisions dedicated administrator identities; no hardcoded four-email allowlist is present.
-- Team milestone `eb31a55` implemented ECLIPSE/SENTINEL source, including a real admin HTTP adapter and separate backend realm. Merge commits include `ed1a005`, `2e66f30` and `f929a27`.
+- Team milestone `eb31a55` implemented frontend updates/admin security source, including a real admin HTTP adapter and separate backend realm. Merge commits include `ed1a005`, `2e66f30` and `f929a27`.
 - That integration brought `V2__SentinelRealm.sql` into a repository which already had onboarding V2. Both were packaged, so Flyway threw `Found more than one migration with version 2`.
 - Docker packaging succeeded and Neon was reachable. Failure occurred during Flyway resolution before successful application startup. The later port-scan warnings were not the primary cause of this log.
 - On 2026-12-11, a new offline `MigrationTest` first reproduced the exact duplicate-version failure.
-- Sentinel's file was renamed to **`V3__SentinelRealm.sql`** with **100% unchanged SQL contents**. V1/onboarding V2 were also confirmed unchanged.
+- admin security's file was renamed to **`V3__SentinelRealm.sql`** with **100% unchanged SQL contents**. V1/onboarding V2 were also confirmed unchanged.
 - The isolated PostgreSQL test's expected applied-migration count changed from two to three. Related documentation links and evidence were updated.
 - `mvn clean verify` succeeded. The packaged JAR contained only V1/CreateUsers, V2/AddOnboardingStatus and V3/SentinelRealm.
 - A temporary PostgreSQL 17 container bound only to loopback applied all three scripts successfully. The extended run had 30 passing tests and one environment error because its TypeScript probe requires Bun, which was missing. A focused migration integration rerun passed.
@@ -218,9 +218,9 @@ Browser / curl
   │                  → UserService / ShioriUserDetailsService
   │                  → UserRepository → users in PostgreSQL
   │                  → HTTP-session security context (JSESSIONID)
-  └─ /api/admin/* → ordered Sentinel security chain/filter
-                     → SentinelController → SentinelService
-                     → SentinelStore / explicit JDBC transactions
+  └─ /api/admin/* → ordered administrator security chain/filter
+                     → AdminController → AdminService
+                     → AdminStore / explicit JDBC transactions
                      → sentinel_* tables in PostgreSQL
                      → hashed opaque session token + TOTP
 
@@ -239,16 +239,16 @@ backend/
     error/{ErrorResponse,GlobalExceptionHandler}.java
     security/{SecurityConfig,ShioriUserDetailsService}.java
     user/                     member entity/DTOs/repository/service/exceptions
-    sentinel/                 separate administrative security realm
+    admin/                    separate administrative security package
   src/main/resources/
     application.properties
-    application-sentinel.properties
+    application-admin.properties
     db/migration/{V1__CreateUsers,V2__AddOnboardingStatus,V3__SentinelRealm}.sql
     META-INF/licenses/zxing-core-LICENSE.txt
   src/test/java/com/shiori/
     MigrationTest.java
     user/UserServiceTest.java
-    sentinel/{SentinelPrimitivesTest,SentinelPostgresTest}.java
+    admin/{AdminPrimitivesTest,AdminPostgresTest}.java
   target/                     generated classes, reports and packaged JAR
 ```
 
@@ -263,7 +263,7 @@ Paths in the tables are relative to `backend/src/main/java/com/shiori/`.
 | `ShioriApplication.java` | `@SpringBootApplication` entry point; scans the application package and starts Spring. |
 | `auth/AuthController.java` | `/api/auth` registration, CSRF, login and current-user methods; explicitly saves authenticated SecurityContext through the HTTP-session repository. |
 | `user/User.java` | JPA `users` entity. Default USER/ACTIVE, generated Long identity, timestamps, protected no-arg constructor, persistence-time creation timestamp. Has `suspend`, `restore`, `recordSuccessfulLogin`; existence of those methods does not mean every flow invokes them. |
-| `user/Role.java` | Member enums USER and legacy ADMIN. These are not Sentinel categories. |
+| `user/Role.java` | Member enums USER and legacy ADMIN. These are not admin security categories. |
 | `user/AccountStatus.java` | Member ACTIVE/SUSPENDED enum. |
 | `user/UserRepository.java` | `JpaRepository<User,Long>` with find/existence operations for username/email. |
 | `user/UserService.java` | Transactional registration: trim username, normalize email with Locale.ROOT, enforce password byte limit, check duplicates, hash password, save USER. |
@@ -277,16 +277,16 @@ Paths in the tables are relative to `backend/src/main/java/com/shiori/`.
 | `security/SecurityConfig.java` | Member BCrypt bean, DAO authentication provider/manager, session context repository, CORS, cookie-based CSRF, session policy, access rules and logout filter. |
 | `error/ErrorResponse.java` | Member error record: code, message, timestamp. |
 | `error/GlobalExceptionHandler.java` | Controller advice for duplicate users, invalid password, Bean Validation and authentication exceptions. Does not automatically standardize all security-filter failures or database exceptions. |
-| `sentinel/SentinelIdentity.java` | Secure random IDs/tokens; category/status enums; exact ID format/composition; 32-byte opaque tokens. |
-| `sentinel/SentinelCrypto.java` | TOTP, replay-aware verification, Base32 encoding, SHA-256 digests, AES-GCM seed encryption and versioned keys. |
-| `sentinel/SentinelStore.java` | JDBC account lookup, rate buckets, audit insertion, invalidation and guard-row-serialized transactions. |
-| `sentinel/SentinelService.java` | Admin passwords/login/MFA, enrollment, bootstrap, provisioning, sessions, recovery, reauthentication, status changes, audit and bounded security rules. |
-| `sentinel/SentinelSession.java` | Request-only authenticated admin principal and public View; serialized view excludes session digest/credentials. |
-| `sentinel/SentinelSessionFilter.java` | Reads admin cookie, resolves current database session, creates SENTINEL authority; sets no-store/no-referrer; controlled JSON failures. |
-| `sentinel/SentinelConfiguration.java` | Admin beans, external key configuration, UTC clock and first-priority `/api/admin/**` security chain with method security. |
-| `sentinel/SentinelController.java` | HTTP request validation, browser binding, admin cookies, CSRF/session rotation, API methods and generic admin error handling. |
-| `sentinel/SentinelProvisioning.java` | Explicit interactive operator console for first Super Admin and offline recovery. Not a web endpoint, startup bean or migration runner. |
-| `sentinel/SentinelProblem.java` | Administrative status/code exception with a generic public message. |
+| `admin/AdminIdentity.java` | Secure random IDs/tokens; category/status enums; exact ID format/composition; 32-byte opaque tokens. |
+| `admin/AdminCrypto.java` | TOTP, replay-aware verification, Base32 encoding, SHA-256 digests, AES-GCM seed encryption and versioned keys. |
+| `admin/AdminStore.java` | JDBC account lookup, rate buckets, audit insertion, invalidation and guard-row-serialized transactions. |
+| `admin/AdminService.java` | Admin passwords/login/MFA, enrollment, bootstrap, provisioning, sessions, recovery, reauthentication, status changes, audit and bounded security rules. |
+| `admin/AdminSession.java` | Request-only authenticated admin principal and public View; serialized view excludes session digest/credentials. |
+| `admin/AdminSessionFilter.java` | Reads admin cookie, resolves current database session, creates admin security authority; sets no-store/no-referrer; controlled JSON failures. |
+| `admin/AdminConfiguration.java` | Admin beans, external key configuration, UTC clock and first-priority `/api/admin/**` security chain with method security. |
+| `admin/AdminController.java` | HTTP request validation, browser binding, admin cookies, CSRF/session rotation, API methods and generic admin error handling. |
+| `admin/AdminProvisioning.java` | Explicit interactive operator console for first Super Admin and offline recovery. Not a web endpoint, startup bean or migration runner. |
+| `admin/AdminProblem.java` | Administrative status/code exception with a generic public message. |
 
 There are 27 application Java source files in this snapshot. Do not resurrect the old `identity` package alongside these classes without a deliberate refactor.
 
@@ -308,7 +308,7 @@ Declared dependencies in [the POM](backend/pom.xml):
 10. `spring-boot-starter-test`, test scope — JUnit/Mockito/Spring test infrastructure.
 11. `spring-security-test`, test scope — security HTTP test helpers.
 
-Most versions are managed by the Boot parent. Supplied deployment logs showed Spring beans 7.1.0 and Flyway 12.11.0. Some older SENTINEL documentation labels Security 7.2; this handover does not silently declare that text to be the resolved dependency version. Use `mvn dependency:tree` on the actual release checkout to establish resolved dependencies.
+Most versions are managed by the Boot parent. Supplied deployment logs showed Spring beans 7.1.0 and Flyway 12.11.0. Some older admin security documentation labels Security 7.2; this handover does not silently declare that text to be the resolved dependency version. Use `mvn dependency:tree` on the actual release checkout to establish resolved dependencies.
 
 ZXing's upstream Apache-2.0 license is deliberately shipped in backend resources; retain [backend notices](backend/THIRD_PARTY_NOTICES.md) and the license when distributing. No SHIORI-wide project license was selected by this work.
 
@@ -339,24 +339,24 @@ Current checked-in defaults are **`server.port=8080`** and **`server.address=127
 
 For Render, verify privately that its service environment supplies `SERVER_PORT=10000` (or the actual assigned PORT) and `SERVER_ADDRESS=0.0.0.0`, or make an approved code change to read PORT. `EXPOSE 10000` in a Dockerfile does not change Spring's listening address or port. The supplied Render log did initialize port 10000, so a deployment override existed then; its exact present dashboard values were not read.
 
-Earlier public member responses showed `JSESSIONID` with Secure, HttpOnly and SameSite=None. The base properties inspected now do not set those session-cookie values. Verify the deployed environment (for example `SERVER_SERVLET_SESSION_COOKIE_SECURE` and `SERVER_SERVLET_SESSION_COOKIE_SAME_SITE`) rather than assuming the base source reproduces the historical response. The Sentinel profile deliberately specifies Strict semantics for its context cookies.
+Earlier public member responses showed `JSESSIONID` with Secure, HttpOnly and SameSite=None. The base properties inspected now do not set those session-cookie values. Verify the deployed environment (for example `SERVER_SERVLET_SESSION_COOKIE_SECURE` and `SERVER_SERVLET_SESSION_COOKIE_SAME_SITE`) rather than assuming the base source reproduces the historical response. The admin security profile deliberately specifies Strict semantics for its context cookies.
 
-### 8.3 SENTINEL variables
+### 8.3 admin security variables
 
-Activate `SPRING_PROFILES_ACTIVE=sentinel` to load [application-sentinel.properties](backend/src/main/resources/application-sentinel.properties).
+Activate `SPRING_PROFILES_ACTIVE=admin` to load [application-admin.properties](backend/src/main/resources/application-admin.properties).
 
 | Variable | Default / purpose |
 |---|---|
-| `SENTINEL_ENABLED` | false; operations fail closed while disabled. |
-| `SENTINEL_TOTP_KEY` | Empty by default; required durable Base64-encoded 32-byte AES key. |
-| `SENTINEL_TOTP_KEY_VERSION` | `v1`; labels active encryption key. |
-| `SENTINEL_PREVIOUS_TOTP_KEY` | Empty; optional previous key for decrypting old ciphertext. |
-| `SENTINEL_PREVIOUS_TOTP_KEY_VERSION` | Empty; must differ from active version if a previous key is supplied. |
-| `SENTINEL_SECURE_COOKIE` | true; false is accepted only with explicit `server.address=127.0.0.1`. |
-| `SENTINEL_IDLE_SECONDS` | 900; accepted range 60–1800. |
-| `SENTINEL_ABSOLUTE_SECONDS` | 28800; must be at least idle timeout and at most eight hours. |
-| `SENTINEL_PROVISIONING_ENABLED` | Console must receive exact `true` before bootstrap/recovery can run. |
-| `SENTINEL_OFFLINE_RECOVERY_ENABLED` | Additional console-only exact `true` flag for offline recovery. |
+| `ADMIN_ENABLED` | false; operations fail closed while disabled. |
+| `ADMIN_TOTP_KEY` | Empty by default; required durable Base64-encoded 32-byte AES key. |
+| `ADMIN_TOTP_KEY_VERSION` | `v1`; labels active encryption key. |
+| `ADMIN_PREVIOUS_TOTP_KEY` | Empty; optional previous key for decrypting old ciphertext. |
+| `ADMIN_PREVIOUS_TOTP_KEY_VERSION` | Empty; must differ from active version if a previous key is supplied. |
+| `ADMIN_SECURE_COOKIE` | true; false is accepted only with explicit `server.address=127.0.0.1`. |
+| `ADMIN_IDLE_SECONDS` | 900; accepted range 60–1800. |
+| `ADMIN_ABSOLUTE_SECONDS` | 28800; must be at least idle timeout and at most eight hours. |
+| `ADMIN_PROVISIONING_ENABLED` | Console must receive exact `true` before bootstrap/recovery can run. |
+| `ADMIN_OFFLINE_RECOVERY_ENABLED` | Additional console-only exact `true` flag for offline recovery. |
 | `DB_URL` | Console provisioning JDBC URL without embedded user/password. Web startup instead uses DB_HOST/DB_DIRECT_HOST/DB_NAME. |
 
 The profile additionally disables SQL logging, uses HttpOnly/secure/Strict HTTP-session cookies, disables forwarded-header processing and suppresses server error messages, binding errors and stack traces.
@@ -420,18 +420,18 @@ This adds a schema flag; the inspected member entity/response does not yet map/e
 | `sentinel_rate_limits` | bucket_hash PK, window_start timestamp, attempts count. |
 | `sentinel_audit` | UUID id, actor and target account FKs, event label VARCHAR(60), occurred_at timestamp; descending time index. |
 
-The script preserves existing users and legacy ADMIN rows. It does not promote anyone or populate a default admin/password. A fresh database with all migrations has users + eight Sentinel tables + `flyway_schema_history`. The production schema after the latest push is unverified.
+The script preserves existing users and legacy ADMIN rows. It does not promote anyone or populate a default admin/password. A fresh database with all migrations has users + eight admin security tables + `flyway_schema_history`. The production schema after the latest push is unverified.
 
 ### 9.4 Naming and change rules
 
 Flyway versioned filenames are `V<number>__<description>.sql`: **two underscores** deliberately separate version from description. Each version must be unique in the configured locations.
 
 - V1 and V2 were already applied in the historical Neon evidence. Preserve their contents and names.
-- V3 is the pending/additive Sentinel migration in the repaired code.
+- V3 is the pending/additive admin security migration in the repaired code.
 - Allocate the next unused version for future changes; coordinate numbers with teammates before merging.
 - Do not edit Flyway's recorded checksum/history to conceal a content mismatch.
 - Do not reset production data or run Flyway clean as a routine fix.
-- A filename rename of an already-applied migration elsewhere requires checking that environment's history first. The observed failing Render database recorded onboarding as V2; the isolated team Sentinel test had used its own unrelated V2 numbering.
+- A filename rename of an already-applied migration elsewhere requires checking that environment's history first. The observed failing Render database recorded onboarding as V2; the isolated team admin security test had used its own unrelated V2 numbering.
 - `spring.jpa.hibernate.ddl-auto=none` means JPA is not being asked to create/update the schema.
 - `mvn test` normally does not start the shared application. `mvn spring-boot:run` and the actual deployed JAR do run Flyway against their configured DB.
 
@@ -478,7 +478,7 @@ Execution:
 7. Repository saves inside a transaction.
 8. Safe UserResponse returns HTTP 201.
 
-The registration body cannot request a privileged role. Registration does not log in the member, create a Sentinel account, verify mailbox ownership or send an OTP.
+The registration body cannot request a privileged role. Registration does not log in the member, create an administrator account, verify mailbox ownership or send an OTP.
 
 Database UNIQUE constraints still matter: two concurrent requests can pass prechecks. The current advice does not explicitly translate `DataIntegrityViolationException`; the next maintainer should test and agree the resulting race/error behavior rather than assume every race becomes the same friendly 409.
 
@@ -502,7 +502,7 @@ Authenticated `GET /api/auth/me` returns the same basic shape with message `Auth
 
 `recordSuccessfulLogin` exists in User, but the inspected member AuthController/UserDetailsService do not call it. Do not report last_login_at as maintained by this login path without adding/verifying that behavior.
 
-The custom member login method does not visibly invoke a SessionAuthenticationStrategy/session-id rotation in its own source. This should be reviewed/tested before making a session-fixation-protection claim. Member session revocation after an already-authenticated account is suspended is also not explicitly implemented as a per-request database recheck here. Sentinel has stronger version/status checks; do not assume those apply to member sessions.
+The custom member login method does not visibly invoke a SessionAuthenticationStrategy/session-id rotation in its own source. This should be reviewed/tested before making a session-fixation-protection claim. Member session revocation after an already-authenticated account is suspended is also not explicitly implemented as a per-request database recheck here. admin security has stronger version/status checks; do not assume those apply to member sessions.
 
 ## 12. Member CSRF and CORS
 
@@ -514,7 +514,7 @@ The custom member login method does not visibly invoke a SessionAuthenticationSt
 4. Send the cookie and header together, plus JSON Content-Type for JSON bodies.
 5. Refresh token/cookie state when authentication/logout changes it; do not hardcode captured token values.
 
-The JSON CsrfToken can be an XOR-masked token different from the plain cookie. The earlier output visibly showed different JSON and cookie tokens. The successful recorded member curl flow used the **raw cookie token**. Do not copy that rule onto the Sentinel API, whose header uses its returned session-backed XOR token instead.
+The JSON CsrfToken can be an XOR-masked token different from the plain cookie. The earlier output visibly showed different JSON and cookie tokens. The successful recorded member curl flow used the **raw cookie token**. Do not copy that rule onto the admin security API, whose header uses its returned session-backed XOR token instead.
 
 The member XSRF cookie is configured HttpOnly=false so a same-site JavaScript client can read it, Secure=true, SameSite=None, Path=/. This does not let Vercel JavaScript read a different origin's Render cookie. A production cross-origin token strategy still needs to be agreed/implemented; cookie-only curl success does not solve it automatically.
 
@@ -575,11 +575,11 @@ Current [member service](frontend/src/features/auth/auth.service.ts) starts with
 | Onboarding load/save/complete | No preference persistence API; V2 flag only | Ownership, durable acknowledgments, revisions/idempotency and session refresh |
 | Member personal actions/library | No completed API | Identity-scoped persistence/order/conflict agreement |
 
-The old `AuthAdapter.adminSignIn({email,password})` declaration remains compatibility source. Active administrator routes use the **dedicated Sentinel adapter**, so it should not be mistaken for the current admin protocol.
+The old `AuthAdapter.adminSignIn({email,password})` declaration remains compatibility source. Active administrator routes use the **dedicated admin security adapter**, so it should not be mistaken for the current admin protocol.
 
-SENTINEL frontend files worth reading are [sentinel.service.ts](frontend/src/features/auth/sentinel/sentinel.service.ts), [SentinelAuth.tsx](frontend/src/features/auth/sentinel/SentinelAuth.tsx) and [ControlRoom.tsx](frontend/src/features/auth/sentinel/ControlRoom.tsx). They were inspected, not changed during this handover.
+admin security frontend files worth reading are [admin.service.ts](frontend/src/features/admin/admin.service.ts), [AdminAuth.tsx](frontend/src/features/admin/AdminAuth.tsx) and [AdminRoute.tsx](frontend/src/features/admin/AdminRoute.tsx). They were inspected, not changed during this handover.
 
-## 15. SENTINEL purpose and permissions
+## 15. admin security purpose and permissions
 
 The final requested admin model was: server-generated Admin ID, password and mandatory TOTP; Super Admin and Moderator; no public admin registration. `/admin/login` is a frontend page, not the backend authentication endpoint.
 
@@ -587,7 +587,7 @@ The owner requested these product permissions:
 
 | Requested permission | Intended Super Admin | Intended Moderator | Current implementation boundary |
 |---|---|---|---|
-| View dashboard | Yes | Restricted/selected | Minimal authenticated Control Room exists, not a full business dashboard |
+| View dashboard | Yes | Restricted/selected | Minimal authenticated Admin dashboard exists, not a full business dashboard |
 | Manage members | Yes | Selected only | Future boundary; no completed member-admin module |
 | Moderate content | Yes | Selected only | Future boundary |
 | Manage Cinema Arena | Yes | Selected only | Future business/API module |
@@ -599,11 +599,11 @@ The owner requested these product permissions:
 
 There is no generic database-backed per-permission assignment engine in V3. The implementation enforces role/category checks and returns capability labels. “Selected permissions” is still product work for modules that do not exist. Capability names ending `_BOUNDARY` explicitly mark future scope.
 
-Super Admin Control Room labels: ADMINISTRATOR_PROVISIONING, SECURITY_AUDIT, MEMBER_MANAGEMENT_BOUNDARY, MODERATION_BOUNDARY, PLATFORM_CONFIGURATION_BOUNDARY. Moderator labels: MODERATION_BOUNDARY and REPORT_HANDLING_BOUNDARY.
+Super Admin Admin dashboard labels: ADMINISTRATOR_PROVISIONING, SECURITY_AUDIT, MEMBER_MANAGEMENT_BOUNDARY, MODERATION_BOUNDARY, PLATFORM_CONFIGURATION_BOUNDARY. Moderator labels: MODERATION_BOUNDARY and REPORT_HANDLING_BOUNDARY.
 
 No four team emails, default Super Admin password or automatic `users.ADMIN` elevation exists. Provisioning staff access is an operator action, and each administrator should have their own identity/password/authenticator.
 
-## 16. SENTINEL identity and lifecycle
+## 16. admin security identity and lifecycle
 
 IDs are case-sensitive and 12–16 characters; generation uses 16 characters: `SA@` or `MD@` plus 13 random characters. The suffix must independently include uppercase, lowercase, digits and a symbol from `@#$%&*!_-`. Prefix text is not an authorization grant.
 
@@ -621,7 +621,7 @@ Controlled recovery → PENDING_ENROLLMENT → new authenticator enrollment
 
 Enrollment success does not automatically log in. Recovery does not bypass MFA. Category is not mutable through an exposed role-change endpoint. The final active Super Admin cannot be suspended/revoked; authorized recovery can temporarily return that identity to pending enrollment.
 
-## 17. SENTINEL passwords, TOTP and encryption
+## 17. admin security passwords, TOTP and encryption
 
 Admin passwords require at least 15 Unicode codepoints and at most 72 UTF-8 bytes. No forced symbol/uppercase composition rule is applied to passwords. This is separate from generated ID composition. BCrypt cost is 12, and nonexistent accounts use a same-cost dummy hash check.
 
@@ -635,9 +635,9 @@ QR encoding is performed locally by ZXing. The QR contains a standard otpauth UR
 
 This QR enrolls an authenticator. It is **not** the proposed member “scan on phone, approve browser login” feature.
 
-## 18. SENTINEL sessions, CSRF and browser deployment
+## 18. admin security sessions, CSRF and browser deployment
 
-The admin security chain has `@Order(1)` and matches `/api/admin/**`. It uses NullSecurityContextRepository and request-only principals. A member HTTP session or legacy ROLE_ADMIN cannot supply a SENTINEL authority.
+The administrator security chain has `@Order(1)` and matches `/api/admin/**`. It uses NullSecurityContextRepository and request-only principals. A member HTTP session or legacy ROLE_ADMIN cannot supply administrator authority.
 
 After password verification the response is MFA_REQUIRED, not an authenticated admin session. Valid MFA creates a new opaque cookie token; only its digest is persisted. The controller rotates the existing HTTP session ID and drops the old admin CSRF token.
 
@@ -645,7 +645,7 @@ After password verification the response is MFA_REQUIRED, not an authenticated a
 
 Default idle expiry is 15 minutes and absolute expiry is eight hours. Passive session polling does not refresh idle time. Successful authenticated security operations do; failed reauthentication does not. Sensitive operations require **both password and MFA checks younger than five minutes**; delayed MFA must not make an old password check look fresh.
 
-Admin CSRF GET returns `{headerName:'X-SENTINEL-CSRF',token}` and establishes HTTP-session context. The HTTP session stores a browser binding and independent CSRF token; it is not itself admin authority. Mutations use that returned XOR token, not the member raw-cookie rule. The adapter fetches current CSRF before every mutation. Logout/MFA rotate CSRF state; logout clears the binding and admin cookie.
+Admin CSRF GET returns `{headerName:'X-ADMIN-CSRF',token}` and establishes HTTP-session context. The HTTP session stores a browser binding and independent CSRF token; it is not itself admin authority. Mutations use that returned XOR token, not the member raw-cookie rule. The adapter fetches current CSRF before every mutation. Logout/MFA rotate CSRF state; logout clears the binding and admin cookie.
 
 The dedicated adapter calls **relative** `/api/admin/...` with `credentials:'same-origin'`, no-store and a 15-second abort timeout. The development Vite proxy forwards `/api/admin` to `http://127.0.0.1:8080` only. That proxy is development configuration, not a production Vercel route.
 
@@ -653,7 +653,7 @@ For production, an approved same-origin proxy/deployment topology is required. P
 
 Cancellation is bound to the initiating browser. If verification already minted a session for that challenge, cancellation revokes it. Abort/network failure is an unknown outcome, not proof of server rollback. Re-entering protected pages must confirm current server state.
 
-## 19. SENTINEL endpoint reference
+## 19. admin security endpoint reference
 
 All paths below are prefixed with `/api/admin`. Mutations require JSON and the admin CSRF header/browser context, even when initial authentication is not yet required. Normal successful JSON responses default to 200 unless specified below.
 
@@ -671,7 +671,7 @@ All paths below are prefixed with `/api/admin`. Mutations require JSON and the a
 | POST `/auth/reauthenticate` | password, code | VERIFIED; valid admin session required |
 | POST `/auth/recovery-codes` | `{}` | Ten replacement codes; recent authentication required |
 | POST `/auth/password` | password | SIGNED_OUT; changes password/revokes sessions, recent authentication required |
-| GET `/control-room` | None | session + capabilities; Super Admin or Moderator |
+| GET `/dashboard` | None | session + capabilities; Super Admin or Moderator |
 | POST `/identities` | category, displayName | Invitation object; Super Admin and recent password/MFA |
 | POST `/identities/invitation` | accountId UUID | Replacement invitation for pending identity; Super Admin/recent auth |
 | POST `/identities/status` | accountId, status SUSPENDED or REVOKED | UPDATED; Super Admin/recent auth/final-active guard |
@@ -695,20 +695,20 @@ Operator sequence, only after agreeing the target database and applying migratio
 2. Compile and build the runtime classpath from `backend/`:
 
    ```bash
-   mvn compile dependency:build-classpath -Dmdep.outputFile=target/sentinel-classpath.txt
+   mvn compile dependency:build-classpath -Dmdep.outputFile=target/admin-classpath.txt
    ```
 
-3. Inject DB_URL (JDBC without credentials inside URL), DB_USERNAME, DB_PASSWORD, SENTINEL_TOTP_KEY and optional version privately.
+3. Inject DB_URL (JDBC without credentials inside URL), DB_USERNAME, DB_PASSWORD, ADMIN_TOTP_KEY and optional version privately.
 4. In an interactive terminal, explicitly enable provisioning and invoke:
 
    ```bash
-   SENTINEL_PROVISIONING_ENABLED=true java -cp "target/classes:$(cat target/sentinel-classpath.txt)" com.shiori.sentinel.SentinelProvisioning bootstrap
+   ADMIN_PROVISIONING_ENABLED=true java -cp "target/classes:$(cat target/admin-classpath.txt)" com.shiori.admin.AdminProvisioning bootstrap
    ```
 
 5. Enter initial Super Admin display name. The console returns ID and a one-time 24-hour invitation token. No email is sent.
 6. Deliver the invitation through an approved private channel. On `/admin/enroll`, enter it, choose an individual password and configure/verify the authenticator.
 7. Save ten recovery codes privately. Enrollment completion is followed by a separate fresh-code login at `/admin/login`.
-8. Later administrators are provisioned by an authenticated Super Admin with recent password and MFA, through the protected API/Control Room.
+8. Later administrators are provisioned by an authenticated Super Admin with recent password and MFA, through the protected API/Admin dashboard.
 
 The console refuses noninteractive invocation, missing flags/configuration, embedded user/password in DB_URL and unsupported actions. It does not run Flyway; schema creation must already be complete. The runtime Docker image contains only app.jar and a JRE, so the `target/classes` console command is a local/operator-checkout procedure, not a command guaranteed available in Render's container/shell/free plan.
 
@@ -719,14 +719,14 @@ Normal recovery needs exact ID, password and one valid unused recovery code. It 
 If the final Super Admin loses both authenticator and recovery codes, a separately authorized database operator can use:
 
 ```bash
-SENTINEL_PROVISIONING_ENABLED=true SENTINEL_OFFLINE_RECOVERY_ENABLED=true java -cp "target/classes:$(cat target/sentinel-classpath.txt)" com.shiori.sentinel.SentinelProvisioning offline-recover
+ADMIN_PROVISIONING_ENABLED=true ADMIN_OFFLINE_RECOVERY_ENABLED=true java -cp "target/classes:$(cat target/admin-classpath.txt)" com.shiori.admin.AdminProvisioning offline-recover
 ```
 
 It asks for exact ID and a typed confirmation, audits OFFLINE_RECOVERY and returns to pending enrollment. Revoked identities cannot be resurrected through this route. This is a powerful database-operator procedure, not a normal frontend operation.
 
 ## 21. Concurrency, rate limits and audit
 
-`SentinelStore.mutate` locks the singleton guard row with `SELECT ... FOR UPDATE`. It deliberately serializes the small administrative security workload across app instances. BCrypt work is kept outside that lock where implemented. Expected domain denials commit attempt/consumption/audit changes; unexpected exceptions roll back.
+`AdminStore.mutate` locks the singleton guard row with `SELECT ... FOR UPDATE`. It deliberately serializes the small administrative security workload across app instances. BCrypt work is kept outside that lock where implemented. Expected domain denials commit attempt/consumption/audit changes; unexpected exceptions roll back.
 
 Atomic operations protect single-use challenge consumption, invitations, recovery codes, ID collisions and final-Super-Admin revocation races. Credential-version increments invalidate previously authenticated sessions after revocation/recovery/password changes.
 
@@ -759,7 +759,7 @@ mvn spring-boot:run
 
 This executes a shell file; use only a trusted private file, never a downloaded arbitrary env script. It is not necessary to copy old exposed values into this handover. Keep the server terminal running; use another terminal for curl.
 
-For isolated admin HTTP development, use approved disposable DB settings, activate the sentinel profile, inject a private durable test key, keep server.address=127.0.0.1 and explicitly allow non-Secure Sentinel cookies only on that loopback server. Do not use the production database as a UI preview backend.
+For isolated admin HTTP development, use approved disposable DB settings, activate the admin security profile, inject a private durable test key, keep server.address=127.0.0.1 and explicitly allow non-Secure admin security cookies only on that loopback server. Do not use the production database as a UI preview backend.
 
 Starting a Spring process against a DB can run every pending Flyway migration. Decide the target before startup. Build success alone does not start the server or listen on port 8080.
 
@@ -825,7 +825,7 @@ curl -i -b "$SHIORI_COOKIE_JAR" "$SHIORI_BASE/api/auth/me"
 unset SHIORI_CSRF
 ```
 
-A 302 logout is the recorded default. The final `/me` must no longer return an authenticated member response. Member anonymous denial may be 403 in this configuration; do not require the Sentinel-specific 401 behavior on this endpoint.
+A 302 logout is the recorded default. The final `/me` must no longer return an authenticated member response. Member anonymous denial may be 403 in this configuration; do not require the admin security-specific 401 behavior on this endpoint.
 
 ### 23.5 Registration, duplicate and validation checks
 
@@ -841,8 +841,8 @@ Also test missing fields, malformed email, over-limit username/email, short pass
 |---|---|
 | `user/UserServiceTest.java` | 37 `é` characters exceed byte limit, rejection before hashing/repository use. One test. |
 | `MigrationTest.java` | Classpath SQL V*__*.sql resources must have unique Flyway MigrationVersion values; requires no DB. One test; added by latest fix. |
-| `sentinel/SentinelPrimitivesTest.java` | Five tests: ID composition/case, RFC6238 vectors, replay/window behavior, AEAD account/version binding/randomization, password bytes/secret-safe string representations. |
-| `sentinel/SentinelPostgresTest.java` | 24 explicit disposable PostgreSQL/application/HTTP integration tests. Disabled by default without test JDBC property. |
+| `admin/AdminPrimitivesTest.java` | Five tests: ID composition/case, RFC6238 vectors, replay/window behavior, AEAD account/version binding/randomization, password bytes/secret-safe string representations. |
+| `admin/AdminPostgresTest.java` | 24 explicit disposable PostgreSQL/application/HTTP integration tests. Disabled by default without test JDBC property. |
 
 The 24 PostgreSQL tests cover:
 
@@ -873,30 +873,30 @@ The 24 PostgreSQL tests cover:
 
 ### 24.2 Disposable PostgreSQL procedure
 
-These tests are intentionally destructive **inside their named throwaway database**: before each test they truncate Sentinel tables and users. They reject URLs outside `jdbc:postgresql://127.0.0.1:<port>/sentinel_test` and require `-Dsentinel.test.disposable=true`. Never point them at Neon/team data or weaken those guards.
+These tests are intentionally destructive **inside their named throwaway database**: before each test they truncate admin security tables and users. They reject URLs outside `jdbc:postgresql://127.0.0.1:<port>/admin_test` and require `-Dadmin.test.disposable=true`. Never point them at Neon/team data or weaken those guards.
 
 Example procedure; no persistent volume:
 
 ```bash
-podman run --detach --rm --name shiori-sentinel-test \
+podman run --detach --rm --name shiori-admin security-test \
   --publish 127.0.0.1::5432 \
   --env POSTGRES_HOST_AUTH_METHOD=trust \
-  --env POSTGRES_DB=sentinel_test postgres:18-alpine
-podman port shiori-sentinel-test 5432
+  --env POSTGRES_DB=admin_test postgres:18-alpine
+podman port shiori-admin security-test 5432
 ```
 
 Use the printed random local port in this command, replacing `<port>` before execution:
 
 ```text
-mvn -f backend/pom.xml test -Dsentinel.test.disposable=true -Dsentinel.test.jdbc=jdbc:postgresql://127.0.0.1:<port>/sentinel_test
+mvn -f backend/pom.xml test -Dadmin.test.disposable=true -Dadmin.test.jdbc=jdbc:postgresql://127.0.0.1:<port>/admin_test
 ```
 
-Install the approved Bun toolchain on PATH first if running the actual TypeScript-adapter test. The Java test starts `bun ../frontend/tests/sentinel.http-probe.ts` from the backend working directory.
+Install the approved Bun toolchain on PATH first if running the actual TypeScript-adapter test. The Java test starts `bun ../frontend/tests/admin.http-probe.ts` from the backend working directory.
 
 When the test run is finished, stop only its explicit temporary container:
 
 ```bash
-podman stop shiori-sentinel-test
+podman stop shiori-admin security-test
 ```
 
 The `--rm` container's disposable DB disappears when stopped. The trust setting is acceptable only for this ephemeral loopback fixture, not production policy. Podman here is a test utility, not a return to the old MySQL-hosting architecture.
@@ -908,14 +908,14 @@ The `--rm` container's disposable DB disappears when stopped. The trust setting 
 | Duplicate regression before rename | Failed with duplicate migration version 2 and the two exact offending filenames |
 | `mvn -B clean verify` after rename | BUILD SUCCESS: 31 discovered, 0 failures/errors, 24 integration tests skipped; seven executed tests passed |
 | Packaged archive inspection | Only V1 CreateUsers, V2 AddOnboardingStatus, V3 SentinelRealm in BOOT-INF/classes/db/migration |
-| Byte preservation | Old Sentinel V2 content equals new V3; existing users/onboarding migration contents unchanged |
+| Byte preservation | Old admin security V2 content equals new V3; existing users/onboarding migration contents unchanged |
 | Extended disposable PostgreSQL 17 run | 31 tests: 30 passed, zero assertion failures, one environment error because Bun subprocess executable missing; not a full suite pass |
 | Focused additive migration rerun | One PostgreSQL integration test passed; Spring application started successfully against throwaway DB |
 | Disposable Flyway history | Versions 1/2/3, correct script names, success true for each |
 | Production after `60cfb30` | Pending; no new successful Render log/health was provided |
 | Fresh frontend/browser checks for latest fix | Not run; frontend source unchanged |
 
-The team's earlier SENTINEL evidence in Acceptance reports 29 backend tests and successful PostgreSQL18/TypeScript probes in its own environment. Keep that historical result separate from the latest 31-test run with a missing Bun executable. Count/source/environment changes explain why numbers differ; do not present the earlier pass as a fresh local pass.
+The team's earlier admin security evidence in Acceptance reports 29 backend tests and successful PostgreSQL18/TypeScript probes in its own environment. Keep that historical result separate from the latest 31-test run with a missing Bun executable. Count/source/environment changes explain why numbers differ; do not present the earlier pass as a fresh local pass.
 
 Warnings about Mockito self-attachment, ByteBuddy dynamic agents, class-data sharing, Hibernate open-in-view and unavailable JTA appeared. In recorded passing runs these were warnings, not the duplicate migration failure. Future JDK compatibility and production tuning are separate maintenance items.
 
@@ -981,7 +981,7 @@ No complete current dashboard export was read. Verify settings against the actua
 | No open ports during startup | Can be slow initialization or loopback/wrong port; first inspect the root exception. In latest log, duplicate migration stopped startup. |
 | Health 503 but db UP | Database reachable while application liveness/readiness down; investigate startup/migration exception. |
 | Flyway checksum mismatch | Restored migration did not match applied V2 contents; exact content restored, no history edit needed. |
-| More than one migration version 2 | Onboarding and Sentinel both named V2 after merge; Sentinel renumbered V3, regression added. |
+| More than one migration version 2 | Onboarding and admin security both named V2 after merge; admin security renumbered V3, regression added. |
 | Login returns 200, page unavailable | Member adapter null/unagreed contract; backend success does not wire the page. |
 | OPTIONS 200 without CORS headers | HTTP request answered, but browser permissions still absent; explicit origin/credentials/headers added. |
 | Logout 302 | Default Spring redirect, not necessarily failed invalidation; verify session gone. |
@@ -1032,9 +1032,9 @@ Relevant recoverable milestones:
 | `2083dce` | Onboarding checksum content correction |
 | `852fe72` | Backend/project status documentation |
 | `1b89e9f`, `1cda03e`, `dc88205` | README visual/documentation revisions, not backend feature releases |
-| `eb31a55` | Team ECLIPSE/SENTINEL source milestone |
+| `eb31a55` | Team frontend updates/admin security source milestone |
 | `f929a27` | Team merge containing both conflicting V2 scripts |
-| `60cfb30` | Sentinel V3 rename, duplicate-version test, integration count/docs fix; pushed to owner fork |
+| `60cfb30` | admin security V3 rename, duplicate-version test, integration count/docs fix; pushed to owner fork |
 
 The user also asked to increase contribution counts through small commits. README improvements were made as real documentation edits; commit count does not measure backend functionality or test coverage.
 
@@ -1046,7 +1046,7 @@ The user also asked to increase contribution counts through small commits. READM
 2. Verify port/address overrides and current member session-cookie settings.
 3. Privately transfer Neon project/database access, Render service access, Vercel access, Git permissions and key custody. A shared password in a chat does not grant appropriate account permissions.
 4. Resolve previously exposed secrets through an agreed rotation procedure; no completed rotation is recorded.
-5. Obtain/recover the actual durable Sentinel TOTP key and version before any production enrollment. Do not blindly replace a key that may already encrypt real account data.
+5. Obtain/recover the actual durable admin security TOTP key and version before any production enrollment. Do not blindly replace a key that may already encrypt real account data.
 6. Merge/synchronize the fix into the team repository through an approved workflow; only the owner fork push is confirmed.
 
 ### 28.2 Member authentication
@@ -1082,16 +1082,16 @@ OpenAPI/Swagger UI, Caffeine, pgvector, Spring AI/hosted providers, persistent j
 - Confirm the exact Flyway sequence and leave already-applied migrations unchanged.
 - Validate the latest Render deployment, health and cookies without assuming old success remains current.
 - Distinguish member curl success, member browser integration, admin isolated integration and admin production acceptance.
-- Agree the first concrete next milestone with the frontend owner: member contract/adapter and/or Sentinel same-origin deployment, rather than redesigning UI to hide backend errors.
+- Agree the first concrete next milestone with the frontend owner: member contract/adapter and/or admin security same-origin deployment, rather than redesigning UI to hide backend errors.
 - Record checks with date/environment/scope, keeping unverified claims explicit.
 
 ## 30. Knowledge sources and stale documentation
 
-Primary current code: [AuthController](backend/src/main/java/com/shiori/auth/AuthController.java), [SecurityConfig](backend/src/main/java/com/shiori/security/SecurityConfig.java), [UserService](backend/src/main/java/com/shiori/user/UserService.java), [SentinelController](backend/src/main/java/com/shiori/sentinel/SentinelController.java), [SentinelService](backend/src/main/java/com/shiori/sentinel/SentinelService.java), [migration directory](backend/src/main/resources/db/migration), [POM](backend/pom.xml) and [Dockerfile](backend/Dockerfile).
+Primary current code: [AuthController](backend/src/main/java/com/shiori/auth/AuthController.java), [SecurityConfig](backend/src/main/java/com/shiori/security/SecurityConfig.java), [UserService](backend/src/main/java/com/shiori/user/UserService.java), [AdminController](backend/src/main/java/com/shiori/admin/AdminController.java), [AdminService](backend/src/main/java/com/shiori/admin/AdminService.java), [migration directory](backend/src/main/resources/db/migration), [POM](backend/pom.xml) and [Dockerfile](backend/Dockerfile).
 
-Knowledge owners: [SENTINEL guide](docs/SENTINEL.md), [API contracts](docs/API-CONTRACTS.md), [Acceptance](docs/ACCEPTANCE.md), [Architecture](docs/ARCHITECTURE.md), [Decisions](docs/DECISIONS.md), [Roadmap](docs/ROADMAP.md), [Repository map](docs/REPOSITORY-MAP.md), [Setup](docs/SETUP.md), [Backend guide](backend/README.md), [Changelog](CHANGELOG.md) and [AGENTS](AGENTS.md).
+Knowledge owners: [admin security guide](docs/ADMIN-SECURITY.md), [API contracts](docs/API-CONTRACTS.md), [Acceptance](docs/ACCEPTANCE.md), [Architecture](docs/ARCHITECTURE.md), [Decisions](docs/DECISIONS.md), [Roadmap](docs/ROADMAP.md), [Repository map](docs/REPOSITORY-MAP.md), [Setup](docs/SETUP.md), [Backend guide](backend/README.md), [Changelog](CHANGELOG.md) and [AGENTS](AGENTS.md).
 
-Several files mix historical frontend-only/backend-absent snapshots with newer integration updates. In particular, backend README still says Sentinel is planned while Sentinel source is present. Older Architecture/Setup/API paragraphs refer to absent backend snapshots, and older Sentinel evidence says V1+V2 because its isolated schema preceded the merged duplicate fix. Treat dates/commits as part of the claim; do not overwrite historical evidence as if it never happened.
+Several files mix historical frontend-only/backend-absent snapshots with newer integration updates. In particular, backend README still says admin security is planned while admin security source is present. Older Architecture/Setup/API paragraphs refer to absent backend snapshots, and older admin security evidence says V1+V2 because its isolated schema preceded the merged duplicate fix. Treat dates/commits as part of the claim; do not overwrite historical evidence as if it never happened.
 
 The latest Node-invoked documentation check recorded nine existing issues:
 

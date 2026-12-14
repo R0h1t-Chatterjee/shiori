@@ -2,12 +2,12 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Route, Routes } from "react-router";
 
 const PublicShell = lazy(() => import("./pages/public/PublicShell"));
-const ControlRoom = lazy(() => import("./features/auth/sentinel/ControlRoom"));
-const EclipsePreview = import.meta.env.DEV
-  ? lazy(() => import("./pages/public/EclipsePreview"))
+const AdminRoute = lazy(() => import("./features/admin/AdminRoute"));
+const DevelopmentPreview = import.meta.env.DEV
+  ? lazy(() => import("./pages/public/DevelopmentPreview"))
   : null;
-const PhantomReference = import.meta.env.DEV
-  ? lazy(() => import("./pages/public/PhantomReference"))
+const PosterGalleryReference = import.meta.env.DEV
+  ? lazy(() => import("./pages/public/PosterGalleryReference"))
   : null;
 
 const OnboardingPage = lazy(() => import("./pages/onboarding/OnboardingPage"));
@@ -39,7 +39,7 @@ export default function App() {
     <BrowserRouter>
       <Suspense fallback={<p role="status">Preparing SHIORI…</p>}>
         <Routes>
-          <Route path="admin/control-room" element={<ControlRoom />} />
+          <Route path="admin/dashboard" element={<AdminRoute />} />
           <Route path="onboarding" element={<OnboardingPage />} />
           {import.meta.env.DEV && (
             <Route path="dev/onboarding" element={<OnboardingPage preview />} />
@@ -57,13 +57,13 @@ export default function App() {
           {import.meta.env.DEV && OpticalPlayground && (
             <Route path="dev/optics" element={<OpticalPlayground />} />
           )}
-          {import.meta.env.DEV && EclipsePreview && (
-            <Route path="dev/eclipse" element={<EclipsePreview />} />
+          {import.meta.env.DEV && DevelopmentPreview && (
+            <Route path="dev/preview" element={<DevelopmentPreview />} />
           )}
-          {import.meta.env.DEV && PhantomReference && (
+          {import.meta.env.DEV && PosterGalleryReference && (
             <Route
-              path="dev/eclipse/phantom-reference"
-              element={<PhantomReference />}
+              path="dev/preview/poster-reference"
+              element={<PosterGalleryReference />}
             />
           )}
           <Route element={<PublicShell />}>

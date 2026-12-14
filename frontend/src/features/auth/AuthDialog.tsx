@@ -3,8 +3,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { AuthForm } from "./AuthForm";
-import SentinelAuth from "./sentinel/SentinelAuth";
-import type { AdminCategory } from "./sentinel/sentinel.service";
+import AdminAuth from "../admin/AdminAuth";
+import type { AdminCategory } from "../admin/admin.service";
 import type { TransitionPhase } from "./AuthGlass";
 import { AuthGlass } from "./AuthGlass";
 import { QrSignIn, QrSignInPreview } from "./QrSignIn";
@@ -36,7 +36,7 @@ const COPY: Record<AuthView, { title: string; subtitle: string }> = {
     subtitle: "Continue on this browser with a secure sign-in request.",
   },
   admin: {
-    title: "Control Room.",
+    title: "Admin dashboard.",
     subtitle: "Individual identity. Mandatory authenticator verification.",
   },
 };
@@ -192,11 +192,11 @@ export default function AuthDialog({
       viewportFrame = 0;
       if (!viewport) return;
       element.style.setProperty(
-        "--prism-viewport-height",
+        "--auth-viewport-height",
         `${viewport.height}px`,
       );
       element.style.setProperty(
-        "--prism-keyboard-offset",
+        "--auth-keyboard-offset",
         `${viewport.offsetTop + (viewport.height - window.innerHeight) / 2}px`,
       );
     };
@@ -212,8 +212,8 @@ export default function AuthDialog({
       cancelAnimationFrame(viewportFrame);
       viewport?.removeEventListener("resize", scheduleViewport);
       viewport?.removeEventListener("scroll", scheduleViewport);
-      element.style.removeProperty("--prism-viewport-height");
-      element.style.removeProperty("--prism-keyboard-offset");
+      element.style.removeProperty("--auth-viewport-height");
+      element.style.removeProperty("--auth-keyboard-offset");
       if (element.open) element.close();
 
       document.body.style.overflow = previousOverflow;
@@ -342,10 +342,10 @@ export default function AuthDialog({
   return (
     <dialog
       ref={dialog}
-      className="prism-dialog"
+      className="auth-dialog"
       data-view={view}
       data-admin={isAdmin}
-      data-sentinel-category={isAdmin?adminCategory:undefined}
+      data-admin-category={isAdmin?adminCategory:undefined}
       data-closing={closing}
       aria-labelledby={titleId}
       aria-describedby={descriptionId}
@@ -358,7 +358,7 @@ export default function AuthDialog({
       <button
         ref={closeButton}
         type="button"
-        className="prism-close"
+        className="auth-close"
         aria-label="Close authentication"
         onClick={dismiss}
       >
@@ -368,7 +368,7 @@ export default function AuthDialog({
       <AuthGlass view={view} phase={phase} reduced={reduced}>
         {import.meta.env.DEV && previewView && onPreviewView && (
           <nav
-            className="prism-demo-controls"
+            className="auth-demo-controls"
             aria-label="Development authentication states"
           >
             {(
@@ -377,20 +377,20 @@ export default function AuthDialog({
               <button
                 key={next}
                 type="button"
-                className="prism-text-button"
+                className="auth-text-button"
                 aria-pressed={requested === next}
                 onClick={() => onPreviewView(next)}
               >
                 {next}
               </button>
             ))}
-            <p className="prism-help">
+            <p className="auth-help">
               Development presentation only. No preview session or
               authentication adapter is created.
             </p>
             <button
               type="button"
-              className="prism-text-button"
+              className="auth-text-button"
               aria-pressed={previewFeedback === "pending"}
               onClick={() =>
                 setPreviewFeedback((value) =>
@@ -402,7 +402,7 @@ export default function AuthDialog({
             </button>
             <button
               type="button"
-              className="prism-text-button"
+              className="auth-text-button"
               aria-pressed={previewFeedback === "long-error"}
               onClick={() =>
                 setPreviewFeedback((value) =>
@@ -414,12 +414,12 @@ export default function AuthDialog({
             </button>
           </nav>
         )}
-        <header className="prism-head">
-          <p className="prism-emblem">
+        <header className="auth-head">
+          <p className="auth-emblem">
             <span aria-hidden="true">栞</span>
             SHIORI{" "}
-            <span className="prism-edition">
-              {isAdmin ? "Restricted · SENTINEL" : "PRISM"}
+            <span className="auth-edition">
+              {isAdmin ? "Restricted · ADMIN" : "auth"}
             </span>
           </p>
 
@@ -450,7 +450,7 @@ export default function AuthDialog({
             {import.meta.env.DEV && (
               <button
                 type="button"
-                className="prism-text-button prism-preview-toggle"
+                className="auth-text-button auth-preview-toggle"
                 aria-pressed={preview}
                 onClick={() => setPreview((value) => !value)}
               >
@@ -461,7 +461,7 @@ export default function AuthDialog({
             )}
           </>
         ) : view === "admin" ? (
-          <SentinelAuth key={`sentinel:${location.pathname}`} active={active} reduced={reduced} preview={import.meta.env.DEV && Boolean(previewView)} onCategory={setAdminCategory}/>
+          <AdminAuth key={`admin:${location.pathname}`} active={active} reduced={reduced} preview={import.meta.env.DEV && Boolean(previewView)} onCategory={setAdminCategory}/>
         ) : (
           <AuthForm
             key={`${view}:${location.search}`}
@@ -471,7 +471,7 @@ export default function AuthDialog({
         )}
 
         {!isAdmin && (
-          <nav className="prism-mode-navigation" aria-label="Authentication">
+          <nav className="auth-mode-navigation" aria-label="Authentication">
             {view === "signin" || view === "qr" ? (
               <>
                 <span>New to SHIORI?</span>
@@ -497,7 +497,7 @@ export default function AuthDialog({
           </nav>
         )}
         {isAdmin && (
-          <nav className="prism-mode-navigation" aria-label="Member access">
+          <nav className="auth-mode-navigation" aria-label="Member access">
             <Link to="/login" replace>
               ← Return to member sign in
             </Link>

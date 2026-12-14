@@ -11,11 +11,11 @@ current source, local test results and unfinished work. It contains no credentia
 
 The Java/Spring Boot backend foundation has been rebuilt around PostgreSQL on
 Neon. Member registration and password/session authentication were previously
-tested through the deployed Render API. The team subsequently added SENTINEL,
+tested through the deployed Render API. The team subsequently added admin security,
 a separate administrator authentication system with mandatory authenticator MFA.
 
 The latest Render startup failure was caused by two Flyway migrations sharing
-version 2. We renamed Sentinel's migration to V3, verified it locally, and pushed
+version 2. We renamed admin security's migration to V3, verified it locally, and pushed
 the repair to the Render-connected fork. Successful production redeployment of
 that repair has not yet been confirmed.
 
@@ -31,9 +31,9 @@ contract integrated. A successful curl login does not prove browser login works.
 | Build management | Maven | Used for backend checks and packaging |
 | Database | PostgreSQL on Neon | Replaces the earlier MySQL direction |
 | Local database hosting | No Podman requirement for the shared app database | Neon provides the shared database; temporary containers can still support tests |
-| Persistence | JPA/Hibernate for members; JDBC for Sentinel | Implemented source |
+| Persistence | JPA/Hibernate for members; JDBC for admin security | Implemented source |
 | Schema versioning | Flyway | V1, V2 and V3 now have unique versions |
-| Security | Spring Security, password hashing, CSRF and sessions | Member foundation plus separate Sentinel realm |
+| Security | Spring Security, password hashing, CSRF and sessions | Member foundation plus separate admin security realm |
 | Frontend | React, TypeScript, Vite, Bun | Existing team implementation |
 | Frontend hosting | Vercel | Previously deployed |
 | Backend hosting | Render, built with Docker | Previously deployed; latest repair awaits production confirmation |
@@ -90,18 +90,17 @@ that a Super Admin has been provisioned. Passwords are deliberately omitted.
 |---|---|---|
 | V1 | [V1__CreateUsers.sql](backend/src/main/resources/db/migration/V1__CreateUsers.sql) | Creates member users |
 | V2 | [V2__AddOnboardingStatus.sql](backend/src/main/resources/db/migration/V2__AddOnboardingStatus.sql) | Adds `onboarding_complete`, default false |
-| V3 | [V3__SentinelRealm.sql](backend/src/main/resources/db/migration/V3__SentinelRealm.sql) | Adds the dedicated Sentinel administration schema |
+| V3 | [V3__SentinelRealm.sql](backend/src/main/resources/db/migration/V3__SentinelRealm.sql) | Adds administrator tables; the migration filename is retained for compatibility |
 
 Earlier Neon screenshots showed V1 and onboarding V2 successfully recorded.
 The latest disposable local PostgreSQL check recorded V1, V2 and V3 successfully.
 That local check does not establish that V3 has run on Neon.
 
-Flyway's double underscore separates the version from the description:
-`V3__SentinelRealm.sql` means version 3, description SentinelRealm.
+The V3 migration filename includes its original description, retained because migration identity must remain stable.
 
-## 6. SENTINEL administration integrated by the team
+## 6. Administrator access integrated by the team
 
-SENTINEL now has frontend and backend source plus earlier isolated integration
+Administrator access now has frontend and backend source plus earlier isolated integration
 evidence. Earlier statements that it was only planned describe the older checkout.
 
 - Separate SUPER_ADMIN and MODERATOR categories.
@@ -112,31 +111,32 @@ evidence. Earlier statements that it was only planned describe the older checkou
 - Encrypted TOTP secrets, replay protection and bounded challenge attempts.
 - Private invitations, controlled enrollment and single-use recovery codes.
 - Separate administrator sessions, expiry, CSRF and role checks.
-- A minimal Control Room, administrator provisioning/status operations and audit access.
+- An Admin dashboard with overview, invitations, security and audit pages; the API does not yet list existing administrator accounts.
+- Administrator provisioning/status operations and audit access.
 - Explicit console bootstrap; no public admin registration or default admin account.
 
-The eight dedicated tables are `sentinel_accounts`, `sentinel_guard`,
+The eight dedicated tables retain their existing names: `sentinel_accounts`, `sentinel_guard`,
 `sentinel_invitations`, `sentinel_challenges`, `sentinel_sessions`,
 `sentinel_recovery_codes`, `sentinel_rate_limits` and `sentinel_audit`.
 
-Full member management, content moderation, Cinema Arena administration, analytics
+Full member management, content moderation, Cinema Arena administration, business analytics
 and system-settings modules are not completed merely because the role model exists.
 Production account provisioning, durable encryption-key configuration and browser
-verification remain separate work. See [SENTINEL](docs/SENTINEL.md) for the actual contracts.
+verification remain separate work. See [Admin security](docs/ADMIN-SECURITY.md) for the actual contracts.
 
 ## 7. Frontend work present in the integrated project
 
 | Area | Position |
 |---|---|
 | Public landing | Implemented team source; cinematic gallery/navigation work retained |
-| PRISM | Auth interfaces now follow the team's V3 Obsidian Matte direction |
-| Cinema DNA | Interactive onboarding frontend; member persistence integration remains pending |
-| AURA | Application shell, Home, search and movie-detail foundations |
+| Authentication | Current forms use dark matte surfaces; existing fields, validation and session boundaries remain |
+| User Preferences | Interactive onboarding frontend; member persistence integration remains pending |
+| Member app | Application shell, Home, search and movie-detail foundations |
 | Cinema Arena | Demonstration/product boundaries; production voting rules and full rooms remain pending |
 | Member authentication adapter | Still unconfigured in current inspected source |
-| Sentinel administrator adapter | Separate real administrative HTTP adapter exists |
+| Admin security adapter | Separate administrator HTTP adapter exists |
 
-The Sentinel adapter uses same-origin administrative requests. Vercel-to-Render
+The Admin security adapter uses same-origin administrative requests. Vercel-to-Render
 administrative routing/cookies must therefore be verified explicitly; the member
 CORS check does not prove administrator browser integration.
 
@@ -150,10 +150,10 @@ CORS check does not prove administrator browser integration.
    was updated, pushed, and the public preflight response was checked.
 4. Applied onboarding V2 did not match repository SQL: the recorded SQL formatting
    was restored, resolving the earlier checksum issue.
-5. Sentinel and onboarding both used V2: Sentinel was renamed to V3 without changing
+5. admin security and onboarding both used V2: admin security was renamed to V3 without changing
    its SQL. The correction is pushed as `60cfb30`; production recovery is pending.
 
-The last repair preserved V1, onboarding V2 and all Sentinel SQL bytes. It did not
+The last repair preserved V1, onboarding V2 and all admin security SQL bytes. It did not
 connect to Neon, delete production users, reset Flyway history or provision admins.
 Generated Maven build output was rebuilt. Only the disposable local test database
 container was removed after testing.
@@ -167,8 +167,8 @@ container was removed after testing.
 | Extended disposable PostgreSQL 17 run | 30 passed; 1 errored because its frontend subprocess requires unavailable Bun |
 | Focused PostgreSQL migration test | BUILD SUCCESS, 1 passed |
 | Disposable Flyway history | Versions 1, 2 and 3 all successful |
-| Packaged JAR inspection | Contains V1 users, V2 onboarding and V3 Sentinel; no duplicate V2 Sentinel |
-| Source preservation | Existing V1/V2 and renamed Sentinel SQL unchanged |
+| Packaged JAR inspection | Contains V1 users, V2 onboarding and V3 admin security; no duplicate V2 admin security |
+| Source preservation | Existing V1/V2 and renamed admin security SQL unchanged |
 | `git diff --check` for the repair | Passed |
 | Documentation validator via Node | Nine existing missing-link/anchor/source-map issues reported |
 | New Render deployment | Not verified after the repair |
@@ -198,7 +198,7 @@ Relevant recorded commits:
 | `2083dce` | Matched onboarding migration checksum |
 | `1cda03e` | Redesigned documentation README |
 | `dc88205` | Reformed README tools section |
-| `eb31a55` | Team ECLIPSE/SENTINEL implementation |
+| `eb31a55` | Team frontend updates/admin security implementation |
 | `f929a27` | Original repository merge incorporated locally |
 | `60cfb30` | Fixed duplicate Flyway migration version |
 
@@ -207,8 +207,8 @@ Relevant recorded commits:
 | Priority | Next work | Completion evidence needed |
 |---|---|---|
 | First | Confirm Render deploys `60cfb30` or a later commit containing the repair | Successful Flyway validation/migration, application startup and healthy public endpoint |
-| First | Verify Sentinel production configuration and deployment routing | Correct profile/key configuration, same-origin API routing, cookie behavior and real browser session |
-| First | Provision initial Super Admin through the documented controlled process | Private invitation, authenticator enrollment, successful MFA login and authorized Control Room |
+| First | Verify admin security production configuration and deployment routing | Correct profile/key configuration, same-origin API routing, cookie behavior and real browser session |
+| First | Provision initial Super Admin through the documented controlled process | Private invitation, authenticator enrollment, successful MFA login and authorized Admin dashboard |
 | Next | Wire normal member login/register pages to the backend | Real browser registration/login/session/logout with authoritative server state |
 | Next | Implement verified member email/phone authentication requirements | Approved contract, delivery provider and verified OTP lifecycle |
 | Next | Implement Google and phone-approved QR sign-in | Provider integration and secure browser/phone approval exchange |
@@ -226,7 +226,7 @@ completed. Production credential rotation was not performed during this work.
 > We rebuilt the Java/Spring Boot backend on Neon PostgreSQL, added account
 > registration and session authentication, and deployed the foundation to Render.
 > We verified the member API with CSRF cookies and curl requests and fixed CORS
-> and Flyway issues. The integrated team code now also contains Sentinel admin
+> and Flyway issues. The integrated team code now also contains admin security admin
 > authentication with password and authenticator MFA. Our latest repair resolves
 > a duplicate migration version and passes local database checks. Next we need
 > to confirm the new deployment, configure and verify production admin access,
