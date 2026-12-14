@@ -617,3 +617,23 @@
     border: 1px solid CanvasText;
   }
 }
+.prism-terms-document {
+  position: fixed;
+  z-index: 3000;
+  inset: 0;
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 5vw, 64px);
+  color: var(--platinum, #F4F5F7);
+  background: rgba(9, 13, 17, .98);
+}
+.prism-terms-document article {
+  width: min(100%, 680px);
+  padding: clamp(24px, 5vw, 48px);
+  border: 1px solid rgba(255, 194, 71, .24);
+  border-radius: 24px;
+  background: #141B22;
+}
+.prism-terms-document h1 { margin: 8px 0 24px; }
+.prism-terms-document p { line-height: 1.7; }

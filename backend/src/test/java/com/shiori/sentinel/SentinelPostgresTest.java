@@ -46,7 +46,10 @@ class SentinelPostgresTest {
             .run("--server.port=0","--server.address=127.0.0.1","--spring.profiles.active=sentinel",
                 "--spring.datasource.url="+url,"--spring.datasource.username=postgres","--spring.datasource.password=",
                 "--spring.flyway.url="+url,"--spring.flyway.user=postgres","--spring.flyway.password=",
-                "--spring.jpa.show-sql=false","--shiori.sentinel.enabled=true","--shiori.sentinel.secure-cookie=false",
+                "--spring.jpa.show-sql=false","--shiori.member.terms.enabled=true",
+                "--shiori.member.terms.version=sentinel-test-terms-v1",
+                "--shiori.member.terms.development-fixture=true",
+                "--shiori.sentinel.enabled=true","--shiori.sentinel.secure-cookie=false",
                 "--shiori.sentinel.totp-key="+Base64.getEncoder().encodeToString(key),"--logging.level.root=WARN");
         service=context.getBean(SentinelService.class); store=context.getBean(SentinelStore.class);crypto=context.getBean(SentinelCrypto.class);jdbc=context.getBean(JdbcTemplate.class);
         assertEquals("sentinel_test",jdbc.queryForObject("select current_database()",String.class));
@@ -73,7 +76,7 @@ class SentinelPostgresTest {
     Actor initial(){return enroll(service.bootstrap("Initial Super Admin"),"browser-super");}
     SentinelProblem problem(org.junit.jupiter.api.function.Executable action,String code){var p=assertThrows(SentinelProblem.class,action);assertEquals(code,p.code);return p;}
     @Test void migrationIsPostgresAdditiveCaseSensitiveAndLegacyAdminStaysSeparate() {
-        assertEquals(3,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND type='SQL'",Integer.class));
+        assertEquals(5,jdbc.queryForObject("SELECT count(*) FROM flyway_schema_history WHERE success AND type='SQL'",Integer.class));
         jdbc.update("INSERT INTO users(username,email,password_hash,role) VALUES('legacy','legacy@example.invalid','hash','ADMIN')");
         var invitation=service.bootstrap("Initial");
         assertNotNull(store.byLogin(invitation.administratorId()));
@@ -254,11 +257,15 @@ class SentinelPostgresTest {
     }
     @Test void realMemberRegistrationNeverGrantsAdminAndMemberContextCannotEnterRealm() throws Exception {
         mvc.perform(post("/api/auth/register").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType("application/json").content("{\"username\":\"member\",\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\",\"role\":\"SUPER_ADMIN\"}"))
-            .andExpect(status().isCreated()).andExpect(jsonPath("$.role").value("USER"));
+            .contentType("application/json").content("{\"fullName\":\"Example Member\",\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\",\"acceptedTerms\":true,\"termsVersion\":\"sentinel-test-terms-v1\",\"role\":\"SUPER_ADMIN\"}"))
+            .andExpect(status().isCreated()).andExpect(content().string(""));
+        assertEquals("Example Member",jdbc.queryForObject("SELECT full_name FROM users WHERE email='member@example.invalid'",String.class));
+        assertEquals("USER",jdbc.queryForObject("SELECT role FROM users WHERE email='member@example.invalid'",String.class));
+        assertNull(jdbc.queryForObject("SELECT username FROM users WHERE email='member@example.invalid'",String.class));
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM member_terms_acceptance WHERE user_id=(SELECT id FROM users WHERE email='member@example.invalid') AND terms_version='sentinel-test-terms-v1'",Integer.class));
         var login=mvc.perform(post("/api/auth/login").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
-            .contentType("application/json").content("{\"usernameOrEmail\":\"member\",\"password\":\"A long member passphrase\"}"))
-            .andExpect(status().isOk()).andReturn();
+            .contentType("application/json").content("{\"email\":\"member@example.invalid\",\"password\":\"A long member passphrase\"}"))
+            .andExpect(status().isNoContent()).andReturn();
         mvc.perform(get("/api/admin/control-room").session((MockHttpSession)login.getRequest().getSession(false))).andExpect(status().isUnauthorized());
         assertEquals(0,jdbc.queryForObject("SELECT count(*) FROM sentinel_accounts",Integer.class));
     }

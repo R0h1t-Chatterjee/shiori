@@ -1,5 +1,5 @@
 import type { FocusEvent, FormEvent, InputHTMLAttributes } from "react";
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import type { AuthNotice } from "./auth.hooks";
 import { useAuthAction } from "./auth.hooks";
@@ -10,6 +10,7 @@ import {
   getResetContext,
   requireAuthAdapter,
   resumeMemberSession,
+  publicAuthError,
 } from "./auth.service";
 import type { AuthDraft, AuthFormMode } from "./auth.types";
 import type { FieldErrors } from "./auth.validation";
@@ -123,6 +124,10 @@ export function AuthForm({
   const touched = useRef(new Set<string>());
   const [errors, setErrors] = useState<FieldErrors>({});
   const [mfaChallenge, setMfaChallenge] = useState<string | null>(null);
+  const [termsVersion, setTermsVersion] = useState<string | null>(null);
+  const [termsNotice, setTermsNotice] = useState<string | null>(null);
+  const [termsLoading, setTermsLoading] = useState(false);
+  const [termsFailure, setTermsFailure] = useState<string | null>(null);
   const action = useAuthAction(active);
   const pending =
     action.pending ||
@@ -131,6 +136,37 @@ export function AuthForm({
   const termsErrorId = useId();
 
   const policy = DEFAULT_PASSWORD_POLICY;
+
+  useEffect(() => {
+    if (mode !== "signup" || !active || preview) {
+      setTermsVersion(null);
+      setTermsNotice(null);
+      setTermsFailure(null);
+      setTermsLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const loadTerms = getAuthAdapter()?.getRegistrationTerms;
+    setTermsVersion(null);
+    setTermsNotice(null);
+    setTermsFailure(null);
+    if (!loadTerms) {
+      setTermsFailure("Account creation is unavailable until current terms are configured.");
+      return () => controller.abort();
+    }
+    setTermsLoading(true);
+    void loadTerms(controller.signal).then((terms) => {
+      if (controller.signal.aborted) return;
+      setTermsVersion(terms.version);
+      setTermsNotice(terms.notice);
+    }).catch((error: unknown) => {
+      if (!controller.signal.aborted) setTermsFailure(publicAuthError(error));
+    }).finally(() => {
+      if (!controller.signal.aborted) setTermsLoading(false);
+    });
+    return () => controller.abort();
+  }, [active, mode, preview]);
 
 
   const newPassword = mode === "signup" || mode === "reset";
@@ -256,6 +292,9 @@ export function AuthForm({
           if (data.get("terms") !== "on") {
             throw new AuthProblem("Check your details and accept the terms.");
           }
+          if (!preview && !termsVersion) {
+            throw new AuthProblem(termsFailure ?? "The current terms could not be verified.");
+          }
 
           await adapter.register(
             {
@@ -263,13 +302,12 @@ export function AuthForm({
               email: text(data, "email").trim(),
               password: text(data, "password"),
               acceptedTerms: true,
+              termsVersion: termsVersion ?? "development-preview",
             },
             signal,
           );
 
-          return (
-            "Your registration request was submitted. Follow the instructions provided by the service."
-          );
+          return "Account created. Sign in with your email address and password.";
         }
 
         if (mode === "forgot") {
@@ -541,8 +579,6 @@ export function AuthForm({
                   {getAuthAdapter() ? (
                     <a
                       href={getAuthAdapter()?.termsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
                     >
                       terms of use
                     </a>
@@ -559,6 +595,10 @@ export function AuthForm({
                 </p>
               )}
 
+              {termsLoading && !preview && <p className="prism-help" role="status">Loading the current terms…</p>}
+              {termsNotice && !preview && <p className="prism-help" role="note">{termsNotice}</p>}
+              {termsFailure && !preview && <p className="prism-field-error" role="alert">{termsFailure}</p>}
+
               {!getAuthAdapter() && (
                 <p className="prism-help">
                   Account creation and published terms are not available yet.
@@ -573,7 +613,7 @@ export function AuthForm({
             </p>
           )}
 
-          <button type="submit" className="prism-submit">
+          <button type="submit" className="prism-submit" disabled={mode === "signup" && !preview && (termsLoading || !termsVersion)}>
             <span>{pending ? "Please wait…" : submitLabel}</span>
             <span aria-hidden="true">→</span>
           </button>

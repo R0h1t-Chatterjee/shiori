@@ -92,6 +92,22 @@ Evidence collected 2026-12-11 IST. [SENTINEL operating/security handover](SENTIN
 
 Source and isolated functional authentication are implemented. Shared deployment configuration, migration/provisioning approval, staff identity review and final visual acceptance remain separate; no production-ready claim.
 
+## Member authentication R03-R05
+
+Evidence collected 2026-12-14 against the current `member-auth-rebuild` working tree. This section covers the local member lifecycle only. The previous browser/Vite 403 is still unresolved and is not marked fixed.
+
+| Check | Evidence / limitation |
+|---|---|
+| Registration and persistence | Actual HTTP requests to an embedded Spring Boot server backed by disposable loopback PostgreSQL 18.7: 201 creates full name, normalized email, BCrypt hash, null username and unset email verification; 400 invalid/missing/stale terms; 409 duplicate normalized email; concurrent duplicate yields one account; trigger failure rolls back the account and terms row. |
+| Login and session | Actual HTTP: valid email/password 204, independent `/api/auth/me` requests return database ID/USER/onboarding state; unknown, wrong-password, suspended and ADMIN credentials share generic 401. A pre-existing anonymous session ID rotates at login; logout returns 204 and its old cookie cannot be reused. Suspended accounts lose an established session on the next member request. |
+| CSRF and origin | Exact development Origin `http://127.0.0.1:5173` is allowed by the isolated test configuration; matching cookie/header allows valid requests and invalid CSRF receives 403 `CSRF_REJECTED`. This was direct HTTP to the embedded backend, not a real browser through the Vite proxy. The historical browser 403 remains unresolved. |
+| Persistence/migrations | Flyway validated and applied V1–V5 to isolated PostgreSQL 18.7. No migration was added. V4 SHA-256 `4dcf2ab2ef47e816fe426846c6e28c1f165a94cc74b30673f82a709ced9a7c20`; V5 SHA-256 `04ca9b7ac12951689d18cfd91fe6ef9bd4d909bd40a9d285115ecc8e6d97099b`. No Neon or production DB access. |
+| Backend suite | `mvn clean test` with both explicit disposable local databases: 59 tests, 0 failures, 0 errors, 0 skips, including 9 member PostgreSQL tests and 24 Sentinel PostgreSQL tests. |
+| Frontend | PASS: 281 Bun tests / 15,778 assertions / 0 failures; `bun run typecheck`; `bun run build`. Spring adapter tests cover cookie/header CSRF, terms/version payload, email login, authoritative session mapping, CSRF error classification and logout transport. No actual browser session or visual acceptance is claimed. |
+| Configuration | Production terms disabled by default; only a conspicuously disclosed development fixture is enabled in `application-dev.properties`. Production session cookies are HttpOnly/Secure/SameSite=Lax; loopback profile disables Secure only for local HTTP. |
+
+No onboarding persistence was added. `/api/auth/me` reports the stored onboarding flag and the frontend routes accordingly, but saving/completing Cinema DNA remains a separate backend integration gate. Shared Neon connectivity, browser-through-Vite behavior, deployment routing and production readiness remain unverified.
+
 ## ECLIPSE Revision 03: PRISM motion and PHANTOM captions
 
 Evidence collected 2026-12-11 IST; [focused report](ECLIPSE-R03.md) owns root causes, motion, changed files, performance and reproduction protocol. Both annotated owner screenshots were found as PNG equivalents and viewed; no new browser screenshot is claimed.

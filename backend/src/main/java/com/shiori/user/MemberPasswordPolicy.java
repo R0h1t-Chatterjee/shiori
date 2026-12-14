@@ -12,26 +12,19 @@ public final class MemberPasswordPolicy {
     }
 
     public static boolean isValid(String password) {
-        if (password == null) {
-            return false;
-        }
-
-        if (!StandardCharsets.UTF_8
-                .newEncoder()
-                .canEncode(password)) {
-            return false;
-        }
+        if (!isBcryptCompatible(password)) return false;
 
         int codePoints = password.codePointCount(
                 0, password.length()
         );
+        return codePoints >= MIN_CODE_POINTS;
+    }
 
-        int utf8Bytes = password
-                .getBytes(StandardCharsets.UTF_8)
-                .length;
-
-        return codePoints >= MIN_CODE_POINTS
-                && utf8Bytes <= MAX_UTF8_BYTES;
+    public static boolean isBcryptCompatible(String password) {
+        if (password == null || !StandardCharsets.UTF_8.newEncoder().canEncode(password)) {
+            return false;
+        }
+        return password.getBytes(StandardCharsets.UTF_8).length <= MAX_UTF8_BYTES;
     }
 
     public static void validate(String password) {

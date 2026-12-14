@@ -12,6 +12,8 @@ No formal project release has been recorded. This file starts with the current w
 
 ### Added
 
+- Member authentication R03–R05: normalized-email registration with server-versioned terms acceptance, email/password login, immutable database-ID principal, current account-status checks, CSRF/session/logout handling and configured same-origin frontend adapter. Verified against disposable PostgreSQL HTTP tests; browser Vite/403 and production acceptance remain unresolved.
+
 - R04 passkey enrollment and credential management: injectable `PasskeyManagementAdapter`, typed 11-state registration and management controller (`passkeyManagement.ts`), native `PublicKeyCredential.parseCreationOptionsFromJSON()` / `toJSON()` feature detection with unpadded RFC 4648 base64url fallbacks, AURA profile overlay integration (`PasskeyManagementSection.tsx` inside `UtilityOverlay.tsx`) with inline confirmation, step-up recent-authentication prompts and lockout messaging, R03 contract consistency fixes, plus isolated unit/lifecycle and Chromium virtual-authenticator verification. Production backend WebAuthn endpoints remain unconfigured.
 
 - R03 native WebAuthn passkey frontend engineering: injectable `PasskeyAdapter` on `AuthAdapter`, strict `PublicKeyCredential.parseRequestOptionsFromJSON()` / `toJSON()` feature detection with RFC 4648 base64url fallback helpers, a 10-state passkey controller with `AbortController`/generation cancellation and stale-response rejection, authoritative member-session verification rejecting admin sessions, `PasskeyPanel` controller integration, and dedicated WebAuthn/lifecycle regressions. Production backend WebAuthn integration remains unconfigured.

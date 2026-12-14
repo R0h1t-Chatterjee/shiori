@@ -51,6 +51,9 @@ Authoritative source inventory for this checkout. Responsibilities were inspecte
 | [frontend/THIRD_PARTY_NOTICES.md](../frontend/THIRD_PARTY_NOTICES.md) | Known attribution and unresolved component/artwork distribution evidence |
 | [src/main.tsx](../frontend/src/main.tsx) | StrictMode root, Poppins weights and global CSS initialization |
 | [src/App.tsx](../frontend/src/App.tsx) | BrowserRouter, URL-based auth modes, lazy page routes and nested persistent app outlets |
+| [src/features/auth/springAuthAdapter.ts](../frontend/src/features/auth/springAuthAdapter.ts) | Same-origin Spring member requests with CSRF-cookie header, authoritative session mapping and acknowledged logout |
+| [src/features/auth/TermsPage.tsx](../frontend/src/features/auth/TermsPage.tsx) | Displays the server-provided terms version and identifies the local fixture as development-only |
+| [tests/spring-auth-csrf.test.ts](../frontend/tests/spring-auth-csrf.test.ts) | Adapter request, raw CSRF cookie, terms/version payload, session, error and logout regressions |
 
 </details>
 
@@ -305,9 +308,9 @@ Approved SENTINEL adds a dedicated administrative realm; the original member sou
 </details>
 
 <details>
-<summary>Current integration checkout inventory (14435fd)</summary>
+<summary>Current integration checkout inventory (member-auth-rebuild)</summary>
 
-The owner merged backend source before ECLIPSE. These local paths are present in this checkout; ECLIPSE does not modify or run them. Java 25 / Boot 4.2.0 match the local POM. The following historical subsection records the earlier documentation-only snapshot and its pinned evidence, not the present directory state.
+These are current local paths. R03–R05 changed only member auth transport/security, tests and relevant documentation; SENTINEL source and migration behavior remain isolated. Java 25 / Boot 4.2.0 match the local POM. Isolated PostgreSQL verification used PostgreSQL 18.7 and did not access Neon.
 
 | Local path | Responsibility |
 |---|---|
@@ -315,21 +318,30 @@ The owner merged backend source before ECLIPSE. These local paths are present in
 | [ShioriApplication.java](../backend/src/main/java/com/shiori/ShioriApplication.java) | Spring Boot application entry |
 | [AuthController.java](../backend/src/main/java/com/shiori/auth/AuthController.java) | CSRF, registration, login and current-session controller source |
 | [SecurityConfig.java](../backend/src/main/java/com/shiori/security/SecurityConfig.java) | Security/session/password-encoder configuration |
-| [ShioriUserDetailsService.java](../backend/src/main/java/com/shiori/security/ShioriUserDetailsService.java) | Username/email account lookup for Spring Security |
+| [ShioriUserDetailsService.java](../backend/src/main/java/com/shiori/security/ShioriUserDetailsService.java) | Normalized email-only member lookup; rejects non-USER accounts |
+| [MemberPrincipal.java](../backend/src/main/java/com/shiori/security/MemberPrincipal.java) | Immutable database user ID as authenticated principal; USER authority and account status |
+| [MemberSessionFilter.java](../backend/src/main/java/com/shiori/security/MemberSessionFilter.java) | Rechecks current account role/status for each member request and invalidates stale sessions |
 | [User.java](../backend/src/main/java/com/shiori/user/User.java) | JPA identity/account entity |
 | [UserRepository.java](../backend/src/main/java/com/shiori/user/UserRepository.java) | JPA user persistence and account lookup |
 | [UserService.java](../backend/src/main/java/com/shiori/user/UserService.java) | Registration service boundary |
-| [RegistrationRequest.java](../backend/src/main/java/com/shiori/user/RegistrationRequest.java) | Validated registration input |
+| [MemberRegistrationRequest.java](../backend/src/main/java/com/shiori/user/MemberRegistrationRequest.java) | Full-name/email/password/terms version request; no username/role input |
+| [MemberPasswordPolicy.java](../backend/src/main/java/com/shiori/user/MemberPasswordPolicy.java) | Eight code-point minimum and BCrypt UTF-8 byte bound |
+| [MemberTermsService.java](../backend/src/main/java/com/shiori/user/MemberTermsService.java) | Server-current terms version and transactional acceptance persistence; development fixture is opt-in |
+| [InvalidMemberTermsVersionException.java](../backend/src/main/java/com/shiori/user/InvalidMemberTermsVersionException.java) / [MemberTermsUnavailableException.java](../backend/src/main/java/com/shiori/user/MemberTermsUnavailableException.java) | Safe stale/unavailable terms failures |
 | [LoginRequest.java](../backend/src/main/java/com/shiori/user/LoginRequest.java) | Validated credential input |
-| [LoginResponse.java](../backend/src/main/java/com/shiori/user/LoginResponse.java) | Session-login response shape |
-| [UserResponse.java](../backend/src/main/java/com/shiori/user/UserResponse.java) | Public user response mapping |
+| [MemberSessionResponse.java](../backend/src/main/java/com/shiori/auth/MemberSessionResponse.java) | Server-authoritative member ID, role and onboarding status |
 | [Role.java](../backend/src/main/java/com/shiori/user/Role.java) / [AccountStatus.java](../backend/src/main/java/com/shiori/user/AccountStatus.java) | Server-owned role/account-state enums |
 | [UserAlreadyExistsException.java](../backend/src/main/java/com/shiori/user/UserAlreadyExistsException.java) | Registration conflict signal |
+| [InvalidPasswordException.java](../backend/src/main/java/com/shiori/user/InvalidPasswordException.java) | Safe password policy/BCrypt boundary failure |
 | [ErrorResponse.java](../backend/src/main/java/com/shiori/error/ErrorResponse.java) / [GlobalExceptionHandler.java](../backend/src/main/java/com/shiori/error/GlobalExceptionHandler.java) | Shared API error shape/handling |
 | [application.properties](../backend/src/main/resources/application.properties) | Backend runtime configuration; values intentionally not reproduced |
-| [V1__CreateUsers.sql](../backend/src/main/resources/db/migration/V1__CreateUsers.sql) | Initial users migration; execution not verified here |
+| [V1](../backend/src/main/resources/db/migration/V1__CreateUsers.sql), [V2](../backend/src/main/resources/db/migration/V2__AddOnboardingStatus.sql), [V3](../backend/src/main/resources/db/migration/V3__SentinelRealm.sql), [V4](../backend/src/main/resources/db/migration/V4__MemberIdentityFoundation.sql), [V5](../backend/src/main/resources/db/migration/V5__AllowNullableUsername.sql) | Existing users, onboarding, Sentinel and member identity schema; unchanged during R03–R05 |
+| [MemberPersistencePostgresTest.java](../backend/src/test/java/com/shiori/user/MemberPersistencePostgresTest.java) | Explicit disposable-loopback PostgreSQL HTTP, persistence, uniqueness/race, rollback, session and status tests |
+| [MemberRegistrationRequestTest.java](../backend/src/test/java/com/shiori/user/MemberRegistrationRequestTest.java) / [UserServiceTest.java](../backend/src/test/java/com/shiori/user/UserServiceTest.java) | Registration validation and service unit tests |
+| [MemberTermsServiceTest.java](../backend/src/test/java/com/shiori/user/MemberTermsServiceTest.java) | Terms-version selection, persistence and unavailable-production fixture tests |
+| [application.properties](../backend/src/main/resources/application.properties) / [application-dev.properties](../backend/src/main/resources/application-dev.properties) | Production-closed terms/default secure cookie and exact loopback-only development origin/cookie fixture |
 
-Source presence does not establish frontend adapter integration, database connectivity or production security. Backend implementation remains outside ECLIPSE.
+Source presence and isolated tests do not establish browser acceptance through Vite, shared Neon connectivity or production readiness. Historical origin/backend links below remain pinned evidence only.
 
 </details>
 

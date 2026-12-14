@@ -4,11 +4,11 @@
 
 The approved full-stack SENTINEL task adds a dedicated JDBC administrative realm beside unchanged member JPA/security. SUPER_ADMIN/MODERATOR accounts, encrypted TOTP, hashed single-use invitations/challenges/recovery codes and opaque administrative sessions are additive in V2. Legacy users/ADMIN records are retained without elevation. An ordered default-deny Spring chain ignores the member SecurityContext; current account/MFA/version/expiry checks create a request-only admin principal. The separate HttpOnly cookie and synchronizer CSRF context avoid privilege inheritance. [SENTINEL](SENTINEL.md) owns exact API/schema/provisioning and isolated PostgreSQL/real HTTP evidence.
 
-`/admin/login`, `/admin/enroll`, `/admin/recover` share PRISM's matte dialog; `/admin/control-room` is a lazy minimal server-verified destination. A dedicated real adapter calls the implemented `/api/admin` namespace, with fixed development proxying. Member AuthAdapter remains unavailable until its separate contracts are integrated. No landing/PHANTOM/Waterline/AURA/DNA redesign. Historical backend absence/integration observations below remain dated evidence, not current SENTINEL status.
+`/admin/login`, `/admin/enroll`, `/admin/recover` share PRISM's matte dialog; `/admin/control-room` is a lazy minimal server-verified destination. The administrator adapter calls `/api/admin` in its separate realm. The member AuthAdapter now calls the local Spring `/api/auth` session contract; browser and production acceptance remain separate. Historical backend absence notes below are not current SENTINEL status.
 
 Frontend milestone snapshot: 2026-12-08; post-merge backend reconciliation: 2026-12-09 at bf3dee2 / origin/backend 1f16fe8. These are source/branch observations, not deployment claims.
 
-ECLIPSE, 2026-12-10: the current owner-created integration checkout is 14435fd and already contains backend source. Earlier backend absence statements below describe their pinned historical snapshot. ECLIPSE leaves that implementation and all service contracts unchanged; the [current inventory](REPOSITORY-MAP.md#backend) distinguishes both states.
+ECLIPSE, 2026-12-10: the owner-created integration checkout already contained backend source. Earlier backend absence statements below describe pinned historical snapshots. This reconstruction updates the member auth transport and server session contract; the [current inventory](REPOSITORY-MAP.md#backend) distinguishes current paths and historical evidence.
 
 ## Verified frontend
 
@@ -46,23 +46,23 @@ PRISM V3 replaces V2 optical presentation with matte surfaces. R03 adds a bounde
 
 Member auth completion uses `/onboarding` for incomplete server sessions and `/app/home` for completed ones; admin destinations remain adapter-owned. AURA V3 replaces the handoff notice with Home inside the persistent `/app` shell. `/app/discover`, `/app/arena`, `/app/social`, `/app/planner` and `/app/library` are honest module boundaries. DEV-only `/dev/app/home` and sibling modules preview the same shell without creating a session; `/dev/optics` compares materials. AuthAdapter's older member destination fields remain for compatibility. No complete non-Home modules were added. [AURA handover](AURA-V3.md) records evidence and integration limits.
 
-## Backend: checkout, branch and target
+## Backend: current local integration and historical branch evidence
 
-Post-merge reconciliation of **bf3dee2**: the committed `backend/` directory contains only [its status guide](../backend/README.md). Main-line removal commit `08a9949` is confirmed by Git; its rationale is unconfirmed. No source is restored from historical documentation. The local `main` and remote-tracking refs may differ; these claims are pinned to inspected commits, without a fetch or branch switch.
+The current branch contains the Java 25 / Spring Boot 4.2.0 backend described in [backend/README.md](../backend/README.md). R03–R05 use JPA/PostgreSQL/Flyway, server-side sessions and the configured V1–V5 migrations. Verification ran only against disposable loopback PostgreSQL 18.7; neither Neon project was accessed. Main-line removal commit `08a9949` and origin/backend `1f16fe8` are retained below as historical snapshots, not current source state.
 
-| Area | Separate origin/backend snapshot at 1f16fe8 | Integration limit |
+| Area | Current local implementation | Evidence and limit |
 |---|---|---|
-| Foundation | [POM](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/pom.xml): **Java 25 / Boot 4.2.0**, Maven, MVC, Validation, Actuator | No Java build in this frontend checkout; dependency resolution/build not tested |
-| Identity | `auth` controller, Spring Security, BCrypt, username/email lookup and HTTP session/CSRF/logout configuration | Source present on backend branch; PRISM adapter/session contract not wired or validated |
-| Persistence | PostgreSQL driver, JPA entity/repository/service, Flyway/PostgreSQL support and V1 users migration | No migration, database/Neon connection or deployment verified |
-| Quality/domain | Boot/Security test dependencies and typed errors; no test source found | No backend test pass or security clearance; no Arena/catalogue/planner APIs verified |
-| Target remainder | Approved pgvector/Caffeine direction and full domain services | Not implemented in the inspected branch snapshot |
+| Persistence | User entity/repository/service, normalized email uniqueness, V1–V5 Flyway schema and transactional terms acceptance | Clean migrations validated/applied to disposable loopback PostgreSQL 18.7; no Neon access |
+| Registration | Full name, normalized email, password, explicit terms version; null username; no session or fabricated email verification | HTTP tests cover 201/400/409, concurrent duplicate, rollback and stored fields |
+| Login/session | Email-only USER authentication; immutable database ID principal; HTTP session, CSRF, fixation rotation, logout and current status recheck | Isolated HTTP tests pass; browser through Vite and production deployment are not verified |
+| Frontend adapter | `main.tsx` configures the same-origin Spring adapter for auth and account logout/profile | Typecheck/tests/build pass; the historical browser 403 remains unresolved |
+| Deferred | Onboarding preference persistence, email verification, Google OAuth, reset and WebAuthn backend | Not implemented in this milestone |
 
-The original ATLAS snapshot described an older Java 21 / Boot 4.0.10 MySQL-configured bootstrap. Preserve that dated record in [ATLAS](ATLAS.md), without treating it as today's checkout or the newer backend branch. Source declarations do not prove working services; [observed API gaps](API-CONTRACTS.md#backend-branch-observations) must be reconciled before production integration.
+The original ATLAS snapshot described an older Java 21 / Boot 4.0.10 MySQL-configured bootstrap. Preserve that dated record in [ATLAS](ATLAS.md), without treating it as today's checkout. The pinned backend branch observation remains at [historical API evidence](API-CONTRACTS.md#historical-backend-branch-observations).
 
 ## Integration boundary
 
-Keep frontend rendering and transient interaction state separate from server authority. Reuse current contracts where they fit; agree transport, persistence, errors and identity semantics before adding a real adapter. New mocks must be isolated and explicitly labelled. Current authentication has no configured backend adapter; current hero artwork is curated local data, not a live trending feed. See [API-CONTRACTS](API-CONTRACTS.md).
+Keep frontend rendering and transient interaction state separate from server authority. Member login and registration use the configured Spring adapter; future preference, catalogue-write and unfinished auth methods remain separate contracts. New mocks must be isolated and explicitly labelled. Current hero artwork is curated local data, not a live trending feed. See [API-CONTRACTS](API-CONTRACTS.md).
 
 ## Application flow
 
@@ -78,7 +78,7 @@ flowchart TD
   Shell --> Boundaries[Five honest module boundaries]
 ```
 
-Session checking represents an implemented frontend boundary, not a connected auth server. DEV preview branches are isolated and excluded from production access behavior.
+Member session checking now reads the Spring session endpoint and routes using server-returned onboarding status. This is locally HTTP-tested, but no real browser flow through Vite or production edge was completed. DEV preview branches remain isolated and cannot establish production authentication.
 
 ## System architecture
 
@@ -91,12 +91,13 @@ flowchart LR
   end
   Catalog -->|development only| Proxy[Vite GET allowlist proxy]
   Proxy --> TMDB[TMDB v3 and image CDN]
-  Adapters -. integration pending .-> Spring[Separate backend branch source]
+  Adapters -->|same-origin local member auth| Spring[Spring Boot member and SENTINEL realms]
   Catalog -. production adapter pending .-> Spring
-  Spring -. connectivity unverified .-> Database[PostgreSQL / JPA / Flyway source]
+  Spring -->|isolated tests| Database[PostgreSQL / JPA / Flyway]
+  Spring -. Neon and production connectivity unverified .-> Hosted[Neon and hosting]
   Spring -. future .-> Future[pgvector / Caffeine]
 ```
 
-Java implementation is on the pinned backend branch, not in this checkout. Database connectivity, frontend auth/persistence contracts and deployment rewrites remain unverified. This reconciliation changes documentation only; the earlier ATLAS cleanup remains historical evidence.
+Member HTTP and persistence integration was tested against disposable PostgreSQL. Browser/proxy acceptance, shared Neon connectivity, production deployment and onboarding preference persistence remain unverified or deferred. The earlier ATLAS cleanup remains historical evidence.
 
 Concurrent root work added `neon.ts`, a sample `hello.ts` function, Neon config/env packages, a root npm lock and ignore entries during ATLAS. The source declares Neon auth/realtime/function/bucket/branch settings but is not wired to the React adapters or separate Java implementation. Preserve it as a separate unverified workstream; declarations are not proof of provisioning or an approved switch away from Spring Security. No Neon, database or deployment operation was run by ATLAS or this reconciliation.

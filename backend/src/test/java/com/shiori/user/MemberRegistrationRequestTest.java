@@ -62,7 +62,8 @@ class MemberRegistrationRequestTest {
                     "Example Member",
                     "member@example.test",
                     "abcdefgh",
-                    true
+                    true,
+                    "test-terms-v1"
             );
 
             assertTrue(
@@ -82,7 +83,8 @@ class MemberRegistrationRequestTest {
                     " ",
                     "invalid-email",
                     "short",
-                    false
+                    false,
+                    ""
             );
 
             assertEquals(
@@ -100,7 +102,8 @@ class MemberRegistrationRequestTest {
                 "Example Member",
                 "member@example.test",
                 "private-password",
-                true
+                true,
+                "test-terms-v1"
         );
 
         assertFalse(

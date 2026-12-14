@@ -2,17 +2,32 @@
 
 ## SENTINEL implemented administrative contract
 
-The approved SENTINEL task establishes real `/api/admin` request/response contracts and a dedicated production HTTP adapter. [Exact endpoint/DTO/authorization table](SENTINEL.md#implemented-api-contract) is authoritative; the older generic AuthAdapter.adminSignIn(email) is compatibility source and is not used by active administrator routes. Existing member contracts below remain unchanged and unintegrated.
+The approved SENTINEL task establishes real `/api/admin` request/response contracts and a dedicated production HTTP adapter. [Exact endpoint/DTO/authorization table](SENTINEL.md#implemented-api-contract) is authoritative; the older generic AuthAdapter.adminSignIn(email) is compatibility source and is not used by active administrator routes. Member contracts below describe the current local integration; browser acceptance and production deployment remain separate.
 
 All admin mutations require same-origin cookies and a fresh synchronizer token from GET `/api/admin/auth/csrf`, in `X-SENTINEL-CSRF`. ID/password/category POST returns only an expiring bound MFA challenge; server TOTP validation alone may issue a separate opaque HttpOnly session cookie. Category is never a grant; prefix never authorizes. Every session/protected operation resolves current status/MFA/version/role. Provisioning/status/audit are Super Admin-only, with recent MFA for sensitive mutations. Shared Neon/production/browser verification is not implied by isolated real HTTP tests.
 
 ECLIPSE note (2026-12-10): current integration checkout 14435fd includes owner-merged backend source. The earlier absence statements below refer to bf3dee2. ECLIPSE changes authentication presentation only: AuthAdapter, validation policy, QR challenge/session authority and catalogue transport are byte-preserved. Development form previews validate input but issue no authentication requests; QR preview still renders an explicit non-scannable DEMO. No production session or backend contract is introduced.
 
-Frontend boundary snapshot: 2026-12-08; backend-branch observations reconciled 2026-12-09. **No production HTTP contract or live React authentication integration is verified.** Frontend methods below remain internal TypeScript boundaries; separate branch endpoint source is recorded explicitly rather than presented as integrated functionality.
+The 2026-12-08 frontend snapshot and 2026-12-09 branch observations below are historical. On 2026-12-14, local source and isolated PostgreSQL-backed HTTP tests verified the member registration/login/session contract and same-origin frontend adapter. This is not a claim of browser completion, Neon access or production deployment.
 
-The merged checkout contains no backend implementation. Original ATLAS bootstrap observations are historical; origin/backend at 1f16fe8 now contains PostgreSQL/JPA/Flyway and security/auth source. See [branch status](../backend/README.md). Root documentation tooling adds no endpoint or production integration.
+The current integration checkout contains the backend implementation. The prior merged checkout and origin/backend snapshot remain historical evidence; [backend status](../backend/README.md) records current local verification and its limits.
 
-## Backend branch observations
+## Current member authentication contract (local integration, 2026-12-14)
+
+The Spring member realm uses same-origin session cookies, CSRF and server-loaded account identity. `GET /api/auth/csrf` returns Spring's token object and sets the raw `XSRF-TOKEN` cookie; mutating requests send that cookie value in `X-XSRF-TOKEN`. `GET /api/auth/terms` returns the configured terms version. In development only, this is an explicitly labelled fixture; production registration stays disabled until published terms are configured.
+
+| Request | Contract | Result |
+|---|---|---|
+| `POST /api/auth/register` | `{ "fullName": string, "email": string, "password": string, "acceptedTerms": true, "termsVersion": string }` | `201` empty body; no session. User role/status are server-set; username and email verification remain null. Terms acceptance is inserted in the same transaction. Duplicate normalized email is generic `409`; invalid data/terms is `400`; unavailable terms is `503`. |
+| `POST /api/auth/login` | `{ "email": string, "password": string }` | `204` empty body and server session only after successful USER authentication. Invalid, unknown, suspended and non-member credentials share generic `401`. Login rotates an existing anonymous session id and clears the prior CSRF token. |
+| `GET /api/auth/me` | No request body; requires a current active member session | `200` `{ "kind":"member", "userId":"<database id>", "role":"USER", "onboardingComplete": boolean }`; values are loaded by immutable database id. Unauthenticated/invalidated session is `401`. |
+| `POST /api/auth/logout` | Empty JSON body plus fresh CSRF header; requires the current member session | `204`; Spring invalidates the session and clears its cookie/token. |
+
+Member email is trimmed and lowercased with `Locale.ROOT`; PostgreSQL V4 normalized uniqueness remains authoritative under races. Password registration enforces eight Unicode code points and at most 72 UTF-8 bytes; login applies only the BCrypt byte boundary, not the registration minimum. The legacy password hash and username remain untouched; member lookup is email-only. `termsVersion` must exactly match the server's configured current version. The frontend adapter maps only this server session to navigation; registration never creates an authenticated session.
+
+The integration test ran with an explicit loopback Origin and isolated PostgreSQL HTTP server. The previously reported browser/Vite 403 remains unresolved as a historical browser failure: this result does not establish a real browser run through the Vite proxy or production edge.
+
+## Historical backend branch observations
 
 Read-only inspection of [AuthController](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/auth/AuthController.java) and [SecurityConfig](https://github.com/ZenX-Soumyadeep/shiori/blob/1f16fe8a19f273d78d77e357baf9ef05d77769ee/backend/src/main/java/com/shiori/security/SecurityConfig.java) at pinned origin/backend **1f16fe8** establishes source declarations only:
 
@@ -24,17 +39,18 @@ Read-only inspection of [AuthController](https://github.com/ZenX-Soumyadeep/shio
 | `GET /api/auth/me` | Returns message/username/role; no immutable userId or onboarding-completion field in this response |
 | `/api/auth/logout` security configuration | Invalidates session, clears authentication and deletes JSESSIONID; method/CSRF/client behavior still requires agreement and runtime verification |
 
-These declarations are **not a ratified production contract**. Registration lacks PRISM's full-name/phone/terms fields; branch login accepts username/email rather than verified phone. Branch registration validates password length 8–72, while the current frontend default policy is 15–128 codepoints. Member/admin mapping, stable identity/onboarding status, CSRF/cookie/CORS behavior and error handling need coordinated fixtures. QR approval, OAuth, recovery, verification/OTP, separate admin/MFA, preference and personal-action contracts are not supplied by this branch inspection. Do not wire adapters or infer server authorization from these docs. No backend build, migration, security audit or live endpoint test was run.
+Those pinned declarations predate the current local member implementation. They are retained as historical source evidence and must not be treated as current runtime behavior.
 
 ## Current authentication boundary
 
-Source: [AuthAdapter types](../frontend/src/features/auth/auth.types.ts) and [service wiring](../frontend/src/features/auth/auth.service.ts). `configuredAdapter` starts null; a source search found only the `configureAuthAdapter` declaration, no registration call. Missing integration fails closed.
+Source: [AuthAdapter types](../frontend/src/features/auth/auth.types.ts), [service wiring](../frontend/src/features/auth/auth.service.ts) and [Spring adapter](../frontend/src/features/auth/springAuthAdapter.ts). `main.tsx` configures the real same-origin member adapter before rendering. This local transport integration does not mean browser, external provider or production acceptance has passed.
 
 | Existing boundary | Declared responsibility |
 |---|---|
 | `getServerSession(signal)` | Return a backend-confirmed member/admin session or null |
-| `memberSignIn(input, signal)` | Email-or-phone identifier and password; no Remember me field in this checkout |
-| `register(input, signal)` | Full name, email, E.164 phone, password and accepted terms |
+| `memberSignIn(input, signal)` | Email and password; phone values are rejected by the Spring member adapter |
+| `register(input, signal)` | Full name, email, password, explicit acceptance and fetched `termsVersion`; no username or phone |
+| `getRegistrationTerms(signal)` | Optional adapter boundary mapped to `GET /api/auth/terms`; production registration remains unavailable without published terms |
 | `requestPasswordReset(input, signal)` | Email-based reset request |
 | `readResetContext(url)` / `resetPassword(input, signal)` | Adapter-defined reset context and new password; no assumed token parameter name |
 | `beginGoogle(signal)` | Backend/provider-controlled Google sign-in boundary |
@@ -48,11 +64,11 @@ Member `ServerSession` includes `userId` and `onboardingComplete`; admin session
 
 R03 & R04 (2026-12-13) replace the obsolete proprietary member QR boundary (`QrSignIn.tsx`, `AuthAdapter.qr`) and unimplemented phone-login proposals `[Superseded]` with standards-compatible native WebAuthn passkey authentication (`PasskeyAdapter`) and authenticated member passkey enrollment & credential management (`PasskeyManagementAdapter`). Because `frontend/worker.mjs` proxies only `/api/auth/` and `/api/admin/` and `frontend/wrangler.jsonc` sets `run_worker_first` to `["/api", "/api/*"]`, future Spring Security 7.2 WebAuthn passkey authentication, registration and management endpoints must live under `/api/auth/webauthn/...` (not default `/webauthn/...` or `/login/webauthn`), require `X-XSRF-TOKEN` + `Cache-Control: no-store`, enforce canonical unpadded base64url + `userVerification: "required"` + `residentKey: "required"` + `attestation: "none"`, scope cancellation to `{ challengeId }`, and return JSON responses rather than HTTP redirects. Exact R03/R04 proposals, R03 contract reconciliations, `credType` vs `type` boundary isolation, recent-authentication step-up and server-enforced last-passkey lockout requirements are documented in [R04 audit details](../AUTHENTICATION_FRONTEND_AUDIT.md#r04-passkey-enrollment-and-credential-management) and [R03 audit details](../AUTHENTICATION_FRONTEND_AUDIT.md#r03-native-webauthn-frontend-engineering).
 
-## Approved authentication behavior requiring integration
+## Historical authentication proposals (superseded where noted)
 
-- Member login distinguishes email/phone identifiers. National numbers default to India (+91), international input is country-aware and normalizes to E.164 using libphonenumber-js. Registration needs name, email, phone/country, password/confirmation and accepted terms; Remember me must become a server-controlled persistence preference, not stored credentials.
+- The earlier proposal for email/phone member login and mandatory phone/country registration is superseded by the current email-only login and optional/later phone collection. Remember-me persistence is not implemented.
 
-- Format validation is not ownership verification. Email verification and phone OTP are backend responsibilities. Phone login requires a verified phone; both identifiers resolve to the same member identity. The current default new-password policy is 15–128 Unicode codepoints, overridable by adapter configuration; final enforcement belongs on the server.
+- Format validation is not ownership verification. Email verification and phone OTP remain deferred. The current member registration password policy is eight Unicode code points minimum and at most 72 UTF-8 bytes; administrator policy remains independent.
 
 - Recovery links, reset context, expiry, one-time use and credential changes are server-controlled. Do not assume endpoint paths, request/response fields or token query names from UI routes.
 
@@ -98,4 +114,4 @@ The same catalogue adapter now optionally supports preference discovery, trailer
 
 [App account boundaries](../frontend/src/features/app/app.services.ts) inject member profile, identity-scoped logout, personal movie read/set operations and optional `PasskeyManagementAdapter` (`configurePasskeyManagementAdapter`, falling back to `AuthAdapter.passkeyManagement`). No default adapter persists account actions or passkeys. DEV preview actions are temporary in-memory preferences (and preview passkey management remains unavailable); production controls require a successful account state read and durable server acknowledgement. Like/Dislike are exclusive and unrelated to Arena ballots. Remind/Rewatch remain unavailable.
 
-Member identity/completion is checked before and after operations and before publishing combined profile/preferences. A mismatch invalidates the shell immediately. Personal mutations serialize per user/movie beyond UI cancellation; reads wait for dispatched writes. Unknown outcomes disable writes until reloading server state. Dispatched logout settles independently of a dialog, requires a fresh no-session result and invalidates the shell even on failure. The future backend must enforce expected identity, ownership, revisions/idempotency, durable ordering and cross-tab/session revocation. No actual account endpoints or production authentication are configured.
+Member identity/completion is checked before and after operations and before publishing combined profile/preferences. A mismatch invalidates the shell immediately. Personal mutations serialize per user/movie beyond UI cancellation; reads wait for dispatched writes. Unknown outcomes disable writes until reloading server state. Dispatched logout settles independently of a dialog, requires a fresh no-session result and invalidates the shell even on failure. The member `/api/auth/me` and `/api/auth/logout` endpoints are implemented and locally tested; app profile and personal movie persistence endpoints remain unconfigured, and production authentication/browser acceptance is not established.

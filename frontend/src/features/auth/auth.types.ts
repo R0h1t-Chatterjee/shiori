@@ -23,6 +23,12 @@ export interface PasswordPolicy {
   maxLength: number;
 }
 
+export interface RegistrationTerms {
+  version: string;
+  developmentOnly: boolean;
+  notice: string;
+}
+
 export type ServerSession =
   | {
       kind: "member";
@@ -59,9 +65,13 @@ export interface AuthAdapter {
       email: string;
       password: string;
       acceptedTerms: true;
+      termsVersion: string;
     },
     signal: AbortSignal,
   ): Promise<void>;
+
+  /** Returns the exact terms version shown before registration. */
+  getRegistrationTerms?(signal: AbortSignal): Promise<RegistrationTerms>;
 
   requestPasswordReset(
     input: { email: string },
