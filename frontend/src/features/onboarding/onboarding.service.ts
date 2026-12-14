@@ -9,7 +9,7 @@ import type {
 
 export const PREVIEW_STORAGE_KEY = import.meta.env.PROD
   ? ""
-  : "shiori.cinema-dna.preview.v1";
+  : "shiori.movie-preferences.preview.v1";
 let adapter: OnboardingPreferenceAdapter | null = null;
 const mutationQueues = new Map<string, Promise<unknown>>();
 function serializeMutation<T>(

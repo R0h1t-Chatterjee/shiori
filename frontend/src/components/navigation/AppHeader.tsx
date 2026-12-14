@@ -6,31 +6,31 @@ import { appPath } from "./navigation.config";
 export default function AppHeader() {
   const { preview, openUtility } = useAppContext();
   return (
-    <header className="aura-header">
+    <header className="member-header">
       <Link
-        className="aura-brand"
+        className="member-brand"
         to={appPath(preview, "home")}
         aria-label="SHIORI Home"
       >
         SHIORI <span>栞</span>
       </Link>
       <LiquidGlassTabBar preview={preview} />
-      <div className="aura-header-actions">
-        {(["search", "concierge", "notifications", "profile"] as const).map(
+      <div className="member-header-actions">
+        {(["search", "help", "notifications", "profile"] as const).map(
           (kind) => (
             <button
               type="button"
               key={kind}
-              className={`aura-icon-button aura-action-${kind}`}
+              className={`member-icon-button member-action-${kind}`}
               onClick={() => openUtility(kind)}
               aria-label={
                 kind === "search"
-                  ? "Global movie search"
-                  : kind === "concierge"
+                  ? "Search"
+                  : kind === "help"
                     ? "AI Concierge"
                     : kind === "notifications"
                       ? "Notifications"
-                      : "Your profile"
+                      : "Profile"
               }
               aria-keyshortcuts={
                 kind === "search" ? "Control+k Meta+k" : undefined

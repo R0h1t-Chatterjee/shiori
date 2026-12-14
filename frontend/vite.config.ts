@@ -55,7 +55,7 @@ export default defineConfig(({ command, mode }) => ({
   server: {
     host: "127.0.0.1",
     // Dedicated same-origin realm only; member integration remains a separate contract.
-    proxy: { "/api/admin": { target: "http://127.0.0.1:8080", changeOrigin: false } },
+    proxy: { "/api": { target: "http://127.0.0.1:8080", changeOrigin: false } },
     fs: {
       deny: [
         ".env",

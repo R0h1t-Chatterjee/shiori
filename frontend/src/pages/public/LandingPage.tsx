@@ -1,4 +1,4 @@
-import PhantomGallery from "../../features/landing/phantom/PhantomGallery";
+import PosterGallery from "../../features/landing/poster-gallery/PosterGallery";
 import IntroLoader from "../../features/landing/IntroLoader";
 import LandingNavbar from "../../features/landing/LandingNavbar";
 import LandingSections, {
@@ -28,7 +28,7 @@ export default function LandingPage({
           aria-labelledby="hero-title"
           tabIndex={-1}
         >
-          <PhantomGallery suspended={authOpen} />
+          <PosterGallery suspended={authOpen} />
 
           <div className="hero-content">
             <div className="hero-heading">

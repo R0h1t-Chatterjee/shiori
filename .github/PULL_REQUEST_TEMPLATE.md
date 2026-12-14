@@ -11,7 +11,7 @@ Describe the concrete problem, approved scope and observable result. Link the sp
 - [ ] Applicable type checking, tests and build were run; actual results are recorded.
 - [ ] Documentation links and repository-map paths pass `bun run docs:check`.
 - [ ] Browser evidence is attached where available, or exact behavior remains UNVERIFIED.
-- [ ] Landing, PRISM, Cinema DNA, AURA and integration safeguards are preserved.
+- [ ] Landing, authentication, Movie Preferences, member app and integration safeguards are preserved.
 - [ ] Credentials, attribution and redistribution limitations are reviewed.
 
 ## Limitations and review

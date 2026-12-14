@@ -51,14 +51,14 @@ const SCENARIOS: {
   },
   {
     id: "repair",
-    label: "Repair finds a match",
+    label: "Decision Conclusion finds a match",
     description:
-      "No initial movie is accepted. A sample repair step finds an alternative.",
+      "No initial movie is accepted. The sample Decision Conclusion finds an alternative.",
   },
   {
     id: "no-match",
     label: "No Match",
-    description: "The sample repair process ends without a shared selection.",
+    description: "The sample Decision Conclusion ends without a shared selection.",
   },
   {
     id: "tie",
@@ -236,11 +236,11 @@ function OutcomeExplorer() {
 
         {step === "repair" && (
           <>
-            <p className="arena-kicker">Consensus Repair preview</p>
+            <p className="arena-kicker">Decision Conclusion preview</p>
             <h4>Try another direction.</h4>
             <p>
-              This scripted round has no accepted movie. A limited repair
-              process explores alternative recommendations.
+              This scripted round has no accepted movie. Decision Conclusion
+              explores alternative recommendations.
             </p>
             <ul className="arena-simple-list">
               <li>{movieTitle("spirited-away-2001")}</li>
@@ -248,7 +248,7 @@ function OutcomeExplorer() {
             </ul>
             <p className="arena-help">
               These are sample alternatives. This preview does not define
-              production repair limits.
+              production decision rules.
             </p>
             <button
               type="button"
@@ -259,7 +259,7 @@ function OutcomeExplorer() {
             >
               {scenario === "no-match"
                 ? "Show No Match outcome"
-                : "Show repaired match"}
+                : "Show matching movie"}
             </button>
           </>
         )}
@@ -445,7 +445,7 @@ export default function ArenaDemo() {
         </button>
       </div>
 
-      <nav className="arena-view-switcher" aria-label="Arena preview views">
+      <nav className="arena-view-switcher" aria-label="Cinema Arena preview views">
         {views.map((item) => (
           <button
             key={item.id}
@@ -686,7 +686,7 @@ export default function ArenaDemo() {
 
                   <div className="arena-ballot-controls">
                     <fieldset className="arena-votes">
-                      <legend>Your Arena vote</legend>
+                      <legend>Your Cinema Arena vote</legend>
 
                       {VOTE_OPTIONS.map((option) => (
                         <label
@@ -873,7 +873,7 @@ export default function ArenaDemo() {
             )}
 
             <p className="arena-help">
-              Arena voting is separate from personal Like, Dislike, Wishlist and
+              Cinema Arena voting is separate from personal Like, Dislike, Wishlist and
               Watched actions.
             </p>
           </>

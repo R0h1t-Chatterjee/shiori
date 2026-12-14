@@ -26,12 +26,12 @@ export function FavouriteMovies({
   );
   const movies = query.trim() ? search.data : popular;
   return (
-    <div className="dna-favourites">
-      <p className="dna-section-intro">
+    <div className="preferences-favourites">
+      <p className="preferences-section-intro">
         Some movies say more than words. Add the ones that feel like you.
       </p>
-      <label className="dna-search">
-        <span className="dna-sr-only">Search favourite movies</span>
+      <label className="preferences-search">
+        <span className="preferences-sr-only">Search favourite movies</span>
         <span aria-hidden="true">⌕</span>
         <input
           type="search"
@@ -45,7 +45,7 @@ export function FavouriteMovies({
       </label>
       {selectedIds.length > 0 && (
         <ul
-          className="dna-selected-films"
+          className="preferences-selected-films"
           aria-label="Selected favourite movies"
         >
           {selectedIds.map((id) => (
@@ -74,7 +74,7 @@ export function FavouriteMovies({
           ))}
         </ul>
       )}
-      <div className="dna-results-heading">
+      <div className="preferences-results-heading">
         <h3>{query.trim() ? "Search results" : "Popular right now on TMDB"}</h3>
         <span role="status">
           {query.trim() && search.loading
@@ -87,7 +87,7 @@ export function FavouriteMovies({
       ) : query.trim() && search.error ? (
         <CatalogNotice error={search.error} retry={search.retry} />
       ) : movies.length ? (
-        <div className="dna-movie-grid">
+        <div className="preferences-movie-grid">
           {movies.map((movie) => (
             <MovieCard
               key={movie.id}
@@ -99,7 +99,7 @@ export function FavouriteMovies({
           ))}
         </div>
       ) : (
-        <p className="dna-empty" role="status">
+        <p className="preferences-empty" role="status">
           {query.trim()
             ? "No matching movies. Try another title, or continue without favourites."
             : "Movie suggestions are unavailable. You can add favourites another time."}

@@ -1,6 +1,6 @@
 # SHIORI frontend
 
-React/TypeScript/Vite implements the landing, PRISM UI, Cinema DNA and AURA shell/Home. Bun is the manager. Poppins/theme tokens and CSS/SVG/Canvas optics share the design language. The current public hero uses a DOM/CSS Phantom grid and a small Waterline WebGL navbar; Three/R3F legacy visuals remain recoverable in DEV.
+React/TypeScript/Vite implements the Landing Page, User Authentication, User Preferences, User Dashboard and Admin Dashboard. Bun is the package manager. Shared colors, typography and CSS/SVG/Canvas materials provide the visual system. The public hero uses the Interactive Movie Gallery and Liquid Glass Navigation; earlier Three/R3F visuals remain available only in development previews.
 
 [Setup](../docs/SETUP.md) · [Architecture](../docs/ARCHITECTURE.md) · [Design system](../docs/DESIGN-SYSTEM.md) · [Source map](../docs/REPOSITORY-MAP.md#frontend)
 
@@ -28,14 +28,14 @@ bun run preview
 | [src/App.tsx](src/App.tsx) | Router, public auth shell, lazy onboarding and nested application shell |
 | [src/features](src/features) | Landing, authentication, onboarding, Home, app services, search and artwork theme |
 | [src/components](src/components) | Reusable navigation, optical materials, movies and PaneButton |
-| [src/layouts/AppShell.tsx](src/layouts/AppShell.tsx) | Persistent top navigation, session gate and lazy global overlays |
+| [src/layouts/AppShell.tsx](src/layouts/AppShell.tsx) | User Dashboard shell, session gate and lazy global utilities |
 | [dev/tmdbProxy.ts](dev/tmdbProxy.ts) | Restricted development server middleware, never imported by client source |
 
-DEV previews: `/dev/onboarding`, `/dev/app/home` with six module destinations, `/dev/optics` and `/dev/eclipse`. ECLIPSE compares splash treatments, spiral/static artwork, isolated dither and non-authenticating PRISM V3 states. Public member/admin and recovery routes are described in [Setup](../docs/SETUP.md#routes-and-production-limitations). Production `/onboarding` and `/app/*` require server-confirmed member state. Preview routes/storage cannot create a session.
+Development previews: `/dev/onboarding`, `/dev/app/home` with six module destinations, `/dev/optics` and `/dev/preview`. The development preview compares intro treatments, older/static artwork, a dissolve effect and non-authenticating authentication states. Member and administrator routes are described in [Setup](../docs/SETUP.md#routes-and-production-limitations). Production `/onboarding` and `/app/*` require server-confirmed member state. Preview routes and storage cannot create a session.
 
-ECLIPSE's public shell is lazy, keeping landing graphics out of AURA routes. Auth uses Obsidian Matte with natural content height, native country selection/search and visual-viewport bounds. R02's Phantom uses the same catalogue, with scoped interactions and graceful unavailable-artwork states; Waterline drives only public section links. Legacy Spiral/Glass remain DEV-only. Production still needs an approved catalogue adapter. See [R02 evidence](../docs/ECLIPSE-R02.md) and [historical R01](../docs/ECLIPSE.md).
+The public shell is lazy, keeping landing graphics out of User Dashboard routes. User Authentication uses dark matte surfaces, natural content height, native country selection/search and visual-viewport bounds. The Interactive Movie Gallery uses the same catalogue, with scoped interactions and clear unavailable-artwork states; Liquid Glass Navigation drives only public section links. Earlier spiral and glass presentations remain development-only. Production still needs an approved catalogue adapter. See [gallery and navigation evidence](../docs/POSTER-GALLERY-NAVIGATION.md) and [earlier frontend update](../docs/FRONTEND-UPDATES.md).
 
-`/dev/eclipse` compares adapted Phantom, the supplied baseline in its own local document, original/adapted Waterline materials and CSS fallback. The iframe route `/dev/eclipse/phantom-reference` and all comparison code are DEV-only. Actual rendered parity requires real browser evidence.
+`/dev/preview` compares the adapted Interactive Movie Gallery, the supplied baseline in its own local document, original/adapted Liquid Glass Navigation materials and CSS fallback. The iframe route `/dev/preview/poster-reference` and all comparison code are DEV-only. Actual rendered parity requires real browser evidence.
 
 ## Local catalogue configuration
 
@@ -47,7 +47,7 @@ Missing data/configuration remains an error or optional-content fallback, never 
 
 ## Boundaries and tests
 
-The member AuthAdapter starts unconfigured; member identity, email/phone ownership, QR approval, OAuth and recovery require backend integration. [SENTINEL](../docs/SENTINEL.md) separately wires `/admin/login`, `/admin/enroll`, `/admin/recover` and `/admin/control-room` to the real Spring administrative realm through the fixed development `/api/admin` proxy. Password plus server-confirmed TOTP is mandatory; production deployment and browser acceptance remain unverified. Cinema DNA separates drafts from user-scoped saved preferences. AURA actions require durable acknowledgements; DEV actions are temporary and independent of Arena ballots.
+The member AuthAdapter starts unconfigured; member identity, email/phone ownership, QR approval, OAuth and recovery require backend integration. [Administrator Authentication](../docs/ADMIN-SECURITY.md) wires `/admin/login`, `/admin/enroll`, `/admin/recover` and `/admin/dashboard` to the Spring administrator API through the fixed development `/api/admin` proxy. Password plus server-confirmed TOTP is mandatory; production deployment and browser acceptance remain unverified. The Admin Dashboard includes overview, invitations, security and audit pages; the administrator directory reports when the API cannot provide a list. User Preferences separates drafts from user-scoped saved preferences. User Dashboard actions require durable acknowledgements; development actions are temporary and independent of Cinema Arena ballots.
 
 Tests cover preference state, account/write ordering, catalogue mapping/errors, proxy restrictions, physics/handler lifecycle, palette/geometry and static markup. They do not prove browser focus, touch, optical rendering or smoothness. See [Acceptance](../docs/ACCEPTANCE.md).
 

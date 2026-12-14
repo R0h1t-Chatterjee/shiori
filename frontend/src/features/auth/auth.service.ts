@@ -13,7 +13,12 @@ export class AuthProblem extends Error {
  * Call once before rendering App, after implementing the approved
  * Spring Boot adapter. No default adapter fabricates success.
  */
-export function configureAuthAdapter(adapter: AuthAdapter): void {
+export function configureAuthAdapter(adapter: AuthAdapter | null): void {
+  if (!adapter) {
+    configuredAdapter = null;
+    return;
+  }
+
   const terms = new URL(adapter.termsUrl, window.location.origin);
 
   if (terms.origin !== window.location.origin && terms.protocol !== "https:") {
@@ -72,14 +77,14 @@ const AUTH_PATHS = new Set([
 ]);
 
 function navigateConfirmedSession(
+  adapter: AuthAdapter,
   session: ServerSession,
   signal: AbortSignal,
+  navigate?: (url: string) => void,
 ): void {
   if (signal.aborted) return;
 
-  const adapter = requireAuthAdapter();
-
-  if (!session.userId) {
+  if (typeof session.userId !== "string" || !session.userId.trim()) {
     throw new AuthProblem(
       "Your session could not be confirmed. Please sign in again.",
     );
@@ -116,8 +121,46 @@ function navigateConfirmedSession(
   }
 
   if (!signal.aborted) {
-    window.location.replace(url.href);
+    if (navigate) {
+      navigate(url.href);
+    } else {
+      window.location.replace(url.href);
+    }
   }
+}
+
+/**
+ * Verifies an authoritative server session for the expected realm before
+ * navigating. Rejects absent, malformed, or cross-realm sessions.
+ */
+export async function completeConfirmedAuthentication(
+  adapter: AuthAdapter,
+  expectedKind: ServerSession["kind"],
+  signal: AbortSignal,
+  navigate?: (url: string) => void,
+): Promise<ServerSession | null> {
+  if (signal.aborted) return null;
+
+  const session = await adapter.getServerSession(signal);
+
+  if (signal.aborted) return null;
+
+  if (!session) {
+    throw new AuthProblem("Sign-in could not be confirmed. Please try again.");
+  }
+
+  if (expectedKind === "member" && session.kind === "admin") {
+    throw new AuthProblem(
+      "Administrator accounts cannot sign in through the member flow. Use SENTINEL.",
+    );
+  }
+
+  if (session.kind !== expectedKind) {
+    throw new AuthProblem("Sign-in could not be confirmed. Please try again.");
+  }
+
+  navigateConfirmedSession(adapter, session, signal, navigate);
+  return session;
 }
 
 /** A fresh server session is required after every authentication flow. */
@@ -125,15 +168,11 @@ export async function finishAuthentication(
   expectedKind: ServerSession["kind"],
   signal: AbortSignal,
 ): Promise<void> {
-  const session = await requireAuthAdapter().getServerSession(signal);
-
-  if (signal.aborted) return;
-
-  if (!session || session.kind !== expectedKind) {
-    throw new AuthProblem("Sign-in could not be confirmed. Please try again.");
-  }
-
-  navigateConfirmedSession(session, signal);
+  await completeConfirmedAuthentication(
+    requireAuthAdapter(),
+    expectedKind,
+    signal,
+  );
 }
 
 /** Also handles the return from a backend-controlled OAuth flow. */
@@ -147,6 +186,6 @@ export async function resumeMemberSession(
 
   if (signal.aborted || session?.kind !== "member") return false;
 
-  navigateConfirmedSession(session, signal);
+  navigateConfirmedSession(adapter, session, signal);
   return true;
 }

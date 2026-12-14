@@ -1,4 +1,5 @@
 import { getAuthAdapter } from "../auth/auth.service";
+import type { PasskeyManagementAdapter } from "../auth/passkeyManagement";
 import type {
   PersonalMovieAction,
   PersonalMovieState,
@@ -29,12 +30,16 @@ export interface PersonalMovieAdapter {
   ): Promise<PersonalMovieState>;
 }
 let accounts: AppAccountAdapter | null = null,
-  movies: PersonalMovieAdapter | null = null;
+  movies: PersonalMovieAdapter | null = null,
+  passkeyManagement: PasskeyManagementAdapter | null = null;
 const pendingWrites = new Map<string, Promise<unknown>>();
 export const SESSION_CHANGED_EVENT = "shiori:member-session-changed";
-function sessionChanged() {
+export function notifyMemberSessionChanged() {
   if (typeof window !== "undefined")
     window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+}
+function sessionChanged() {
+  notifyMemberSessionChanged();
 }
 export function configureAppAccountAdapter(adapter: AppAccountAdapter | null) {
   accounts = adapter;
@@ -43,6 +48,17 @@ export function configurePersonalMovieAdapter(
   adapter: PersonalMovieAdapter | null,
 ) {
   movies = adapter;
+}
+export function configurePasskeyManagementAdapter(
+  adapter: PasskeyManagementAdapter | null,
+) {
+  passkeyManagement = adapter;
+}
+export function getPasskeyManagementAdapter(): PasskeyManagementAdapter | null {
+  return passkeyManagement ?? getAuthAdapter()?.passkeyManagement ?? null;
+}
+export function hasPasskeyManagementAdapter() {
+  return getPasskeyManagementAdapter() !== null;
 }
 export function hasAccountAdapter() {
   return accounts !== null;

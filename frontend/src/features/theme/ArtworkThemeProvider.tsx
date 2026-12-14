@@ -45,7 +45,7 @@ export default function ArtworkThemeProvider({
   );
   return (
     <ArtworkTheme.Provider value={feature}>
-      <div className="aura-atmosphere" style={style}>
+      <div className="member-atmosphere" style={style}>
         {children}
       </div>
     </ArtworkTheme.Provider>

@@ -1,73 +1,31 @@
-# SHIORI backend status
+# Backend
 
+This directory contains the current Java/Spring source in the owner-created integration checkout. Source presence does not establish a running service, connected database, production deployment or completed frontend integration.
 
+## Current source
 
-`https://shiori-8qw7.onrender.com`
+- Java 25, Spring Boot, Spring Security, PostgreSQL, JDBC/JPA and Flyway are declared in `pom.xml`.
+- `com.shiori.auth`, `com.shiori.user` and `com.shiori.security` implement member email/password registration, login, server-side session lookup/logout, CSRF and account-status enforcement. `frontend/src/main.tsx` configures the same-origin Spring adapter before rendering.
+- `com.shiori.admin` contains separate administrator authentication, MFA, sessions, provisioning, recovery and API authorization. The frontend uses its dedicated adapter under `frontend/src/features/admin/`.
+- Admin HTTP requests use `/api/admin/**`; the dashboard overview endpoint is `/api/admin/dashboard`.
+- `src/main/resources/application-admin.properties` contains the current opt-in admin configuration. `application-sentinel.properties` remains as a profile compatibility alias.
 
-## Stack
+## Database migration history
 
-- Java 25
-- Spring Boot 4.2.0
-- Maven
-- PostgreSQL on Neon
-- Spring Data JPA and Hibernate
-- Flyway PostgreSQL migrations
-- Spring Security session authentication and CSRF protection
-- Spring Boot Actuator health checks
+- `V1__CreateUsers.sql` creates the member table.
+- `V2__AddOnboardingStatus.sql` adds onboarding state.
+- `V3__SentinelRealm.sql` adds the administrator tables. Its filename and `sentinel_*` table names are retained to preserve the existing Flyway identity and stored schema contract. The SQL contents were not renamed as part of the source naming cleanup.
+- `V4__MemberIdentityFoundation.sql` adds full-name/email-verification/terms-acceptance member fields.
+- `V5__AllowNullableUsername.sql` permits username-free registrations while retaining legacy usernames.
 
-## Current implementation
+Do not edit an applied migration to rename its identifier or table names. Any future schema rename requires a new forward migration and coordinated database review.
 
-- `com.shiori.auth`: registration, login, current-session and CSRF endpoints
-- `com.shiori.user`: user entity, roles, validation, repository and service
-- `com.shiori.security`: password encoding, session security, CORS and secure cookies
-- `com.shiori.error`: JSON error responses and global exception handling
-- `src/test`: focused user-service test coverage
+## Configuration
 
-The current foundation supports username-or-email plus password, session cookies, `/api/auth/me`, logout and duplicate/validation errors.
+Activate the `admin` profile with operator-managed configuration. New settings use the `ADMIN_*` environment names and `shiori.admin.*` properties. The previous `sentinel` profile and `SENTINEL_*` environment names remain compatibility aliases; new setup should use the plain names. Keep keys, database credentials and account details outside source control.
 
-The frontend adapter is not configured yet. Therefore the Vercel authentication interface remains a frontend contract rather than a working browser session.
+## Verification and limits
 
-## Database migrations
+From the repository root, compile with `mvn -B -o -f backend/pom.xml -DskipTests compile`. The isolated PostgreSQL suite is opt-in and deliberately rejects databases outside its disposable loopback target. Follow [Admin security](../docs/ADMIN-SECURITY.md) before running it.
 
-The repository contains:
-
-- `V1__CreateUsers.sql`
-- `V2__AddOnboardingStatus.sql`
-- `V3__SentinelRealm.sql` — additive Sentinel schema; renumbered from V2 after the merge introduced a duplicate migration version. SQL contents are unchanged.
-
-The V1/V2 Neon validation below is historical evidence from 2026-12-10. Production application of V3 requires a successful deployment; a local build does not prove that it has run on Neon.
-
-## Verified on 2026-12-10
-
-- `mvn test`: 1 test passed, 0 failures
-- Render application started on port `10000`
-- Neon PostgreSQL connection succeeded
-- Flyway validated 2 migrations
-- Flyway reported the schema as up to date
-- Public Actuator health returned HTTP `200`
-- Public CSRF, login, authenticated-session and logout checks completed
-
-## Planned authentication work
-
-The final Sentinel design is not implemented yet:
-
-- verified member email OTP
-- separate `/admin/login` frontend flow
-- server-generated `SA@` and `MD@` Admin IDs
-- `SUPER_ADMIN` and `MODERATOR` roles
-- database-backed permissions and admin allowlist
-- password plus TOTP for administrators
-- disabled public admin registration
-- security audit records
-
-Do not treat the frontend route or a selected role in the browser as authorization. All permissions must be enforced by the backend.
-
-## Local commands
-
-```bash
-cd backend
-mvn test
-mvn spring-boot:run
-```
-
-Keep Neon credentials in local or hosting environment variables. Never commit `.env` files, passwords, tokens or private connection strings.
+The member contract is documented in [API Contracts](../docs/API-CONTRACTS.md). Isolated PostgreSQL HTTP tests are not browser acceptance. No shared database, live account, production deployment or actual browser authentication is claimed here. See [Acceptance](../docs/ACCEPTANCE.md) for dated evidence and remaining checks.

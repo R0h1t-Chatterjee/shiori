@@ -7,7 +7,7 @@ import {
   GenreSelection,
   LanguageMoodSelection,
 } from "../src/features/onboarding/PreferenceScenes";
-import { CinemaDnaReveal } from "../src/features/onboarding/CinemaDnaReveal";
+import { MoviePreferencesReveal } from "../src/features/onboarding/MoviePreferencesReveal";
 import { createPreferences } from "../src/features/onboarding/onboarding.model";
 import { OnboardingLayout } from "../src/features/onboarding/OnboardingLayout";
 const noop = () => {};
@@ -16,10 +16,10 @@ describe("four-act static rendering", () => {
     const html = renderToStaticMarkup(
       <OpeningScene movies={[]} onBegin={noop} onAtmosphere={noop} />,
     );
-    expect(html).toContain("Discover my DNA");
+    expect(html).toContain("Discover my preferences");
     expect(html).toContain("Take a quick look around");
     expect(html).toContain("Curated welcome artwork");
-    expect(html.match(/class="dna-glass-ticket /g)?.length).toBe(4);
+    expect(html.match(/class="preferences-glass-ticket /g)?.length).toBe(4);
   });
   test("genre cards expose real selected-state buttons and representative titles", () => {
     const html = renderToStaticMarkup(
@@ -83,7 +83,7 @@ describe("four-act static rendering", () => {
   });
   test("all-skipped reveal is open discovery without invented scores", () => {
     const html = renderToStaticMarkup(
-      <CinemaDnaReveal
+      <MoviePreferencesReveal
         draft={createPreferences()}
         genres={[]}
         languages={[]}
@@ -94,6 +94,8 @@ describe("four-act static rendering", () => {
     );
     expect(html).toContain("Open discovery");
     expect(html).toContain("Edit preferences");
+    expect(html).toContain("<em>User Preferences.</em>");
+    expect(html).not.toContain("Movie Preferences");
     expect(html).not.toMatch(/\d+%/);
     expect(html).toContain("No provider preference");
   });
@@ -117,6 +119,7 @@ describe("four-act static rendering", () => {
       </OnboardingLayout>,
     );
     expect(html).toContain("Development preview");
+    expect(html).toContain("USER PREFERENCES");
     expect(html).toContain('role="progressbar"');
     expect(html).toContain('aria-valuenow="2"');
     expect(html).toContain("← Back");

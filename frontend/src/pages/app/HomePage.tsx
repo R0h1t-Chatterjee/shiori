@@ -8,7 +8,7 @@ import type {
 import FeaturedSpotlight from "../../features/home/FeaturedSpotlight";
 import RecommendationShelf from "../../features/home/RecommendationShelf";
 import {
-  loadDnaRecommendations,
+  loadPreferenceRecommendations,
   uniqueShelf,
 } from "../../features/home/home.model";
 import OpticalGlass from "../../components/glass/OpticalGlass";
@@ -20,33 +20,33 @@ export default function HomePage() {
   const { preview, profile, preferences, preferenceError, openUtility } =
     useAppContext();
   const popular = useCatalogResource<CatalogMovie[]>(
-    "aura-popular",
+    "member-popular",
     [],
     (c, s) => c.popular(s),
   );
-  const genres = useCatalogResource<CatalogGenre[]>("aura-genres", [], (c, s) =>
+  const genres = useCatalogResource<CatalogGenre[]>("member-genres", [], (c, s) =>
     c.genres(s),
   );
-  const dnaKey = JSON.stringify(preferences),
+  const preferencesKey = JSON.stringify(preferences),
     personalized =
       !!preferences &&
       (preferences.genreIds.length > 0 ||
         preferences.languageCodes.length > 0 ||
         preferences.providerIds.length > 0 ||
         preferences.runtime !== "any");
-  const dna = useCatalogResource<CatalogMovie[]>(
-    `aura-dna-${dnaKey}`,
+  const preferenceRecommendations = useCatalogResource<CatalogMovie[]>(
+    `member-preferences-${preferencesKey}`,
     [],
-    (c, s) => loadDnaRecommendations(c, preferences, s),
+    (c, s) => loadPreferenceRecommendations(c, preferences, s),
   );
   const exploring = useCatalogResource<CatalogMovie[]>(
-    "aura-explore",
+    "member-explore",
     [],
     (c, s) =>
       c.recommendations ? c.recommendations({ page: 2 }, s) : c.popular(s),
   );
   const beyond = useCatalogResource<CatalogMovie[]>(
-    `aura-beyond-${dnaKey}-${genres.data.map((g) => g.id).join()}`,
+    `member-beyond-${preferencesKey}-${genres.data.map((g) => g.id).join()}`,
     [],
     (c, s) => {
       const alternatives = genres.data
@@ -59,7 +59,7 @@ export default function HomePage() {
     },
   );
   const featured = popular.data.slice(0, 5),
-    picks = uniqueShelf(dna.data, featured, 6),
+    picks = uniqueShelf(preferenceRecommendations.data, featured, 6),
     continued = uniqueShelf(exploring.data, [...featured, ...picks], 6),
     popularShelf = uniqueShelf(popular.data, [...picks, ...continued], 6),
     unexpected = uniqueShelf(
@@ -68,10 +68,10 @@ export default function HomePage() {
       6,
     );
   return (
-    <div className="aura-home">
-      <header className="aura-welcome">
+    <div className="member-home">
+      <header className="member-welcome">
         <div>
-          <p className="aura-eyebrow">Your cinema. Your people.</p>
+          <p className="member-eyebrow">Your cinema. Your people.</p>
           <h1>
             {profile?.displayName
               ? `Welcome back, ${profile.displayName}.`
@@ -85,35 +85,35 @@ export default function HomePage() {
         </div>
         <button
           type="button"
-          className="aura-dna-link"
+          className="member-preferences-link"
           onClick={() => openUtility("profile")}
         >
-          <span aria-hidden="true">✦</span> Your Cinema DNA{" "}
+          <span aria-hidden="true">✦</span> Your User Preferences{" "}
           <span aria-hidden="true">↗</span>
         </button>
       </header>
       {preferenceError && (
-        <p className="aura-small" role="status">
+        <p className="member-small" role="status">
           {preferenceError} Open-discovery recommendations are shown.
         </p>
       )}
       {popular.loading ? (
         <section
-          className="aura-spotlight aura-skeleton"
+          className="member-spotlight member-skeleton"
           aria-label="Loading featured movies"
           role="status"
         >
-          <span className="aura-sr-only">Loading featured movies…</span>
+          <span className="member-sr-only">Loading featured movies…</span>
         </section>
       ) : (
         <>
           <FeaturedSpotlight movies={featured} genres={genres.data} />
           {popular.error && (
-            <div className="aura-inline-state" role="status">
+            <div className="member-inline-state" role="status">
               {popular.error}{" "}
               <button
                 type="button"
-                className="aura-subtle-button"
+                className="member-subtle-button"
                 onClick={popular.retry}
               >
                 Retry spotlight
@@ -123,24 +123,24 @@ export default function HomePage() {
         </>
       )}
       <RecommendationShelf
-        title={personalized ? "Picked for your DNA" : "Your next discovery"}
+        title={personalized ? "Picked for your preferences" : "Your next discovery"}
         subtitle={
           personalized
             ? "Selected genres, languages and supported viewing preferences. No invented match scores."
-            : "An open invitation to explore. Shape Cinema DNA whenever you’re ready."
+            : "An open invitation to explore. Shape User Preferences whenever you’re ready."
         }
         movies={picks}
-        loading={dna.loading}
-        error={dna.error}
-        retry={dna.retry}
+        loading={preferenceRecommendations.loading}
+        error={preferenceRecommendations.error}
+        retry={preferenceRecommendations.retry}
       />
-      <div className="aura-widgets">
-        <OpticalGlass material="smoked" className="aura-arena-widget">
-          <div className="aura-widget-orbit" aria-hidden="true">
+      <div className="member-widgets">
+        <OpticalGlass material="smoked" className="member-arena-widget">
+          <div className="member-widget-orbit" aria-hidden="true">
             <AppIcon name="arena" />
           </div>
           <div>
-            <p className="aura-eyebrow">Cinema Arena</p>
+            <p className="member-eyebrow">Cinema Arena</p>
             <h2>
               Different tastes.
               <br />
@@ -150,26 +150,26 @@ export default function HomePage() {
               Find your next movie together. Rooms and invitations will appear
               when collaboration is connected.
             </p>
-            <Link className="aura-text-link" to={appPath(preview, "arena")}>
+            <Link className="member-text-link" to={appPath(preview, "arena")}>
               Enter Cinema Arena <span aria-hidden="true">↗</span>
             </Link>
           </div>
         </OpticalGlass>
-        <OpticalGlass material="smoked" className="aura-planner-widget">
-          <div className="aura-calendar" aria-hidden="true">
+        <OpticalGlass material="smoked" className="member-planner-widget">
+          <div className="member-calendar" aria-hidden="true">
             <span>MOVIE NIGHT</span>
             <strong>＋</strong>
             <small>Your next chapter</small>
           </div>
           <div>
-            <p className="aura-eyebrow">The planner</p>
+            <p className="member-eyebrow">The planner</p>
             <h2>
               Save a night.
               <br />
               Make it a memory.
             </h2>
             <p>No movie nights are connected yet.</p>
-            <Link className="aura-text-link" to={appPath(preview, "planner")}>
+            <Link className="member-text-link" to={appPath(preview, "planner")}>
               Open Planner <span aria-hidden="true">↗</span>
             </Link>
           </div>
@@ -203,7 +203,7 @@ export default function HomePage() {
         error={beyond.error}
         retry={beyond.retry}
       />
-      <footer className="aura-home-footer">
+      <footer className="member-home-footer">
         <span>SHIORI 栞 · Your Cinema. Your People.</span>
         <span>No movies are hosted or streamed by SHIORI.</span>
       </footer>

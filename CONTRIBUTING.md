@@ -14,7 +14,7 @@ Read [AGENTS.md](AGENTS.md), the affected specification and [repository map](doc
 
 | Area | Review responsibility |
 |---|---|
-| Frontend | Frontend owner reviews interaction/design changes and preservation of landing, PRISM, Cinema DNA and AURA |
+| Frontend | Frontend owner reviews interaction/design changes and preservation of the Landing Page, User Authentication, User Preferences and User Dashboard |
 | Backend | Backend owner reviews Java/config/dependency/migration changes; frontend milestones do not authorize them |
 | Shared contracts | Frontend/backend owners agree real transport, identity, persistence and error semantics before integration |
 | Product rules | Team approval is needed for Arena policies, membership limits and unresolved business decisions |
@@ -43,11 +43,11 @@ The previous handbook used a stable `main` branch and focused issue branches. Co
 | `refactor/` | Behavior-preserving reorganization |
 | `test/` | Verification improvements |
 
-Examples: `feature/12-movie-catalogue`, `fix/21-validation`, `docs/24-atlas`. Include an issue number when one exists; do not invent references.
+Examples: `feature/12-movie-catalogue`, `fix/21-validation`, `docs/24-repository-guide`. Include an issue number when one exists; do not invent references.
 
-Prefer focused messages such as `feat: add movie details`, `fix: preserve cancelled navigation`, `docs: establish SHIORI ATLAS`, `test: cover preference save ordering` or `chore: maintain tooling`. Avoid vague messages such as “final code.”
+Prefer focused messages such as `feat: add movie details`, `fix: preserve cancelled navigation`, `docs: update repository guide`, `test: cover preference save ordering` or `chore: maintain tooling`. Avoid vague messages such as “final code.”
 
-The repository owner chooses and executes staging, commits, branch operations, synchronization and publication. Agents may use read-only status, history and diff commands only when authorized. No automatic fetch/pull/merge, stash, reset, push, PR creation or deployment is part of ATLAS.
+The repository owner chooses and executes staging, commits, branch operations, synchronization and publication. Agents may use read-only status, history and diff commands only when authorized. No automatic fetch/pull/merge, stash, reset, push, PR creation or deployment is part of repository handover.
 
 ## Implementation expectations
 
@@ -71,7 +71,7 @@ bun run test
 bun run build
 ```
 
-From the root, run `bun run docs:check` and `bun run docs:test` for affected documentation/tooling. Follow [backend validation limits](backend/README.md#validation) for Java changes; do not claim tests that do not exist.
+From the root, run `bun run docs:check` and `bun run docs:test` for affected documentation/tooling. Follow [backend verification limits](backend/README.md#verification-and-limits) for Java changes; do not claim tests that do not exist.
 
 Use appropriate browser evidence for visual, focus, motion, touch and viewport claims. Static markup, HTTP 200 responses and a build do not prove those outcomes. Record unavailable checks as UNVERIFIED, with their scope.
 

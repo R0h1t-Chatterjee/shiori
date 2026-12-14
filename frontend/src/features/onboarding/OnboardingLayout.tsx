@@ -34,35 +34,35 @@ export function OnboardingLayout({
   const act = ACT_FOR_STAGE[stage];
   return (
     <div
-      className="cinema-dna"
+      className="movie-preferences"
       ref={rootRef}
-      style={{ "--dna-accent": accent } as CSSProperties}
+      style={{ "--preferences-accent": accent } as CSSProperties}
       data-motion={phase}
     >
-      <div className="dna-atmosphere" aria-hidden="true">
+      <div className="preferences-atmosphere" aria-hidden="true">
         {artwork && <img src={artwork} alt="" decoding="async" />}
-        <div className="dna-atmosphere-wash" />
-        <div className="dna-atmosphere-grain" />
+        <div className="preferences-atmosphere-wash" />
+        <div className="preferences-atmosphere-grain" />
       </div>
-      <a className="dna-skip-link" href="#dna-content">
+      <a className="preferences-skip-link" href="#preferences-content">
         Skip to current scene
       </a>
-      <header className="dna-header">
-        <a className="dna-brand" href="/" aria-label="SHIORI home">
+      <header className="preferences-header">
+        <a className="preferences-brand" href="/" aria-label="SHIORI home">
           SHIORI <span>栞</span>
         </a>
-        <span className="dna-header-edition">
-          CINEMA DNA <span aria-hidden="true">/</span> YOUR OPENING CREDITS
+        <span className="preferences-header-edition">
+          USER PREFERENCES <span aria-hidden="true">/</span> YOUR OPENING CREDITS
         </span>
-        <span className="dna-edition-badge">
+        <span className="preferences-edition-badge">
           {preview
             ? "Development preview · no account"
             : "Your cinema, taking shape"}
         </span>
       </header>
-      <div className="dna-shell">
-        <aside className="dna-sidebar" aria-label="Cinema DNA progress">
-          <p className="dna-eyebrow">Your opening credits</p>
+      <div className="preferences-shell">
+        <aside className="preferences-sidebar" aria-label="User Preferences progress">
+          <p className="preferences-eyebrow">Your opening credits</p>
           <ol>
             {ACTS.map((label, index) => (
               <li
@@ -76,7 +76,7 @@ export function OnboardingLayout({
                   aria-current={index === act ? "step" : undefined}
                   onClick={() => onAct(index)}
                 >
-                  <span className="dna-act-number" aria-hidden="true">
+                  <span className="preferences-act-number" aria-hidden="true">
                     {index < act ? "✓" : String(index + 1).padStart(2, "0")}
                   </span>
                   <span>
@@ -87,7 +87,7 @@ export function OnboardingLayout({
               </li>
             ))}
           </ol>
-          <div className="dna-sidebar-bottom">
+          <div className="preferences-sidebar-bottom">
             <span aria-hidden="true">✧</span>
             <p>
               There’s no right taste.
@@ -97,16 +97,16 @@ export function OnboardingLayout({
             <small>Change any choice before you finish.</small>
           </div>
         </aside>
-        <main id="dna-content" className="dna-main" tabIndex={-1}>
+        <main id="preferences-content" className="preferences-main" tabIndex={-1}>
           <div
-            className="dna-mobile-progress"
+            className="preferences-mobile-progress"
             aria-label={`Act ${act + 1} of 4: ${ACTS[act]}`}
           >
             <span>{String(act + 1).padStart(2, "0")} / 04</span>
             <strong>{ACTS[act]}</strong>
           </div>
           <div
-            className="dna-progress-track"
+            className="preferences-progress-track"
             role="progressbar"
             aria-label="Current onboarding act"
             aria-valuemin={1}
@@ -115,13 +115,13 @@ export function OnboardingLayout({
           >
             <span style={{ width: `${(act + 1) * 25}%` }} />
           </div>
-          <div className="dna-scene" inert={phase !== "idle" || busy}>
+          <div className="preferences-scene" inert={phase !== "idle" || busy}>
             {children}
           </div>
-          <div className="dna-save-status" role="status">
+          <div className="preferences-save-status" role="status">
             {status}
           </div>
-          <details className="dna-credits">
+          <details className="preferences-credits">
             <summary>Catalogue & artwork credits</summary>
             <div>
               <a
@@ -149,17 +149,17 @@ export function OnboardingLayout({
           </details>
         </main>
       </div>
-      <footer className="dna-navigation">
+      <footer className="preferences-navigation">
         <div>
           <button
-            className="dna-back"
+            className="preferences-back"
             type="button"
             onClick={onBack}
             disabled={busy || phase !== "idle" || stage === "opening"}
           >
             ← Back
           </button>
-          <span className="dna-navigation-caption">
+          <span className="preferences-navigation-caption">
             {act === 3
               ? "Your choices. Your starting point."
               : "Make it yours. Or keep an open mind."}
@@ -168,7 +168,7 @@ export function OnboardingLayout({
         <div>
           <button
             type="button"
-            className="dna-skip"
+            className="preferences-skip"
             onClick={onSkip}
             disabled={busy || phase !== "idle"}
           >
@@ -180,7 +180,7 @@ export function OnboardingLayout({
           </button>
           <button
             type="button"
-            className="dna-primary"
+            className="preferences-primary"
             onClick={onContinue}
             disabled={busy || phase !== "idle"}
           >
@@ -189,7 +189,7 @@ export function OnboardingLayout({
               : stage === "reveal"
                 ? "Enter SHIORI"
                 : stage === "opening"
-                  ? "Discover my DNA"
+                  ? "Discover my preferences"
                   : "Continue"}
             <span aria-hidden="true">↗</span>
           </button>
