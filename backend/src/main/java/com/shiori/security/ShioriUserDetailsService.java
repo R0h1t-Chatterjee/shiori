@@ -36,7 +36,7 @@ public class ShioriUserDetailsService implements UserDetailsService {
                 ));
 
         return org.springframework.security.core.userdetails.User
-                .withUsername(user.getUsername())
+                .withUsername(user.getUsername() == null ? user.getEmail() : user.getUsername())
                 .password(user.getPasswordHash())
                 .roles(user.getRole().name())
                 .disabled(user.getStatus() != AccountStatus.ACTIVE)

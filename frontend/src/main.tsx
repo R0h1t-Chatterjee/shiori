@@ -12,6 +12,8 @@ import "@fontsource/poppins/700.css";
 
 import App from "./App";
 import "./styles/global.css";
+import { configureAuthAdapter } from "./features/auth/auth.service";
+import { createSpringAuthAdapter } from "./features/auth/springAuthAdapter";
 
 const rootElement = document.getElementById("root");
 
@@ -22,6 +24,7 @@ if (!rootElement) {
 if (import.meta.env.PROD) {
   configureMovieCatalog(createTmdbCatalog(fetch, "/api/catalog"));
 }
+configureAuthAdapter(createSpringAuthAdapter());
 createRoot(rootElement).render(
   <StrictMode>
     <App />

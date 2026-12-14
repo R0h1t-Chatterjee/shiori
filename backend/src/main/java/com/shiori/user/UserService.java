@@ -14,13 +14,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final MemberTermsService memberTermsService;
 
     public UserService(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder
+            PasswordEncoder passwordEncoder,
+            MemberTermsService memberTermsService
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
+        this.memberTermsService = memberTermsService;
     }
 
     @Transactional
@@ -56,5 +59,22 @@ public class UserService {
         User user = new User(username, email, passwordHash);
 
         return userRepository.save(user);
+    }
+
+    @Transactional
+    public User registerMember(MemberRegistrationRequest request) {
+        MemberPasswordPolicy.validate(request.password());
+        String termsVersion = memberTermsService.currentVersion();
+        String email = request.email().trim().toLowerCase(Locale.ROOT);
+        if (userRepository.existsByEmail(email)) {
+            throw new UserAlreadyExistsException("Email is already registered");
+        }
+        User user = User.newMember(
+                request.fullName().trim(),
+                email,
+                passwordEncoder.encode(request.password()));
+        User saved = userRepository.save(user);
+        memberTermsService.recordAcceptance(saved.getId(), termsVersion);
+        return saved;
     }
 }

@@ -20,8 +20,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(unique = true, length = 50)
     private String username;
+
+    @Column(name = "full_name", length = 100)
+    private String fullName;
 
     @Column(nullable = false, unique = true, length = 254)
     private String email;
@@ -43,6 +46,12 @@ public class User {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    @Column(name = "email_verified_at")
+    private Instant emailVerifiedAt;
+
+    @Column(name = "onboarding_complete", nullable = false)
+    private boolean onboardingComplete = false;
+
     protected User() {
     }
 
@@ -50,6 +59,19 @@ public class User {
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
+    }
+
+    public static User newMember(
+            String fullName,
+            String email,
+            String passwordHash) {
+        User user = new User();
+
+        user.fullName = fullName;
+        user.email = email;
+        user.passwordHash = passwordHash;
+
+        return user;
     }
 
     @PrePersist
@@ -89,6 +111,26 @@ public class User {
 
     public Instant getLastLoginAt() {
         return lastLoginAt;
+    }
+
+    public String getFullName() {
+        return fullName;
+    }
+
+    public Instant getEmailVerifiedAt() {
+        return emailVerifiedAt;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerifiedAt != null;
+    }
+
+    public boolean isOnboardingComplete() {
+        return onboardingComplete;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
     }
 
     public void recordSuccessfulLogin(Instant loginTime) {

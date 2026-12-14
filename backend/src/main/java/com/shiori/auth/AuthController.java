@@ -17,7 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.shiori.user.LoginRequest;
 import com.shiori.user.LoginResponse;
-import com.shiori.user.RegistrationRequest;
+import com.shiori.user.MemberRegistrationRequest;
+import com.shiori.user.UserRepository;
 import com.shiori.user.User;
 import com.shiori.user.UserResponse;
 import com.shiori.user.UserService;
@@ -31,14 +32,17 @@ import jakarta.validation.Valid;
 public class AuthController {
 
     private final UserService userService;
+    private final UserRepository userRepository;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
 
     public AuthController(
             UserService userService,
+            UserRepository userRepository,
             AuthenticationManager authenticationManager,
             SecurityContextRepository securityContextRepository) {
         this.userService = userService;
+        this.userRepository = userRepository;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
     }
@@ -51,8 +55,8 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     public UserResponse register(
-            @Valid @RequestBody RegistrationRequest request) {
-        User user = userService.register(request);
+            @Valid @RequestBody MemberRegistrationRequest request) {
+        User user = userService.registerMember(request);
         return UserResponse.from(user);
     }
 
@@ -90,20 +94,14 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public LoginResponse currentUser(
+    public CurrentMemberResponse currentUser(
             Authentication authentication
     ) {
-        String role = authentication.getAuthorities()
-                .stream()
-                .findFirst()
-                .map(authority -> authority.getAuthority()
-                        .replace("ROLE_", ""))
-                .orElse("USER");
-
-        return new LoginResponse(
-                "Authenticated",
-                authentication.getName(),
-                role
-        );
+        User user = userRepository.findByEmail(authentication.getName())
+                .or(() -> userRepository.findByUsername(authentication.getName()))
+                .orElseThrow(() -> new IllegalStateException("Authenticated member not found"));
+        return new CurrentMemberResponse(user.getId(), user.getRole().name(), user.isOnboardingComplete());
     }
+
+    public record CurrentMemberResponse(Long id, String role, boolean onboardingComplete) {}
 }
