@@ -19,8 +19,8 @@ export function AuthGlass({
       return observeAuthSize(card.current, content.current, reduced);
   }, [reduced]);
   return (
-    <section ref={card} className="prism-card" data-view={view} data-phase={phase}>
-      <div ref={content} className="prism-content" inert={phase !== "idle"}>
+    <section ref={card} className="auth-card" data-view={view} data-phase={phase}>
+      <div ref={content} className="auth-content" inert={phase !== "idle"}>
         {children}
       </div>
     </section>

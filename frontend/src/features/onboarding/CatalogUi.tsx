@@ -9,7 +9,7 @@ export function CatalogNotice({
   retry: () => void;
 }) {
   return (
-    <div className="dna-catalog-notice" role="status">
+    <div className="preferences-catalog-notice" role="status">
       <p>{error}</p>
       <button type="button" onClick={retry}>
         Try again ↗
@@ -36,7 +36,7 @@ export function Poster({
       onError={() => setFailed(true)}
     />
   ) : (
-    <span className={`dna-missing-art ${className}`} aria-hidden="true">
+    <span className={`preferences-missing-art ${className}`} aria-hidden="true">
       栞
     </span>
   );
@@ -55,16 +55,16 @@ export function MovieCard({
   return (
     <button
       type="button"
-      className="dna-movie-card"
+      className="preferences-movie-card"
       aria-pressed={selected}
       aria-label={`${selected ? "Remove" : "Select"} ${movie.title}${movie.year ? ` (${movie.year})` : ""}`}
       onClick={onToggle}
       onPointerEnter={() => onAtmosphere(movie)}
       onFocus={() => onAtmosphere(movie)}
     >
-      <span className="dna-poster-wrap">
+      <span className="preferences-poster-wrap">
         <Poster src={movie.posterUrl} />
-        <span className="dna-selection-mark" aria-hidden="true">
+        <span className="preferences-selection-mark" aria-hidden="true">
           {selected ? "✓" : "+"}
         </span>
       </span>
@@ -76,14 +76,14 @@ export function MovieCard({
 export function Skeletons({ count = 6 }: { count?: number }) {
   return (
     <div
-      className="dna-skeletons"
+      className="preferences-skeletons"
       role="status"
       aria-label="Loading movie catalogue"
     >
       {Array.from({ length: count }, (_, i) => (
-        <span key={i} className="dna-skeleton" aria-hidden="true" />
+        <span key={i} className="preferences-skeleton" aria-hidden="true" />
       ))}
-      <span className="dna-sr-only">Loading movie catalogue…</span>
+      <span className="preferences-sr-only">Loading movie catalogue…</span>
     </div>
   );
 }

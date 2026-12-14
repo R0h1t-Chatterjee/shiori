@@ -181,7 +181,7 @@ export function WishlistButton({ id, title }: { id: number; title: string }) {
   return (
     <button
       type="button"
-      className="aura-save"
+      className="member-save"
       aria-label={`${action.value.wishlist ? "Remove" : "Add"} ${title} ${action.value.wishlist ? "from" : "to"} wishlist${action.preview ? " in temporary preview" : ""}`}
       aria-pressed={!!action.value.wishlist}
       disabled={!action.available || action.pending}

@@ -1,7 +1,7 @@
 export const appNavigation = [
   { id: "home", label: "Home", name: "Home", icon: "home" },
   { id: "discover", label: "Discover", name: "Discover", icon: "discover" },
-  { id: "arena", label: "Arena", name: "Cinema Arena", icon: "arena" },
+  { id: "arena", label: "Cinema Arena", name: "Cinema Arena", icon: "arena" },
   { id: "social", label: "Social", name: "Social", icon: "social" },
   { id: "planner", label: "Planner", name: "Planner", icon: "planner" },
   { id: "library", label: "Library", name: "Library", icon: "library" },

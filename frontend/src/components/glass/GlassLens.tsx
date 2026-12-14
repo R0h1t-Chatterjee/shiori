@@ -37,12 +37,12 @@ export default function GlassLens() {
   }
   if (hidden) return null;
   return (
-    <div className="aura-lens-zone" ref={zone}>
-      <div className="aura-feature-lens" ref={lens}>
-        <OpticalGlass material="prism" refract className="aura-lens-material">
+    <div className="member-lens-zone" ref={zone}>
+      <div className="member-feature-lens" ref={lens}>
+        <OpticalGlass material="refractive" refract className="member-lens-material">
           <button
             type="button"
-            className="aura-lens-handle"
+            className="member-lens-handle"
             aria-label="Decorative optical lens. Drag or use arrow keys to move. Escape resets."
             onPointerDown={(e) => {
               if (!e.isPrimary || e.button !== 0) return;
@@ -93,7 +93,7 @@ export default function GlassLens() {
         </OpticalGlass>
       </div>
       <button
-        className="aura-lens-dismiss"
+        className="member-lens-dismiss"
         type="button"
         onClick={() => setHidden(true)}
         aria-label="Hide decorative lens"

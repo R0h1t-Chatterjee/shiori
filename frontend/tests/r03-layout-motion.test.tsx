@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { needsPhoneRegion, observeAuthSize } from "../src/features/auth/auth.motion";
 import { AuthForm } from "../src/features/auth/AuthForm";
-import { createPhantomCaption } from "../src/features/landing/phantom/phantomCaption";
+import { createPosterCaption } from "../src/features/landing/poster-gallery/posterCaption";
 
 function geometryHarness() {
   const saved = new Map(["ResizeObserver", "requestAnimationFrame", "cancelAnimationFrame", "document", "getComputedStyle"].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -98,8 +98,8 @@ describe("R03 auth sizing and phone disclosure", () => {
     const draft = { fullName: "", email: "", identifier: "person@example.com", phone: "", country: "IN" as const };
     const email = renderToStaticMarkup(<AuthForm {...props} draft={draft} />);
     const phone = renderToStaticMarkup(<AuthForm {...props} draft={{ ...draft, identifier: "9876543210" }} />);
-    expect(email).toMatch(/<details class="prism-phone-region">/);
-    expect(phone).toMatch(/<details class="prism-phone-region" open="">/);
+    expect(email).toMatch(/<details class="auth-phone-region">/);
+    expect(phone).toMatch(/<details class="auth-phone-region" open="">/);
     expect(email).toContain("<summary>");
     expect(email).toContain('value="IN" selected=""');
     expect(email).toContain('name="identifier"');
@@ -142,7 +142,7 @@ describe("R03 focused caption expansion", () => {
       const caption = new h.Box(), box = new h.Box(), text = new h.Box(), toggle = new h.Box(), title = new h.Box();
       let completed = 0;
       text.offsetHeight = 17;
-      const controller = createPhantomCaption({ caption, box, text, toggle, title } as any, "Full real description", false, () => completed++, "A real title");
+      const controller = createPosterCaption({ caption, box, text, toggle, title } as any, "Full real description", false, () => completed++, "A real title");
       const full = box.children[0]!, fullTitle = caption.children[0]!;
       full.offsetHeight = 34; fullTitle.offsetHeight = 17;
       h.notify(); h.flush();
@@ -184,7 +184,7 @@ describe("R03 focused caption expansion", () => {
     const h = geometryHarness();
     try {
       const caption = new h.Box(), box = new h.Box(), text = new h.Box(), toggle = new h.Box(), title = new h.Box();
-      const c = createPhantomCaption({ caption, box, text, toggle, title } as any, "word".repeat(500), true, () => {});
+      const c = createPosterCaption({ caption, box, text, toggle, title } as any, "word".repeat(500), true, () => {});
       box.children[0]!.offsetHeight = 500; text.offsetHeight = 85;
       h.notify(); h.flush();
       expect(toggle.hidden).toBe(false);
@@ -193,8 +193,8 @@ describe("R03 focused caption expansion", () => {
     } finally { h.restore(); }
   });
   test("CSS gives normal captions safe wrapping and reserves scrolling for deliberate expansion", () => {
-    const css = readFileSync(new URL("../src/features/landing/phantom/PhantomGallery.styles.css", import.meta.url), "utf8");
-    const normal = css.match(/\.phantom-caption\s*\{([^}]+)\}/)![1]!;
+    const css = readFileSync(new URL("../src/features/landing/poster-gallery/poster-gallery.css", import.meta.url), "utf8");
+    const normal = css.match(/\.poster-caption\s*\{([^}]+)\}/)![1]!;
     expect(normal).toContain("min-width: 0");
     expect(normal).toContain("white-space: normal");
     expect(normal).toContain("overflow-wrap: anywhere");
@@ -202,8 +202,8 @@ describe("R03 focused caption expansion", () => {
     expect(css).toMatch(/data-expanded="true"[^}]+overflow-y:\s*auto/s);
     const auth = readFileSync(new URL("../src/styles/auth.css", import.meta.url), "utf8");
     expect(auth).not.toMatch(/scrollbar-width:\s*none|::-webkit-scrollbar/);
-    expect(auth).toContain("prism-open 280ms");
-    expect(auth).toContain("prism-close 180ms");
+    expect(auth).toContain("auth-open 280ms");
+    expect(auth).toContain("auth-close 180ms");
     expect(auth).toContain("prefers-reduced-motion");
   });
 });

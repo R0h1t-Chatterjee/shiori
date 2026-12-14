@@ -1,75 +1,124 @@
-![SHIORI 栞. Your Cinema. Your People. A collaborative cinema experience.](docs/assets/shiori-banner.svg)
+<div align="center">
+  <img src="docs/assets/shiori-mark.svg" width="88" alt="SHIORI mark" />
+  <h1>SHIORI 栞</h1>
+  <p><strong>Your Cinema. Your People.</strong></p>
+  <p>A cinematic social experience for discovering one great movie together.</p>
 
-![React](docs/assets/badge-react.svg) ![TypeScript](docs/assets/badge-typescript.svg) ![Vite](docs/assets/badge-vite.svg) ![Bun](docs/assets/badge-bun.svg) ![Java 25, backend branch](docs/assets/badge-java.svg) ![Spring Boot](docs/assets/badge-spring.svg) ![TMDB](docs/assets/badge-tmdb.svg)
+  <p>
+    <img src="docs/assets/badge-react.svg" alt="React" />
+    <img src="docs/assets/badge-typescript.svg" alt="TypeScript" />
+    <img src="docs/assets/badge-vite.svg" alt="Vite" />
+    <img src="docs/assets/badge-bun.svg" alt="Bun" />
+    <img src="docs/assets/badge-java.svg" alt="Java 25" />
+    <img src="docs/assets/badge-spring.svg" alt="Spring Boot" />
+    <img src="docs/assets/badge-tmdb.svg" alt="TMDB" />
+  </p>
 
-**[Overview](#overview) · [Architecture](#architecture) · [Structure](#structure) · [Setup](#setup) · [Roadmap](#roadmap) · [Team](#team)**
+  <p>
+    <a href="#the-shiori-loop">Explore the loop</a> ·
+    <a href="#inside-the-experience">Inside SHIORI</a> ·
+    <a href="docs/SETUP.md">Start building</a> ·
+    <a href="docs/ROADMAP.md">Roadmap</a> ·
+    <a href="backend/README.md">Backend status</a>
+  </p>
+</div>
 
-[Getting started](docs/SETUP.md) · [Documentation](docs/README.md) · [Development roadmap](docs/ROADMAP.md)
+<p align="center">
+  <img src="docs/assets/shiori-readme-hero.svg" width="100%" alt="SHIORI — a dark cinema stage with amber glass reels." />
+</p>
 
-## Overview
+<p align="center"><sub>Discover a feeling. Decide together. Make the night count.</sub></p>
 
-### Different tastes. One great movie.
+---
 
-Movie night should begin with anticipation, not an endless search for something everyone will watch.
-SHIORI brings individual taste and shared decisions into one collaborative cinema experience.
-Discover films, understand your preferences and work toward a movie choice your people can share.
+## The SHIORI loop
 
-**Discover · Decide · Connect · Experience**
+Movie night should not dissolve into twenty open tabs and one exhausted group chat.
+SHIORI turns taste into a shared cinema moment:
 
-Developed as a final-year college project, SHIORI combines a cinematic frontend with a planned backend-authoritative collaboration system.
-The implemented frontend and future product capabilities are deliberately distinguished throughout this repository.
+```text
+  YOUR TASTE  →  User Preferences  →  SHARED DISCOVERY  →  CINEMA ARENA  →  MOVIE NIGHT
+```
 
-## Core experiences
+> [!NOTE]
+> **Now playing:** a React cinematic experience backed by a live Java/Spring Boot
+> service, Neon PostgreSQL and Render deployment. The browser authentication
+> adapter and OTP flows are the next integration milestone.
 
-| Experience | Purpose | Current scope |
+## Four cuts of the experience
+
+<table>
+  <tr>
+    <td width="25%" valign="top">
+      <h3>🎞️ User Authentication</h3>
+      <p><strong>Enter the cinema.</strong><br />Member and administrator identity surfaces with a deployed session-auth foundation.</p>
+    </td>
+    <td width="25%" valign="top">
+      <h3>User Preferences</h3>
+      <p><strong>Find your pattern.</strong><br />A four-act preference journey that turns individual taste into a useful signal.</p>
+    </td>
+    <td width="25%" valign="top">
+      <h3>User Dashboard</h3>
+      <p><strong>Make it yours.</strong><br />A cinematic home shell for discovery, search and personal movie context.</p>
+    </td>
+    <td width="25%" valign="top">
+      <h3>Cinema Arena</h3>
+      <p><strong>Choose together.</strong><br />The collaborative room for AI Fusion, private ballots, Decision Conclusion and Final Cut. Production voting rules remain pending.</p>
+    </td>
+  </tr>
+</table>
+
+## Inside the experience
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>User Authentication</h3>
+      <p>Optical glass interfaces for the member and administrator entry points. The backend foundation currently supports CSRF-protected registration, login, session lookup and logout.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>User Preferences</h3>
+      <p>Four acts of intentional questions, interactive preference signals and a cinematic reveal. Persistence is kept separate until the server contract is ready.</p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>User Dashboard</h3>
+      <p>A six-destination application shell with Home, search, movie details and optical materials. Product modules are being delivered as separate milestones.</p>
+    </td>
+    <td width="50%" valign="top">
+      <h3>Cinema Arena</h3>
+      <p>A collaborative direction for rooms, ballots and a final shared choice. Production voting, ranking and tie rules remain intentionally unresolved.</p>
+    </td>
+  </tr>
+</table>
+
+<details>
+<summary><strong>What is live right now?</strong></summary>
+
+<br />
+
+| Layer | State | Evidence |
 |---|---|---|
-| **PRISM V3 / SENTINEL** | Obsidian Matte member access and separate administrative authentication | Member integration pending; dedicated password/TOTP administrator realm verified in isolated PostgreSQL, production acceptance pending |
-| **Cinema DNA** | Four-act, preference-driven onboarding | Implemented frontend, optional live TMDB exploration and deterministic reveal; account persistence pending |
-| **AURA** | Cinematic application shell and personalized Home | Six top navigation destinations, Home, search, movie details and optical materials; five full modules remain boundaries |
-| **Cinema Arena** | Collective movie selection | Isolated landing demonstration and app entry point; production rooms, ballots and consensus are not implemented |
 
-The public landing includes a cinematic intro and an interactive three-dimensional movie-artwork ribbon.
-Personal Like/Dislike/Wishlist/Watched interfaces remain separate from Arena voting.
-Development preview actions never establish an authenticated session or claim account persistence.
 
-## Architecture
+</details>
+
+## How the pieces fit
 
 ```mermaid
 flowchart LR
-  Public[Public landing and PRISM] --> Gate[Server-confirmed member boundary]
-  Gate -->|incomplete member| DNA[Cinema DNA]
-  Gate -->|complete member| AURA
-  DNA --> AURA[AURA shell and Home]
-  AURA --> Catalog[Typed movie catalogue]
-  Catalog --> Dev[Development-only TMDB proxy]
+  Landing[Landing Page] --> Authentication[User Authentication]
+  Authentication -->|server-confirmed member| Preferences[User Preferences]
+  Preferences --> UserDashboard[User Dashboard home]
+  UserDashboard --> Catalog[Movie catalogue]
+  UserDashboard --> Arena[Cinema Arena]
+  Arena --> Choice[One shared movie night]
+  style Authentication fill:#ffc247,color:#090d11,stroke:#ffc247
+  style Choice fill:#36d399,color:#090d11,stroke:#36d399
 ```
 
-**Frontend:** React, TypeScript, Vite, Bun, React Router, Poppins and centralized CSS tokens.
-The public hero uses a perspective-curved Phantom grid and Nimbus Waterline shader; legacy Three.js/R3F visuals remain DEV-only. Application optics use native CSS, SVG, Canvas and RAF.
 
-**This checkout:** frontend implementation and owner-merged backend source at integration commit 14435fd, with SENTINEL changes in the working tree. **Java 25 / Spring Boot 4.2.0**, PostgreSQL/JPA and Flyway are verified locally; administrative authentication passes isolated database/HTTP tests, not production acceptance.
-**Historical separate backend snapshot:** `origin/backend` at `1f16fe8` records earlier member session-authentication source; [backend documentation](backend/README.md) preserves branch evidence.
-
-**Production direction:** Spring Security and Neon PostgreSQL with pgvector, Flyway and Caffeine.
-The backend branch contains part of that direction; production connectivity and React integration remain unverified. Main's backend removal at `08a9949` has an unconfirmed rationale. See [branch status](backend/README.md).
-
-See [current and target architecture](docs/ARCHITECTURE.md) and [API boundaries](docs/API-CONTRACTS.md).
-
-## Structure
-
-| Location | Responsibility |
-|---|---|
-| [frontend/](frontend/README.md) | Landing, PRISM, Cinema DNA, AURA, catalogue adapter and automated tests |
-| [backend/](backend/README.md) | Owner-merged backend source; historical branch evidence and integration gaps |
-| [docs/](docs/README.md) | Product specifications, design system, decisions, setup and evidence |
-| [scripts/](scripts/check-docs.ts) | Dependency-free documentation link, source-inventory and SVG checks |
-
-The expandable [repository map](docs/REPOSITORY-MAP.md) explains important source files and nested directories.
-Generated output, dependency caches and private environment files are excluded from that map.
-
-## Setup
-
-Use Bun for frontend dependencies. The current verified runtime and platform requirements are in [Setup](docs/SETUP.md).
 
 ```bash
 cd frontend
@@ -77,65 +126,80 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-The application works with honest catalogue-unavailable states when no TMDB token is configured.
-For live development data, configure `TMDB_API_KEY` locally as documented in [the frontend guide](frontend/README.md#local-catalogue-configuration).
+### Backend checks
+
+```bash
+cd backend
+mvn test
+```
+
+The application keeps catalogue-unavailable states honest when no TMDB token is
+configured. For live development data, configure `TMDB_API_KEY` locally as
+documented in the [frontend guide](frontend/README.md#local-catalogue-configuration).
 Never give that variable a `VITE_` prefix or commit its value.
 
-| Local development path | Experience |
+### Useful routes
+
+| Route | Purpose |
 |---|---|
 | `/` | Public landing |
-| `/login`, `/register`, `/admin/login` | PRISM member access and SENTINEL administrator credentials/MFA |
-| `/admin/control-room` | Minimal server-verified administrative boundary |
-| `/dev/onboarding` | Isolated Cinema DNA preview |
-| `/dev/app/home` | Isolated AURA preview |
+
+| `/dev/onboarding` | Isolated User Preferences preview |
+| `/dev/app/home` | Isolated User Dashboard preview |
 | `/dev/optics` | Optical material playground |
-| `/dev/eclipse` | Splash/gallery/dither and non-authenticating PRISM V3 previews |
+| `/dev/preview` | Splash/gallery/dither and non-authenticating authentication V3 previews |
 
-Development previews are excluded from production routing. Real `/onboarding` and `/app/*` access requires server-confirmed member state.
-Backend prerequisites/validation limits are [documented separately](backend/README.md); running the frontend alone does not provide authentication. [SENTINEL](docs/SENTINEL.md) documents the real administrative integration and safe provisioning requirements. [ECLIPSE R02](docs/ECLIPSE-R02.md) records the supplied-source landing upgrade; [R01](docs/ECLIPSE.md) retains the matte-auth evidence. Browser acceptance remains explicitly unverified.
 
-### Validate a change
 
-From `frontend/`:
+## Project map
 
-```bash
-bun run typecheck
-bun run test
-bun run build
-```
+| Location | Responsibility |
+|---|---|
+| [frontend/](frontend/README.md) | Landing Page, User Authentication, User Preferences, User Dashboard, catalogue adapter and tests |
+| [backend/](backend/README.md) | Java/Spring Boot API, security, PostgreSQL migrations and deployment status |
+| [docs/](docs/README.md) | Product, design system, decisions, setup and evidence |
+| [scripts/](scripts/check-docs.ts) | Dependency-free documentation and SVG checks |
 
-From the repository root:
+The [repository map](docs/REPOSITORY-MAP.md) explains important source files and
+nested directories. Generated output, dependency caches and private environment
+files are excluded from that map.
 
-```bash
-bun run docs:check
-bun run docs:test
-```
+## Roadmap signal
 
-## Roadmap
+Landing Page, User Authentication, User Preferences and User Dashboard frontend milestones are implemented, with
+acceptance provenance recorded individually. Base backend authentication, account
+persistence, Neon connectivity and production deployment are complete for the
+current foundation.
 
-Landing, PRISM, Cinema DNA and AURA frontend milestones are implemented, with acceptance provenance recorded individually.
-The frontend owner reported checking AURA's visual direction; independent device, browser, security and production verification remain separate.
-Cinema DNA's outstanding browser acceptance has not been silently closed.
 
-Member authentication, account preferences and production catalogue integration remain backend work. SENTINEL administrative authentication is implemented and isolated-test verified; deployment configuration, authorized migration/provisioning and browser acceptance remain pending.
-Full Discover, Cinema Arena, Social, Planner and Library features require their own approved milestones.
-Membership plans and production Arena ranking/acceptance/tie rules remain unresolved.
 
-[Roadmap](docs/ROADMAP.md) · [Acceptance evidence](docs/ACCEPTANCE.md) · [Decisions](docs/DECISIONS.md) · [Changelog](CHANGELOG.md)
+[Roadmap](docs/ROADMAP.md) · [Acceptance evidence](docs/ACCEPTANCE.md) ·
+[Decisions](docs/DECISIONS.md) · [Changelog](CHANGELOG.md)
 
 ## Team
 
 Shreejit Mondal · Rohit Chatterjee · Soumyadeep Santra · Samriddha Dey
 
-See [Contributing](CONTRIBUTING.md) for setup, ownership, review expectations and proposed team conventions.
-Implementation agents follow [AGENTS.md](AGENTS.md); repository owners perform Git write operations manually.
+See [Contributing](CONTRIBUTING.md) for setup, ownership, review expectations and
+proposed team conventions. Implementation agents follow [AGENTS.md](AGENTS.md);
+repository owners perform Git write operations manually.
 
 ## Attribution and licensing
 
-This product uses the TMDB API but is not endorsed or certified by TMDB.
-Regional availability data is provided by JustWatch via TMDB. Listings may change; SHIORI does not host, distribute or stream movies.
-Payments in the academic scope are simulated; no real financial integration is implied.
+This product uses the TMDB API but is not endorsed or certified by TMDB. Regional
+availability data is provided by JustWatch via TMDB. Listings may change; SHIORI
+does not host, distribute or stream movies. Payments in the academic scope are
+simulated; no real financial integration is implied.
 
-The README banner and badges are original, repository-hosted static SVGs with no external resources or tracking.
-Reference-component, font, artwork and redistribution obligations are recorded in [third-party notices](frontend/THIRD_PARTY_NOTICES.md).
-The team has not selected a project licence; ATLAS does not grant licensing clearance or add a code-of-conduct policy.
+The README mark and hero are original, repository-hosted SVGs with no external
+resources or tracking. Reference components, fonts, artwork and redistribution
+obligations are recorded in [third-party notices](frontend/THIRD_PARTY_NOTICES.md).
+The team has not selected a project licence; repository handover does not grant licensing
+clearance or add a code-of-conduct policy.
+
+<br />
+
+<div align="center">
+  <strong>栞 — keep the story of a great movie night.</strong><br />
+  <sub>Discover · Decide · Connect · Experience</sub>
+</div>

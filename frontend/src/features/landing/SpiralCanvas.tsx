@@ -10,7 +10,7 @@ import {
   LinearFilter,
 } from "three";
 import type { CatalogMovie } from "../../services/movieCatalog/movieCatalog.types";
-import { spiralPose } from "./eclipse.model";
+import { spiralPose } from "./preview.model";
 
 interface Props {
   movies: CatalogMovie[];

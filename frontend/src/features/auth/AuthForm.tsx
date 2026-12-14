@@ -58,10 +58,10 @@ function Field({
       .join(" ") || undefined;
 
   return (
-    <div className="prism-field">
+    <div className="auth-field">
       <label htmlFor={id}>{label}</label>
 
-      <div className="prism-input-wrap">
+      <div className="auth-input-wrap">
         <input
           {...props}
           id={id}
@@ -75,7 +75,7 @@ function Field({
         {secret && (
           <button
             type="button"
-            className="prism-eye"
+            className="auth-eye"
             aria-controls={id}
             aria-pressed={visible}
             aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
@@ -88,7 +88,7 @@ function Field({
       </div>
 
       {error && (
-        <span id={`${id}-error`} className="prism-field-error">
+        <span id={`${id}-error`} className="auth-field-error">
           {error}
         </span>
       )}
@@ -101,7 +101,7 @@ export function Notice({ notice }: { notice: AuthNotice | null }) {
 
   return (
     <p
-      className="prism-notice"
+      className="auth-notice"
       data-error={notice.kind === "error"}
       role={notice.kind === "error" ? "alert" : "status"}
     >
@@ -356,7 +356,7 @@ export function AuthForm({
     const canContinue = Boolean(getAuthAdapter()?.continueAdminMfa);
 
     return (
-      <section className="prism-mfa" aria-label="Administrator verification">
+      <section className="auth-mfa" aria-label="Administrator verification">
         <p role="status">
           An additional security check is required. Access remains locked until
           it is completed.
@@ -364,7 +364,7 @@ export function AuthForm({
 
         <button
           type="button"
-          className="prism-submit"
+          className="auth-submit"
           disabled={!canContinue || pending}
           onClick={() => {
             void action.run(async (signal) => {
@@ -386,7 +386,7 @@ export function AuthForm({
         </button>
 
         {!canContinue && (
-          <p className="prism-help">
+          <p className="auth-help">
             Additional verification is currently unavailable. Contact your
             administrator.
           </p>
@@ -394,7 +394,7 @@ export function AuthForm({
 
         <button
           type="button"
-          className="prism-text-button"
+          className="auth-text-button"
           disabled={pending}
           onClick={() => {
             setMfaChallenge(null);
@@ -427,7 +427,7 @@ export function AuthForm({
   }[mode];
 
   const countrySelector = (
-    <div className="prism-field prism-country">
+    <div className="auth-field auth-country">
       <label htmlFor={countryId}>Country code</label>
 
       <select
@@ -464,7 +464,7 @@ export function AuthForm({
       </select>
       <button
         type="button"
-        className="prism-text-button prism-country-toggle"
+        className="auth-text-button auth-country-toggle"
         aria-expanded={countrySearchOpen}
         aria-controls={countrySearchId}
         onClick={() => setCountrySearchOpen((value) => !value)}
@@ -472,13 +472,13 @@ export function AuthForm({
         {countrySearchOpen ? "Close country search" : "Find a country"}
       </button>
       {countrySearchOpen && (
-        <div className="prism-country-filter" id={countrySearchId}>
+        <div className="auth-country-filter" id={countrySearchId}>
           <label htmlFor={`${countrySearchId}-input`}>
             Filter country list
           </label>
           <input
             id={`${countrySearchId}-input`}
-            className="prism-country-search"
+            className="auth-country-search"
             type="search"
             value={countryQuery}
             autoComplete="off"
@@ -491,7 +491,7 @@ export function AuthForm({
               document.getElementById(countryId)?.focus();
             }}
           />
-          <p className="prism-help" role="status">
+          <p className="auth-help" role="status">
             Matching countries appear in the country-code selector above. Your
             current selection is retained.
           </p>
@@ -504,7 +504,7 @@ export function AuthForm({
     <>
       <form
         ref={form}
-        className="prism-form"
+        className="auth-form"
         noValidate
         aria-label={submitLabel}
         aria-busy={pending}
@@ -550,10 +550,10 @@ export function AuthForm({
                 }}
               />
 
-              <div className="prism-identifier-context">
+              <div className="auth-identifier-context">
               <p
                 id={identifierHintId}
-                className="prism-help prism-live-hint"
+                className="auth-help auth-live-hint"
                 aria-live="polite"
               >
                 {detected
@@ -564,7 +564,7 @@ export function AuthForm({
               </p>
 
               <details
-                className="prism-phone-region"
+                className="auth-phone-region"
                 open={regionOpen}
                 onToggle={(event) => {
                   const open = event.currentTarget.open;
@@ -589,7 +589,7 @@ export function AuthForm({
                   }
                 </summary>
                 {countrySelector}
-                <p className="prism-help">
+                <p className="auth-help">
                   Applies to numbers without an international + prefix.
                 </p>
               </details>
@@ -616,7 +616,7 @@ export function AuthForm({
 
           {mode === "signup" && (
             <>
-              <div className="prism-phone-row">
+              <div className="auth-phone-row">
                 {countrySelector}
 
                 <Field
@@ -636,7 +636,7 @@ export function AuthForm({
                 />
               </div>
 
-              <p className="prism-help">
+              <p className="auth-help">
                 India (+91) is selected initially. An international + prefix
                 overrides the selected country.
               </p>
@@ -644,7 +644,7 @@ export function AuthForm({
           )}
 
           {mode !== "forgot" && (
-            <div className={newPassword ? "prism-pair" : undefined}>
+            <div className={newPassword ? "auth-pair" : undefined}>
               <Field
                 label={newPassword ? "New password" : "Password"}
                 name="password"
@@ -668,21 +668,21 @@ export function AuthForm({
           )}
 
           {newPassword && (
-            <p className="prism-help">
+            <p className="auth-help">
               {policy.minLength}–{policy.maxLength} characters. Spaces and
               Unicode are allowed.
             </p>
           )}
 
           {mode === "signin" && (
-            <div className="prism-options">
-              <span className="prism-help">
+            <div className="auth-options">
+              <span className="auth-help">
                 Your account. Either identifier.
               </span>
 
               <button
                 type="button"
-                className="prism-text-button"
+                className="auth-text-button"
                 onClick={onForgot}
               >
                 Forgot password?
@@ -692,7 +692,7 @@ export function AuthForm({
 
           {mode === "signup" && (
             <div>
-              <label className="prism-check">
+              <label className="auth-check">
                 <input
                   type="checkbox"
                   name="terms"
@@ -719,13 +719,13 @@ export function AuthForm({
               </label>
 
               {errors.terms && (
-                <p id={termsErrorId} className="prism-field-error">
+                <p id={termsErrorId} className="auth-field-error">
                   {errors.terms}
                 </p>
               )}
 
               {!getAuthAdapter() && (
-                <p className="prism-help">
+                <p className="auth-help">
                   Account creation and published terms are not available yet.
                 </p>
               )}
@@ -733,12 +733,12 @@ export function AuthForm({
           )}
 
           {mode === "reset" && !getResetContext() && (
-            <p className="prism-help">
+            <p className="auth-help">
               Open a valid password-reset link from your email to continue.
             </p>
           )}
 
-          <button type="submit" className="prism-submit">
+          <button type="submit" className="auth-submit">
             <span>{pending ? "Please wait…" : submitLabel}</span>
             <span aria-hidden="true">→</span>
           </button>
@@ -758,11 +758,11 @@ export function AuthForm({
 
       {mode === "signin" && (
         <>
-          <div className="prism-divider">or continue with</div>
+          <div className="auth-divider">or continue with</div>
 
           <button
             type="button"
-            className="prism-secondary"
+            className="auth-secondary"
             disabled={pending}
             onClick={() => {
               void action.run(async (signal) => {
@@ -783,7 +783,7 @@ export function AuthForm({
 
           <button
             type="button"
-            className="prism-text-button prism-qr-entry"
+            className="auth-text-button auth-qr-entry"
             onClick={onQr}
           >
             Scan a QR code instead <span aria-hidden="true">↗</span>

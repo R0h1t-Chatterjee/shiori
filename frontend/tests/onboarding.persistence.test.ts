@@ -46,7 +46,7 @@ const auth: AuthAdapter = {
   destinations: {
     memberOnboarding: "/legacy-onboarding",
     memberDashboard: "/legacy-home",
-    adminDashboard: "/admin/control-room",
+    adminDashboard: "/admin/dashboard",
   },
   termsUrl: "/terms",
 };
@@ -359,7 +359,7 @@ describe("existing auth completion routing", () => {
   test("administrator destinations stay separate", async () => {
     session = { kind: "admin", userId: "fixture-admin" };
     await finishAuthentication("admin", new AbortController().signal);
-    expect(redirected).toBe("http://localhost/admin/control-room");
+    expect(redirected).toBe("http://localhost/admin/dashboard");
   });
   test("no server session means no authenticated navigation", async () => {
     session = null;

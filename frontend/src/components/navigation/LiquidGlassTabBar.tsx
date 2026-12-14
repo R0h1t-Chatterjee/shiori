@@ -80,7 +80,7 @@ export default function LiquidGlassTabBar({
                   targets?.[next]?.focus();
                 }}
               >
-                <span className="aura-sr-only">{item.name}</span>
+                <span className="member-sr-only">{item.name}</span>
               </Link>
             ))}
           </div>

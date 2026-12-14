@@ -1,0 +1,64 @@
+{
+  "groups": [
+    {
+      "name": "shiori.admin",
+      "type": "com.shiori.admin.AdminConfiguration",
+      "sourceType": "com.shiori.admin.AdminConfiguration"
+    }
+  ],
+  "properties": [
+    {
+      "name": "shiori.admin.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Whether the dedicated administrative authentication service is enabled.",
+      "sourceType": "com.shiori.admin.AdminConfiguration",
+      "defaultValue": false
+    },
+    {
+      "name": "shiori.admin.totp-key",
+      "type": "java.lang.String",
+      "description": "Externally supplied base64-encoded 32-byte TOTP encryption key. Keep this secret out of source and logs.",
+      "sourceType": "com.shiori.admin.AdminConfiguration"
+    },
+    {
+      "name": "shiori.admin.key-version",
+      "type": "java.lang.String",
+      "description": "Version identifying the current TOTP encryption key.",
+      "sourceType": "com.shiori.admin.AdminConfiguration",
+      "defaultValue": "v1"
+    },
+    {
+      "name": "shiori.admin.previous-totp-key",
+      "type": "java.lang.String",
+      "description": "Optional externally supplied previous TOTP encryption key for key rotation. Keep this secret out of source and logs.",
+      "sourceType": "com.shiori.admin.AdminConfiguration"
+    },
+    {
+      "name": "shiori.admin.previous-key-version",
+      "type": "java.lang.String",
+      "description": "Version identifying the optional previous TOTP encryption key; it must differ from the current version.",
+      "sourceType": "com.shiori.admin.AdminConfiguration"
+    },
+    {
+      "name": "shiori.admin.secure-cookie",
+      "type": "java.lang.Boolean",
+      "description": "Whether administrative cookies require HTTPS. Disabling this is permitted only on loopback development servers.",
+      "sourceType": "com.shiori.admin.AdminController",
+      "defaultValue": true
+    },
+    {
+      "name": "shiori.admin.idle-seconds",
+      "type": "java.lang.Long",
+      "description": "Administrative session idle timeout in seconds, from 60 through 1800.",
+      "sourceType": "com.shiori.admin.AdminConfiguration",
+      "defaultValue": 900
+    },
+    {
+      "name": "shiori.admin.absolute-seconds",
+      "type": "java.lang.Long",
+      "description": "Administrative session absolute timeout in seconds, at least the idle timeout and at most 28800.",
+      "sourceType": "com.shiori.admin.AdminConfiguration",
+      "defaultValue": 28800
+    }
+  ]
+}

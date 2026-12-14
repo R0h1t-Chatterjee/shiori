@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title desc">
+  <title id="title">SHIORI mark</title>
+  <desc id="desc">An amber SHIORI bookmark mark inside an obsidian glass tile.</desc>
+  <defs>
+    <radialGradient id="glow" cx="50%" cy="42%" r="70%">
+      <stop stop-color="#FFC247" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#FFC247" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFF1C9" stop-opacity=".26"/>
+      <stop offset=".45" stop-color="#16202A" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#FFC247" stop-opacity=".14"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="152" height="152" rx="34" fill="#090D11" stroke="#FFC247" stroke-opacity=".38" stroke-width="2"/>
+  <rect x="6" y="6" width="148" height="148" rx="32" fill="url(#glow)"/>
+  <rect x="16" y="16" width="128" height="128" rx="26" fill="url(#glass)" stroke="#F4F5F7" stroke-opacity=".1"/>
+  <g fill="none" stroke="#FFC247" stroke-linecap="round">
+    <path d="M27 72a54 54 0 0 1 86-38" stroke-opacity=".55" stroke-width="2">
+      <animateTransform attributeName="transform" type="rotate" from="0 80 80" to="360 80 80" dur="12s" repeatCount="indefinite"/>
+    </path>
+    <path d="M133 88a54 54 0 0 1-86 38" stroke-opacity=".28" stroke-width="2">
+      <animateTransform attributeName="transform" type="rotate" from="360 80 80" to="0 80 80" dur="12s" repeatCount="indefinite"/>
+    </path>
+  </g>
+  <path d="M55 39h50v72l-25-16-25 16z" fill="#FFC247" fill-opacity=".95">
+    <animate attributeName="fill-opacity" values=".78;.98;.78" dur="3.4s" repeatCount="indefinite"/>
+  </path>
+  <text x="80" y="83" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="700" fill="#090D11">栞</text>
+  <circle cx="80" cy="130" r="3" fill="#FFC247">
+    <animate attributeName="r" values="2;5;2" dur="2.6s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".45;1;.45" dur="2.6s" repeatCount="indefinite"/>
+  </circle>
+</svg>

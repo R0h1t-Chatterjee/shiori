@@ -1,16 +1,16 @@
 # API contracts
 
-## SENTINEL implemented administrative contract
+## Admin API
 
-The approved SENTINEL task establishes real `/api/admin` request/response contracts and a dedicated production HTTP adapter. [Exact endpoint/DTO/authorization table](SENTINEL.md#implemented-api-contract) is authoritative; the older generic AuthAdapter.adminSignIn(email) is compatibility source and is not used by active administrator routes. Existing member contracts below remain unchanged and unintegrated.
+The checkout contains a dedicated administrator adapter and matching Spring API under `/api/admin`. The endpoint, request/response and authorization table in [Admin security](ADMIN-SECURITY.md#implemented-api-contract) is authoritative. The older generic `AuthAdapter.adminSignIn(email)` declaration remains unused by administrator routes. The member authentication adapter is not configured.
 
-All admin mutations require same-origin cookies and a fresh synchronizer token from GET `/api/admin/auth/csrf`, in `X-SENTINEL-CSRF`. ID/password/category POST returns only an expiring bound MFA challenge; server TOTP validation alone may issue a separate opaque HttpOnly session cookie. Category is never a grant; prefix never authorizes. Every session/protected operation resolves current status/MFA/version/role. Provisioning/status/audit are Super Admin-only, with recent MFA for sensitive mutations. Shared Neon/production/browser verification is not implied by isolated real HTTP tests.
+Admin mutations require same-origin cookies and a fresh synchronizer token from GET `/api/admin/auth/csrf`, sent in `X-ADMIN-CSRF`. ID/password/category POST returns only an expiring, browser-bound MFA challenge; server TOTP validation may then issue a separate opaque HttpOnly session cookie. Category is never a grant and an ID prefix never authorizes. Protected operations resolve current status, MFA, credential version and role. Provisioning, status changes and audit access are Super Admin-only, with recent MFA for sensitive changes. Source and prior disposable-database HTTP evidence do not establish shared-database or production acceptance.
 
-ECLIPSE note (2026-12-10): current integration checkout 14435fd includes owner-merged backend source. The earlier absence statements below refer to bf3dee2. ECLIPSE changes authentication presentation only: AuthAdapter, validation policy, QR challenge/session authority and catalogue transport are byte-preserved. Development form previews validate input but issue no authentication requests; QR preview still renders an explicit non-scannable DEMO. No production session or backend contract is introduced.
+Frontend presentation updates dated 2026-12-10 changed authentication visuals only. The authentication adapter, validation rules, QR challenge/session authority and catalogue transport were preserved at that checkpoint. Development form previews validate input but issue no authentication requests; the QR preview is explicitly marked as a non-scannable demonstration. No production member session is created by those previews.
 
-Frontend boundary snapshot: 2026-12-08; backend-branch observations reconciled 2026-12-09. **No production HTTP contract or live React authentication integration is verified.** Frontend methods below remain internal TypeScript boundaries; separate branch endpoint source is recorded explicitly rather than presented as integrated functionality.
+Member frontend boundary snapshot: 2026-12-08; backend-branch observations reconciled 2026-12-09. **Member sign-in is not connected to the Spring API.** Member frontend methods below remain internal TypeScript boundaries; the administrator API is a separate implemented flow described above.
 
-The merged checkout contains no backend implementation. Original ATLAS bootstrap observations are historical; origin/backend at 1f16fe8 now contains PostgreSQL/JPA/Flyway and security/auth source. See [branch status](../backend/README.md). Root documentation tooling adds no endpoint or production integration.
+The current local checkout contains Java/Spring/PostgreSQL/Flyway source. The earlier repository-handover snapshot and pinned branch observations below are historical and do not describe the current local paths. See the [backend guide](../backend/README.md). Root documentation tooling adds no endpoint or production integration.
 
 ## Backend branch observations
 
@@ -24,7 +24,7 @@ Read-only inspection of [AuthController](https://github.com/ZenX-Soumyadeep/shio
 | `GET /api/auth/me` | Returns message/username/role; no immutable userId or onboarding-completion field in this response |
 | `/api/auth/logout` security configuration | Invalidates session, clears authentication and deletes JSESSIONID; method/CSRF/client behavior still requires agreement and runtime verification |
 
-These declarations are **not a ratified production contract**. Registration lacks PRISM's full-name/phone/terms fields; branch login accepts username/email rather than verified phone. Branch registration validates password length 8–72, while the current frontend default policy is 15–128 codepoints. Member/admin mapping, stable identity/onboarding status, CSRF/cookie/CORS behavior and error handling need coordinated fixtures. QR approval, OAuth, recovery, verification/OTP, separate admin/MFA, preference and personal-action contracts are not supplied by this branch inspection. Do not wire adapters or infer server authorization from these docs. No backend build, migration, security audit or live endpoint test was run.
+These declarations are **not a ratified production contract**. Registration lacks authentication's full-name/phone/terms fields; branch login accepts username/email rather than verified phone. Branch registration validates password length 8–72, while the current frontend default policy is 15–128 codepoints. Member/admin mapping, stable identity/onboarding status, CSRF/cookie/CORS behavior and error handling need coordinated fixtures. QR approval, OAuth, recovery, verification/OTP, separate admin/MFA, preference and personal-action contracts are not supplied by this branch inspection. Do not wire adapters or infer server authorization from these docs. No backend build, migration, security audit or live endpoint test was run.
 
 ## Current authentication boundary
 
@@ -61,13 +61,13 @@ Member `ServerSession` includes `userId` and `onboardingComplete`; admin session
 
 Agree actual transport/endpoints, input/output types, field/error semantics, identity/permission checks, session and CSRF behavior, cancellation/retry/idempotency rules where relevant, authoritative deadlines/transitions and acceptance fixtures. Do not log or expose credentials while specifying these boundaries. No HTTP method, URL, cookie/JWT strategy or error schema has been approved by this document.
 
-For Arena, agree room eligibility, nominations/bans, deck freeze, private ballots, two YES-only Priority Picks, Vote Lock acknowledgement, deadlines, final review, bounded repair, Final Cut and host confirmation without overrides. The unresolved production policies are centralized in [DECISIONS](DECISIONS.md); do not lift hardcoded landing-demo outcomes into server logic.
+For Cinema Arena, agree room eligibility, nominations/bans, deck freeze, private ballots, two YES-only Priority Picks, Vote Lock acknowledgement, deadlines, Decision Conclusion, Final Cut and host confirmation without overrides. The unresolved production policies are centralized in [DECISIONS](DECISIONS.md); do not lift hardcoded Landing Page demonstration outcomes into server logic.
 
 ## Data and mock isolation
 
 [heroArtwork.ts](../frontend/src/features/landing/heroArtwork.ts) provides curated local artwork; it is not a trending endpoint. A future movie-data/trending boundary requires an agreed backend contract and must not expose provider credentials in the frontend. [ArenaDemo](../frontend/src/features/landing/ArenaDemo.tsx) is simulated; QR visual preview is DEV-gated. Future mock adapters must be explicitly isolated/labelled and unable to establish real authentication or authoritative room results.
 
-## Cinema DNA catalogue: temporary development integration
+## User Preferences catalogue: temporary development integration
 
 [MovieCatalogAdapter](../frontend/src/services/movieCatalog/movieCatalog.types.ts) separates onboarding from TMDB transport. Vite's server-only [middleware](../frontend/dev/tmdbProxy.ts) exposes a local `/__dev/catalog` prefix only during development. It permits catalogue GETs for genres, popular/search/discover movies, positive-ID movie details, image configuration, languages and regional provider lists. Unexpected operations/parameters, duplicate parameters, caller credentials and mutations are rejected. Adult results are suppressed where supported and filtered again in mapping; image URLs use HTTPS and fixed TMDB CDN sizes.
 
@@ -79,7 +79,7 @@ Create an ignored `frontend/.env.local` locally with `TMDB_API_KEY` set to the T
 
 With missing/unauthorized configuration, catalogue panels report an error and optional language/mood/habit collection still works; no live movie or genre response is fabricated. On 2026-12-08, live genres, Arrival search and India provider requests through the development proxy returned HTTP 200 with valid result arrays. These transport probes do not establish browser search/animation/poster behavior. Relevant official references: [application authentication](https://developer.themoviedb.org/docs/authentication-application), [image URL guidance](https://developer.themoviedb.org/docs/image-basics), [provider catalogue](https://developer.themoviedb.org/reference/watch-providers-movie-list), [attribution](https://developer.themoviedb.org/docs/faq).
 
-## Cinema DNA preference boundary
+## User Preferences persistence boundary
 
 [OnboardingPreferenceAdapter](../frontend/src/features/onboarding/onboarding.types.ts) defines internal `load`, `saveDraft` and `complete` operations with user-scoped snapshots; these are not HTTP DTOs/endpoints. Drafts contain TMDB genre/favourite/provider IDs, language codes, SHIORI mood IDs, runtime, viewing company, region, progress and completion. `shiori.cinema-dna.preview.v1` stores only non-sensitive development-preview preferences. Production account preferences never fall back to local storage.
 
@@ -87,12 +87,12 @@ Member identity is rechecked before and after asynchronous operations. Client du
 
 ## TMDB attribution and licensing
 
-Cinema DNA's Credits disclosure includes the required notice and an unmodified official logo downloaded from [TMDB's attribution page](https://www.themoviedb.org/about/logos-attribution): [logo source](https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg). Keep it subordinate to SHIORI branding and do not imply endorsement. TMDB's developer/commercial terms and artwork rights still require confirmation for the intended distribution. Existing PRISM reference-component licensing remains separately unverified; this integration does not resolve it.
+User Preferences's Credits disclosure includes the required notice and an unmodified official logo downloaded from [TMDB's attribution page](https://www.themoviedb.org/about/logos-attribution): [logo source](https://www.themoviedb.org/assets/v4/logos/v2/blue_short-8e7b30f73a4020692ccca9c88bafe5dcb6f8a62a4c6bc55cd9ba82bb2cd95f6c.svg). Keep it subordinate to SHIORI branding and do not imply endorsement. TMDB's developer/commercial terms and artwork rights still require confirmation for the intended distribution. Existing authentication reference-component licensing remains separately unverified; this integration does not resolve it.
 
-## AURA catalogue/account extensions
+## User Dashboard catalogue/account extensions
 
 The same catalogue adapter now optionally supports preference discovery, trailer metadata and per-movie regional availability. Its allowlist adds only `/movie/{id}/videos` and `/movie/{id}/watch/providers`; discovery accepts bounded genre/provider OR-lists, one original language per request, runtime bounds, region and pages 1–3. Adult/video suppression remains server-owned. Responses include actual synopsis/runtime; trailer URLs are constructed only for valid YouTube trailer keys and provider links only for HTTPS TMDB watch pages. JustWatch is explicitly attributed alongside TMDB. These are upstream TMDB operations, not invented Spring routes.
 
-[App account boundaries](../frontend/src/features/app/app.services.ts) inject member profile, identity-scoped logout and personal movie read/set operations. No default adapter persists account actions. DEV preview actions are temporary in-memory preferences; production controls require a successful account state read and durable acknowledgement. Like/Dislike are exclusive and unrelated to Arena ballots. Remind/Rewatch remain unavailable.
+[App account boundaries](../frontend/src/features/app/app.services.ts) inject member profile, identity-scoped logout and personal movie read/set operations. No default adapter persists account actions. DEV preview actions are temporary in-memory preferences; production controls require a successful account state read and durable acknowledgement. Like/Dislike are exclusive and unrelated to Cinema Arena ballots. Remind/Rewatch remain unavailable.
 
 Member identity/completion is checked before and after operations and before publishing combined profile/preferences. A mismatch invalidates the shell immediately. Personal mutations serialize per user/movie beyond UI cancellation; reads wait for dispatched writes. Unknown outcomes disable writes until reloading server state. Dispatched logout settles independently of a dialog, requires a fresh no-session result and invalidates the shell even on failure. The future backend must enforce expected identity, ownership, revisions/idempotency, durable ordering and cross-tab/session revocation. No actual account endpoints or production authentication are configured.
