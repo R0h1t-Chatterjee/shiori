@@ -195,7 +195,7 @@ The README mark and hero are original, repository-hosted SVGs with no external
 resources or tracking. Reference components, fonts, artwork and redistribution
 obligations are recorded in [third-party notices](frontend/THIRD_PARTY_NOTICES.md).
 The team has not selected a project licence; ATLAS does not grant licensing
-clearance or add a code-of-conduct policy.
+clearance or add a code-of-conduct policy .
 
 <br />
 
