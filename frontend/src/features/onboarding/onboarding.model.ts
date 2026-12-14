@@ -60,7 +60,7 @@ export const ACTS = [
   "The Opening Scene",
   "Discover Your Taste",
   "Your Cinema Habits",
-  "Your Cinema DNA",
+  "Your User Preferences",
 ];
 export const ACT_FOR_STAGE: Record<OnboardingStage, number> = {
   opening: 0,

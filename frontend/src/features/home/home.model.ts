@@ -42,7 +42,7 @@ export function rankForDna(
     .sort((a, b) => score(b.movie) - score(a.movie) || a.index - b.index)
     .map(({ movie }) => movie);
 }
-export async function loadDnaRecommendations(
+export async function loadPreferenceRecommendations(
   catalog: MovieCatalogAdapter,
   preferences: OnboardingPreferences | null,
   signal: AbortSignal,

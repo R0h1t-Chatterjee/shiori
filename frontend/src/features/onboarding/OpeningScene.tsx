@@ -33,7 +33,7 @@ const TOUR = [
     number: "04",
     title: "Keep the stories that matter.",
     detail:
-      "A planned home for your watchlist and viewing history, separate from your Arena votes.",
+      "A planned home for your watchlist and viewing history, separate from your Cinema Arena votes.",
     icon: "▥",
   },
 ];
@@ -60,37 +60,37 @@ export function OpeningScene({
     : CURATED_HERO_ARTWORK;
   const card = tour === null ? null : TOUR[tour];
   return (
-    <section className="dna-opening" aria-labelledby="dna-scene-title">
-      <div className="dna-welcome-copy">
-        <p className="dna-eyebrow">A story only you can write</p>
-        <h1 id="dna-scene-title" tabIndex={-1}>
+    <section className="preferences-opening" aria-labelledby="preferences-scene-title">
+      <div className="preferences-welcome-copy">
+        <p className="preferences-eyebrow">A story only you can write</p>
+        <h1 id="preferences-scene-title" tabIndex={-1}>
           Every great story
           <br />
           starts with <em>you.</em>
         </h1>
-        <p className="dna-lede">
+        <p className="preferences-lede">
           The films you love. The worlds you escape to.
           <br />
           Let’s find the cinema that feels like you.
         </p>
-        <button className="dna-primary" type="button" onClick={onBegin}>
-          Discover my DNA <span aria-hidden="true">↗</span>
+        <button className="preferences-primary" type="button" onClick={onBegin}>
+          Discover my preferences <span aria-hidden="true">↗</span>
         </button>
-        <p className="dna-whisper">
+        <p className="preferences-whisper">
           Four acts. No wrong answers. Every choice is optional.
         </p>
       </div>
       <div
-        className="dna-ticket-stage"
+        className="preferences-ticket-stage"
         aria-label={
           movies.length ? "Popular movies from TMDB" : "Curated welcome artwork"
         }
       >
-        <div className="dna-ticket-orbit" aria-hidden="true" />
+        <div className="preferences-ticket-orbit" aria-hidden="true" />
         {artworks.map((art, index) => (
           <button
             key={art.id}
-            className={`dna-glass-ticket dna-glass-ticket-${index}`}
+            className={`preferences-glass-ticket preferences-glass-ticket-${index}`}
             type="button"
             aria-label={`Explore the atmosphere of ${art.title}`}
             onPointerEnter={() => {
@@ -110,25 +110,25 @@ export function OpeningScene({
             }}
           >
             <Poster src={art.imageUrl} />
-            <span className="dna-ticket-bevel" />
-            <span className="dna-ticket-label">
+            <span className="preferences-ticket-bevel" />
+            <span className="preferences-ticket-label">
               <span>SHIORI · ADMIT ONE</span>
               <strong>{art.title}</strong>
               <span>YOUR NEXT GREAT STORY</span>
             </span>
-            <span className="dna-ticket-hole" aria-hidden="true" />
+            <span className="preferences-ticket-hole" aria-hidden="true" />
           </button>
         ))}
-        <span className="dna-ticket-caption">
+        <span className="preferences-ticket-caption">
           {movies.length
             ? "A glimpse of the movies waiting for you"
             : "Curated artwork · live catalogue optional"}
         </span>
       </div>
-      <div className="dna-tour">
+      <div className="preferences-tour">
         <button
           type="button"
-          className="dna-text-button"
+          className="preferences-text-button"
           aria-expanded={tour !== null}
           onClick={() => setTour(tour === null ? 0 : null)}
         >
@@ -136,7 +136,7 @@ export function OpeningScene({
           <span aria-hidden="true">↗</span>
         </button>
         {card && (
-          <div className="dna-tour-panel">
+          <div className="preferences-tour-panel">
             <nav aria-label="Product tour">
               {TOUR.map((item, index) => (
                 <button
@@ -149,10 +149,10 @@ export function OpeningScene({
                 </button>
               ))}
             </nav>
-            <div key={card.name} className="dna-tour-story">
+            <div key={card.name} className="preferences-tour-story">
               <span aria-hidden="true">{card.icon}</span>
               <div>
-                <p className="dna-eyebrow">
+                <p className="preferences-eyebrow">
                   {card.number} / {card.name}
                 </p>
                 <h2>{card.title}</h2>

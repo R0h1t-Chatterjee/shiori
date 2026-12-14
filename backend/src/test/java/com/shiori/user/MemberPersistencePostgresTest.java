@@ -67,8 +67,8 @@ class MemberPersistencePostgresTest {
                         "--shiori.member.terms.enabled=true",
                         "--shiori.member.terms.version=member-test-terms-v1",
                         "--shiori.member.terms.development-fixture=true",
-                        "--shiori.sentinel.enabled=true",
-                        "--shiori.sentinel.totp-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
+                        "--shiori.admin.enabled=true",
+                        "--shiori.admin.totp-key=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=");
 
         userService = context.getBean(UserService.class);
         users = context.getBean(UserRepository.class);

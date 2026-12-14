@@ -16,7 +16,7 @@ import {
 import { dominantArtworkColor } from "../src/utils/artworkColor";
 import type { ServerSession } from "../src/features/auth/auth.types";
 
-describe("Cinema DNA preference state", () => {
+describe("User Preferences state", () => {
   test("new drafts are open-discovery profiles with India as viewing region", () => {
     const p = createPreferences();
     expect(p.region).toBe("IN");

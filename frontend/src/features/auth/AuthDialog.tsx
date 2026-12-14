@@ -3,8 +3,8 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
 
 import { AuthForm } from "./AuthForm";
-import SentinelAuth from "./sentinel/SentinelAuth";
-import type { AdminCategory } from "./sentinel/sentinel.service";
+import AdminAuth from "../admin/AdminAuth";
+import type { AdminCategory } from "../admin/admin.service";
 import type { TransitionPhase } from "./AuthGlass";
 import { AuthGlass } from "./AuthGlass";
 import { PasskeyPanel } from "./PasskeyPanel";
@@ -36,7 +36,7 @@ const COPY: Record<AuthView, { title: string; subtitle: string }> = {
     subtitle: "A secure way to sign in on a compatible device.",
   },
   admin: {
-    title: "Control Room.",
+    title: "Admin dashboard.",
     subtitle: "Individual identity. Mandatory authenticator verification.",
   },
 };
@@ -362,7 +362,7 @@ export default function AuthDialog({
       className="prism-dialog"
       data-view={view}
       data-admin={isAdmin}
-      data-sentinel-category={isAdmin?adminCategory:undefined}
+      data-admin-category={isAdmin?adminCategory:undefined}
       data-passkey-open={passkeyOpen ? "true" : undefined}
       data-closing={closing}
       aria-labelledby={titleId}
@@ -437,7 +437,7 @@ export default function AuthDialog({
             <span aria-hidden="true">栞</span>
             SHIORI{" "}
             <span className="prism-edition">
-              {isAdmin ? "Restricted · SENTINEL" : "PRISM"}
+              {isAdmin ? "Restricted · ADMIN" : "PRISM"}
             </span>
           </p>
 
@@ -471,7 +471,7 @@ export default function AuthDialog({
             <PasskeyPanel source={passkeySource.current} reduced={reduced} active={active} preview={import.meta.env.DEV && Boolean(previewView)} onBack={() => { setPasskeyRequested(false); if (import.meta.env.DEV) onPreviewView?.("signin"); }} />
           </>
         ) : view === "admin" ? (
-          <SentinelAuth key={`sentinel:${location.pathname}`} active={active} reduced={reduced} preview={import.meta.env.DEV && Boolean(previewView)} onCategory={setAdminCategory}/>
+          <AdminAuth key={`admin:${location.pathname}`} active={active} reduced={reduced} preview={import.meta.env.DEV && Boolean(previewView)} onCategory={setAdminCategory}/>
         ) : (
           <AuthForm
             key={`${view}:${location.search}`}

@@ -24,7 +24,7 @@
 </div>
 
 <p align="center">
-  <img src="docs/assets/shiori-readme-hero.svg" width="100%" alt="SHIORI — an animated obsidian cinema stage with amber glass reels." />
+  <img src="docs/assets/shiori-readme-hero.svg" width="100%" alt="SHIORI — a dark cinema stage with amber glass reels." />
 </p>
 
 <p align="center"><sub>Discover a feeling. Decide together. Make the night count.</sub></p>
@@ -37,7 +37,7 @@ Movie night should not dissolve into twenty open tabs and one exhausted group ch
 SHIORI turns taste into a shared cinema moment:
 
 ```text
-  YOUR TASTE  →  CINEMA DNA  →  SHARED DISCOVERY  →  ARENA DECISION  →  MOVIE NIGHT
+  YOUR TASTE  →  User Preferences  →  SHARED DISCOVERY  →  CINEMA ARENA  →  MOVIE NIGHT
 ```
 
 > [!NOTE]
@@ -50,20 +50,20 @@ SHIORI turns taste into a shared cinema moment:
 <table>
   <tr>
     <td width="25%" valign="top">
-      <h3>🎞️ PRISM</h3>
+      <h3>🎞️ User Authentication</h3>
       <p><strong>Enter the cinema.</strong><br />Member and administrator identity surfaces with a deployed session-auth foundation.</p>
     </td>
     <td width="25%" valign="top">
-      <h3>🧬 CINEMA DNA</h3>
+      <h3>User Preferences</h3>
       <p><strong>Find your pattern.</strong><br />A four-act preference journey that turns individual taste into a useful signal.</p>
     </td>
     <td width="25%" valign="top">
-      <h3>🌌 AURA</h3>
+      <h3>User Dashboard</h3>
       <p><strong>Make it yours.</strong><br />A cinematic home shell for discovery, search and personal movie context.</p>
     </td>
     <td width="25%" valign="top">
-      <h3>🎬 ARENA</h3>
-      <p><strong>Choose together.</strong><br />The shared room for movie decisions, ballots and future consensus flows.</p>
+      <h3>Cinema Arena</h3>
+      <p><strong>Choose together.</strong><br />The collaborative room for AI Fusion, private ballots, Decision Conclusion and Final Cut. Production voting rules remain pending.</p>
     </td>
   </tr>
 </table>
@@ -73,17 +73,17 @@ SHIORI turns taste into a shared cinema moment:
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>PRISM identity</h3>
+      <h3>User Authentication</h3>
       <p>Optical glass interfaces for the member and administrator entry points. The backend foundation currently supports CSRF-protected registration, login, session lookup and logout.</p>
     </td>
     <td width="50%" valign="top">
-      <h3>Cinema DNA</h3>
+      <h3>User Preferences</h3>
       <p>Four acts of intentional questions, interactive preference signals and a cinematic reveal. Persistence is kept separate until the server contract is ready.</p>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <h3>AURA shell</h3>
+      <h3>User Dashboard</h3>
       <p>A six-destination application shell with Home, search, movie details and optical materials. Product modules are being delivered as separate milestones.</p>
     </td>
     <td width="50%" valign="top">
@@ -108,13 +108,13 @@ SHIORI turns taste into a shared cinema moment:
 
 ```mermaid
 flowchart LR
-  Public[Public landing] --> Prism[PRISM identity]
-  Prism -->|server-confirmed member| DNA[Cinema DNA]
-  DNA --> Aura[AURA home]
-  Aura --> Catalog[Movie catalogue]
-  Aura --> Arena[Cinema Arena]
+  Landing[Landing Page] --> Authentication[User Authentication]
+  Authentication -->|server-confirmed member| Preferences[User Preferences]
+  Preferences --> UserDashboard[User Dashboard home]
+  UserDashboard --> Catalog[Movie catalogue]
+  UserDashboard --> Arena[Cinema Arena]
   Arena --> Choice[One shared movie night]
-  style Prism fill:#ffc247,color:#090d11,stroke:#ffc247
+  style Authentication fill:#ffc247,color:#090d11,stroke:#ffc247
   style Choice fill:#36d399,color:#090d11,stroke:#36d399
 ```
 
@@ -144,10 +144,10 @@ Never give that variable a `VITE_` prefix or commit its value.
 |---|---|
 | `/` | Public landing |
 
-| `/dev/onboarding` | Isolated Cinema DNA preview |
-| `/dev/app/home` | Isolated AURA preview |
+| `/dev/onboarding` | Isolated User Preferences preview |
+| `/dev/app/home` | Isolated User Dashboard preview |
 | `/dev/optics` | Optical material playground |
-| `/dev/eclipse` | Splash/gallery/dither and non-authenticating PRISM V3 previews |
+| `/dev/preview` | Splash/gallery/dither and non-authenticating authentication V3 previews |
 
 
 
@@ -155,7 +155,7 @@ Never give that variable a `VITE_` prefix or commit its value.
 
 | Location | Responsibility |
 |---|---|
-| [frontend/](frontend/README.md) | Landing, PRISM, Cinema DNA, AURA, catalogue adapter and tests |
+| [frontend/](frontend/README.md) | Landing Page, User Authentication, User Preferences, User Dashboard, catalogue adapter and tests |
 | [backend/](backend/README.md) | Java/Spring Boot API, security, PostgreSQL migrations and deployment status |
 | [docs/](docs/README.md) | Product, design system, decisions, setup and evidence |
 | [scripts/](scripts/check-docs.ts) | Dependency-free documentation and SVG checks |
@@ -166,7 +166,7 @@ files are excluded from that map.
 
 ## Roadmap signal
 
-Landing, PRISM, Cinema DNA and AURA frontend milestones are implemented, with
+Landing Page, User Authentication, User Preferences and User Dashboard frontend milestones are implemented, with
 acceptance provenance recorded individually. Base backend authentication, account
 persistence, Neon connectivity and production deployment are complete for the
 current foundation.
@@ -194,7 +194,7 @@ simulated; no real financial integration is implied.
 The README mark and hero are original, repository-hosted SVGs with no external
 resources or tracking. Reference components, fonts, artwork and redistribution
 obligations are recorded in [third-party notices](frontend/THIRD_PARTY_NOTICES.md).
-The team has not selected a project licence; ATLAS does not grant licensing
+The team has not selected a project licence; repository handover does not grant licensing
 clearance or add a code-of-conduct policy.
 
 <br />

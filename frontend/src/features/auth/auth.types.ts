@@ -3,6 +3,7 @@ import type { PasskeyAdapter } from "./passkey";
 import type { PasskeyManagementAdapter } from "./passkeyManagement";
 
 export type AuthFormMode = "signin" | "signup" | "forgot" | "reset" | "admin";
+export type MemberAuthFormMode = Exclude<AuthFormMode, "admin">;
 
 export type AuthView = AuthFormMode | "passkey";
 

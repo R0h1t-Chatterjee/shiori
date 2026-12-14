@@ -43,7 +43,7 @@ async function assertOk(response: Response, unauthorizedMessage = "Email or pass
 export function createSpringAuthAdapter(fetcher: typeof fetch = fetch): AuthAdapter & AppAccountAdapter {
   const request = async (input: RequestInfo | URL, init?: RequestInit) => fetcher(input, init);
   return {
-    destinations: { memberOnboarding: "/onboarding", memberDashboard: "/app/home", adminDashboard: "/admin/control-room" },
+    destinations: { memberOnboarding: "/onboarding", memberDashboard: "/app/home", adminDashboard: "/admin/dashboard" },
     termsUrl: "/terms",
     async getServerSession(signal): Promise<ServerSession | null> {
       const response = await request("/api/auth/me", { credentials: "include", cache: "no-store", signal, headers: { Accept: "application/json" } });

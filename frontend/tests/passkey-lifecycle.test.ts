@@ -108,7 +108,7 @@ describe("passkey component lifecycle", () => {
     };
     const authAdapter = {
       getServerSession: async () => ({ kind: "member" as const, userId: "m1", onboardingComplete: true }),
-      destinations: { memberOnboarding: "/onboarding", memberDashboard: "/app/home", adminDashboard: "/admin/control-room" },
+      destinations: { memberOnboarding: "/onboarding", memberDashboard: "/app/home", adminDashboard: "/admin/dashboard" },
       termsUrl: "/terms",
     } as any;
     const h = harness(

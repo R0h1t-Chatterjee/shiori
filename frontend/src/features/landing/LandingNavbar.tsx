@@ -3,11 +3,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 
 import PaneButton from "../../components/ui/PaneButton";
-import LiquidNavbar from "./waterline/LiquidNavbar";
+import LiquidNavbar from "./navigation/LiquidNavbar";
 import {
   LANDING_SECTIONS,
   useLandingSections,
-} from "./waterline/useLandingSections";
+} from "./navigation/useLandingSections";
 import "../../styles/landing-navbar.css";
 
 export default function LandingNavbar({
@@ -138,7 +138,7 @@ export default function LandingNavbar({
         <div
           ref={menuRef}
           id="public-mobile-navigation"
-          className="public-navbar-waterline"
+          className="public-navbar-navigation"
           hidden={!desktop && !menuOpen}
         >
           <LiquidNavbar

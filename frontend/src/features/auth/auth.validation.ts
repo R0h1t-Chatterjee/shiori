@@ -3,7 +3,7 @@ import { getCountries, getCountryCallingCode } from "libphonenumber-js";
 import { parsePhoneNumberWithError } from "libphonenumber-js/max";
 
 import type {
-  AuthFormMode,
+  MemberAuthFormMode,
   AuthIdentifier,
   PasswordPolicy,
 } from "./auth.types";
@@ -98,7 +98,7 @@ export function passwordIssue(
 
 export function validateForm(
   data: FormData,
-  mode: AuthFormMode,
+  mode: MemberAuthFormMode,
   _country: CountryCode,
   policy: PasswordPolicy,
 ): FieldErrors {
@@ -110,7 +110,7 @@ export function validateForm(
     }
   }
 
-  if (mode === "signup" || mode === "forgot" || mode === "admin") {
+  if (mode === "signup" || mode === "forgot") {
     if (!validEmail(text(data, "email"))) {
       errors.email = "Enter a valid email address.";
     }
@@ -131,7 +131,7 @@ export function validateForm(
     }
   }
 
-  if (mode === "signin" || mode === "admin") {
+  if (mode === "signin") {
     if (!text(data, "password")) {
       errors.password = "Enter your password.";
     }

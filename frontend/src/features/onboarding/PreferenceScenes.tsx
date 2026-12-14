@@ -70,18 +70,18 @@ export function GenreSelection({
     },
   );
   return (
-    <section aria-labelledby="dna-scene-title">
-      <p className="dna-eyebrow">Act II · Scene 01</p>
-      <h1 id="dna-scene-title" tabIndex={-1}>
+    <section aria-labelledby="preferences-scene-title">
+      <p className="preferences-eyebrow">Act II · Scene 01</p>
+      <h1 id="preferences-scene-title" tabIndex={-1}>
         What pulls you
         <br />
         <em>into a story?</em>
       </h1>
-      <p className="dna-lede">
+      <p className="preferences-lede">
         Pick the worlds you keep coming back to. Choose as many as you like.
       </p>
-      <div className="dna-selection-summary" role="status">
-        <span className="dna-live-dot" />
+      <div className="preferences-selection-summary" role="status">
+        <span className="preferences-live-dot" />
         {draft.genreIds.length
           ? `${draft.genreIds.length} genres in your mix`
           : "Your screen is wide open"}
@@ -95,7 +95,7 @@ export function GenreSelection({
           retry={retry}
         />
       ) : genres.length ? (
-        <div className="dna-genre-grid">
+        <div className="preferences-genre-grid">
           {genres.map((genre, index) => {
             const movie =
               art.data.get(genre.id) ??
@@ -105,7 +105,7 @@ export function GenreSelection({
               <button
                 key={genre.id}
                 type="button"
-                className="dna-genre-card"
+                className="preferences-genre-card"
                 aria-pressed={selected}
                 onClick={() => onToggle(genre.id)}
                 onPointerEnter={() => {
@@ -122,14 +122,14 @@ export function GenreSelection({
                     null
                   }
                 />
-                <span className="dna-genre-shade" />
-                <span className="dna-card-index">
+                <span className="preferences-genre-shade" />
+                <span className="preferences-card-index">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="dna-selection-mark" aria-hidden="true">
+                <span className="preferences-selection-mark" aria-hidden="true">
                   {selected ? "✓" : "+"}
                 </span>
-                <span className="dna-genre-copy">
+                <span className="preferences-genre-copy">
                   <strong>{genre.name}</strong>
                   <span>
                     {movie?.title ?? "A world waiting to be explored"}
@@ -140,7 +140,7 @@ export function GenreSelection({
           })}
         </div>
       ) : (
-        <p className="dna-empty">
+        <p className="preferences-empty">
           No genres were returned. You can retry or skip this scene.
         </p>
       )}
@@ -194,29 +194,29 @@ export function LanguageMoodSelection({
       ? values.filter((v) => v !== value)
       : [...values, value];
   return (
-    <section aria-labelledby="dna-scene-title">
-      <p className="dna-eyebrow">Act II · Scene 02</p>
-      <h1 id="dna-scene-title" tabIndex={-1}>
+    <section aria-labelledby="preferences-scene-title">
+      <p className="preferences-eyebrow">Act II · Scene 02</p>
+      <h1 id="preferences-scene-title" tabIndex={-1}>
         Stories speak
         <br />
         <em>your language.</em>
       </h1>
-      <p className="dna-lede">
+      <p className="preferences-lede">
         The languages you love. The feelings you chase.
       </p>
-      <fieldset className="dna-choice-field">
+      <fieldset className="preferences-choice-field">
         <legend>Which languages feel like home?</legend>
         <p>Pick freely. Subtitles are always an invitation.</p>
         {languageError && (
-          <p className="dna-caption" role="status">
+          <p className="preferences-caption" role="status">
             Built-in language choices shown; the live language list is
             unavailable.
           </p>
         )}
-        <div className="dna-language-options">
+        <div className="preferences-language-options">
           {options.map((language) => (
             <button
-              className="dna-chip"
+              className="preferences-chip"
               key={language.code}
               type="button"
               aria-pressed={draft.languageCodes.includes(language.code)}
@@ -234,18 +234,18 @@ export function LanguageMoodSelection({
           ))}
         </div>
       </fieldset>
-      <fieldset className="dna-choice-field">
+      <fieldset className="preferences-choice-field">
         <legend>What are you in the mood for?</legend>
         <p>
           SHIORI mood preferences, chosen by you. These are not TMDB genres or
           AI classifications.
         </p>
-        <div className="dna-mood-grid">
+        <div className="preferences-mood-grid">
           {MOODS.map((mood) => (
             <button
               key={mood.id}
               type="button"
-              className="dna-mood-card"
+              className="preferences-mood-card"
               style={{
                 borderColor: draft.moodIds.includes(mood.id)
                   ? mood.color
@@ -257,7 +257,7 @@ export function LanguageMoodSelection({
               }
             >
               <span
-                className="dna-mood-symbol"
+                className="preferences-mood-symbol"
                 style={{ color: mood.color }}
                 aria-hidden="true"
               >
@@ -265,14 +265,14 @@ export function LanguageMoodSelection({
               </span>
               <strong>{mood.label}</strong>
               <span>{mood.detail}</span>
-              <span className="dna-mood-check" aria-hidden="true">
+              <span className="preferences-mood-check" aria-hidden="true">
                 {draft.moodIds.includes(mood.id) ? "✓" : "+"}
               </span>
             </button>
           ))}
         </div>
       </fieldset>
-      <details className="dna-favourites-disclosure">
+      <details className="preferences-favourites-disclosure">
         <summary>
           <span>
             <strong>A few all-time favourites?</strong>
@@ -331,23 +331,23 @@ export function CinemaHabits({
     { value: "partner", label: "With my partner", icon: "♡" },
   ];
   return (
-    <section aria-labelledby="dna-scene-title">
-      <p className="dna-eyebrow">Act III</p>
-      <h1 id="dna-scene-title" tabIndex={-1}>
+    <section aria-labelledby="preferences-scene-title">
+      <p className="preferences-eyebrow">Act III</p>
+      <h1 id="preferences-scene-title" tabIndex={-1}>
         Set the scene
         <br />
         <em>for movie night.</em>
       </h1>
-      <p className="dna-lede">
+      <p className="preferences-lede">
         A little about how you watch. Everything here is optional.
       </p>
-      <fieldset className="dna-choice-field">
+      <fieldset className="preferences-choice-field">
         <legend>How long have you got?</legend>
-        <div className="dna-runtime-grid">
+        <div className="preferences-runtime-grid">
           {runtimes.map((runtime) => (
             <button
               type="button"
-              className="dna-habit-card"
+              className="preferences-habit-card"
               key={runtime.value}
               aria-pressed={draft.runtime === runtime.value}
               onClick={() => onChange({ runtime: runtime.value })}
@@ -358,15 +358,15 @@ export function CinemaHabits({
           ))}
         </div>
       </fieldset>
-      <fieldset className="dna-choice-field">
+      <fieldset className="preferences-choice-field">
         <legend>Who’s sharing your screen?</legend>
         <p>Choose more than one. Movie nights take many forms.</p>
-        <div className="dna-company-grid">
+        <div className="preferences-company-grid">
           {company.map((item) => (
             <button
               key={item.value}
               type="button"
-              className="dna-habit-card"
+              className="preferences-habit-card"
               aria-pressed={draft.company.includes(item.value)}
               onClick={() =>
                 onChange({
@@ -376,7 +376,7 @@ export function CinemaHabits({
                 })
               }
             >
-              <span className="dna-company-icon" aria-hidden="true">
+              <span className="preferences-company-icon" aria-hidden="true">
                 {item.icon}
               </span>
               <strong>{item.label}</strong>
@@ -384,7 +384,7 @@ export function CinemaHabits({
           ))}
         </div>
       </fieldset>
-      <div className="dna-provider-heading">
+      <div className="preferences-provider-heading">
         <div>
           <h2>Where do you press play?</h2>
           <p>
@@ -392,7 +392,7 @@ export function CinemaHabits({
             is available.
           </p>
         </div>
-        <label className="dna-region">
+        <label className="preferences-region">
           Viewing region
           <select
             value={draft.region}
@@ -406,7 +406,7 @@ export function CinemaHabits({
           </select>
         </label>
       </div>
-      <p className="dna-caption">
+      <p className="preferences-caption">
         Changing region clears provider picks, so they stay tied to the selected
         catalogue.
       </p>
@@ -415,12 +415,12 @@ export function CinemaHabits({
       ) : error ? (
         <CatalogNotice error={error} retry={retry} />
       ) : providers.length ? (
-        <div className="dna-provider-grid">
+        <div className="preferences-provider-grid">
           {providers.map((provider) => (
             <button
               key={provider.id}
               type="button"
-              className="dna-provider-card"
+              className="preferences-provider-card"
               aria-pressed={draft.providerIds.includes(provider.id)}
               onClick={() =>
                 onChange({
@@ -439,7 +439,7 @@ export function CinemaHabits({
           ))}
         </div>
       ) : (
-        <p className="dna-empty">
+        <p className="preferences-empty">
           No providers were returned for this region. Continue without selecting
           one.
         </p>

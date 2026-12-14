@@ -18,13 +18,13 @@ function MovieCard({
     [color, setColor] = useState("255 194 71");
   if (blind)
     return (
-      <article className="aura-movie-card aura-blind-card">
-        <div className="aura-poster aura-blind-art" aria-hidden="true">
+      <article className="member-movie-card member-blind-card">
+        <div className="member-poster member-blind-art" aria-hidden="true">
           栞
         </div>
         <h3>Mystery selection {position}</h3>
         <p>Identity concealed · Blind Mode</p>
-        <button type="button" className="aura-subtle-button" disabled>
+        <button type="button" className="member-subtle-button" disabled>
           Actions hidden in Blind Mode
         </button>
       </article>
@@ -36,18 +36,18 @@ function MovieCard({
   };
   return (
     <article
-      className="aura-movie-card"
+      className="member-movie-card"
       style={{ "--card-light": color } as CSSProperties}
       onPointerEnter={light}
       onFocus={light}
     >
       <button
         type="button"
-        className="aura-poster-button"
+        className="member-poster-button"
         onClick={() => onDetails(movie.id)}
         aria-label={`Movie details: ${movie.title}${movie.year ? ` (${movie.year})` : ""}`}
       >
-        <span className="aura-poster">
+        <span className="member-poster">
           {movie.posterUrl && !failed ? (
             <img
               src={movie.posterUrl}
@@ -59,14 +59,14 @@ function MovieCard({
               onError={() => setFailed(true)}
             />
           ) : (
-            <span className="aura-missing-art" aria-hidden="true">
+            <span className="member-missing-art" aria-hidden="true">
               栞<small>Artwork unavailable</small>
             </span>
           )}
-          <span className="aura-poster-shine" />
+          <span className="member-poster-shine" />
         </span>
         <h3>{movie.title}</h3>
-        <span className="aura-movie-meta">
+        <span className="member-movie-meta">
           {movie.year || "Year unavailable"}
           {movie.language ? ` · ${movie.language.toUpperCase()}` : ""}
         </span>

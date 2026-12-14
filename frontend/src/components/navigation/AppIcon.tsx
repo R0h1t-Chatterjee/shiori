@@ -6,7 +6,7 @@ export type IconName =
   | "planner"
   | "library"
   | "search"
-  | "concierge"
+  | "help"
   | "notifications"
   | "profile";
 const paths: Record<IconName, string> = {
@@ -20,7 +20,7 @@ const paths: Record<IconName, string> = {
     "M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 2v6m10-6v6M3 11h18m-13 5h3",
   library: "M4 3v18M9 3v18m5-17 6 16M2 21h20",
   search: "M21 21l-5-5M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z",
-  concierge: "m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z",
+  help: "m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z",
   notifications: "M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4",
   profile: "M20 21v-2a7 7 0 0 0-14 0v2M17 6a5 5 0 1 1-10 0 5 5 0 0 1 10 0Z",
 };

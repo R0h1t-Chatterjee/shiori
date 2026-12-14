@@ -1,4 +1,4 @@
-# SHIORI ATLAS · Documentation hub
+# SHIORI Project Documentation
 
 Start with [the product](PRODUCT.md), follow [Setup](SETUP.md), then use the [repository map](REPOSITORY-MAP.md) to locate source. The root [README](../README.md) is the product-facing introduction; this hub routes technical knowledge without duplicating it.
 
@@ -6,12 +6,13 @@ Start with [the product](PRODUCT.md), follow [Setup](SETUP.md), then use the [re
 
 | Document | Owns |
 |---|---|
-| [Product](PRODUCT.md) | Intent, navigation and approved Arena business rules |
+| [Product](PRODUCT.md) | Intent, navigation and approved Cinema Arena business rules |
 | [Architecture](ARCHITECTURE.md) | Actual application structure and target integration boundaries |
 | [Repository map](REPOSITORY-MAP.md) | Source paths, responsibilities and retained/generated classifications |
 | [Design system](DESIGN-SYSTEM.md) | Tokens, approved interaction language and presentation rules |
 | [API contracts](API-CONTRACTS.md) | Frontend service boundaries; actual versus unagreed server contracts |
 | [Setup](SETUP.md) | Shared tooling, installation, local catalogue and access limitations |
+| [Naming](NAMING.md) | Approved feature names, navigation labels, terminology and internal-name boundaries |
 | [Roadmap](ROADMAP.md) | Milestone sequence and honest implementation/acceptance status |
 | [Decisions](DECISIONS.md) | Approved choices, proposals and unresolved decisions |
 | [Acceptance](ACCEPTANCE.md) | Scoped evidence and browser/backend/production gaps |
@@ -22,15 +23,15 @@ Start with [the product](PRODUCT.md), follow [Setup](SETUP.md), then use the [re
 
 ## Milestone handovers and historical context
 
-[SENTINEL](SENTINEL.md) owns the implemented dedicated admin realm, real HTTP contracts, MFA/provisioning/recovery, threat model and isolated-versus-production evidence.
+[Administrator Authentication](ADMIN-SECURITY.md) owns the implemented administrator realm, real HTTP contracts, MFA/provisioning/recovery, threat model and isolated-versus-production evidence.
 
-[ECLIPSE Revision 03](ECLIPSE-R03.md) records focused auth spacing/motion and caption corrections, source/test evidence and unavailable browser acceptance.
+[frontend updates Revision 03](AUTH-CAPTION-UPDATES.md) records focused auth spacing/motion and caption corrections, source/test evidence and unavailable browser acceptance.
 
-[ECLIPSE Revision 02](ECLIPSE-R02.md) records supplied Phantom/Waterline source, MIT notices, engineering adaptations, preservation checks and outstanding rendered comparison/device evidence.
+[frontend updates Revision 02](POSTER-GALLERY-NAVIGATION.md) records the supplied Interactive Movie Gallery and Liquid Glass Navigation source, MIT notices, engineering adaptations, preservation checks and outstanding rendered comparison/device evidence.
 
-[ECLIPSE](ECLIPSE.md) records the darker splash, scroll-driven gallery, isolated dissolve experiment and PRISM V3 matte refactor, with source/test evidence separated from unavailable browser acceptance.
+[frontend updates](FRONTEND-UPDATES.md) records the darker splash, scroll-driven gallery, isolated dissolve experiment and authentication V3 matte refactor, with source/test evidence separated from unavailable browser acceptance.
 
-[AURA V3](AURA-V3.md) records its original implementation evidence. [ATLAS handover](ATLAS.md) records repository inspection, cleanup, validation and owner-only Git grouping. [Project Scope](PROJECT_SCOPE.md) retains the academic baseline; its MySQL requirement is historical, not verified production integration.
+[User Dashboard implementation](MEMBER-AREA.md) records the original implementation evidence. [Project documentation handover](REPOSITORY-HANDOVER.md) records repository inspection, cleanup, validation and owner-only Git grouping. The earlier academic brief mentioned MySQL; the original scope file was removed, so the requirement remains unresolved and is tracked in [Decisions](DECISIONS.md).
 
 Evidence vocabulary is defined in [Acceptance](ACCEPTANCE.md#status-vocabulary): source-confirmed, approved specification, reported acceptance, proposed and UNVERIFIED are different states. A passing build never closes an unrelated visual or backend requirement.
 

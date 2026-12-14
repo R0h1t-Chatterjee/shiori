@@ -18,6 +18,20 @@
 **/build/
 **/coverage/
 
+# Generated browser captures and non-source media
+.playwright-mcp/
+playwright-report/
+test-results/
+screenshots/
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.webp
+*.mp4
+*.mov
+*.webm
+
 # IDE
 .idea/
 .vscode/

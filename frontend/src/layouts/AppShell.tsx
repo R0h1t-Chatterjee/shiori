@@ -29,7 +29,7 @@ import "../styles/app-shell.css";
 const GlobalSearch = lazy(() => import("../features/search/GlobalSearch"));
 const UtilityOverlay = lazy(() => import("../features/app/UtilityOverlay"));
 const MovieDetails = lazy(() => import("../components/movies/MovieDetails"));
-type Utility = "search" | "concierge" | "notifications" | "profile";
+type Utility = "search" | "help" | "notifications" | "profile";
 export default function AppShell({ preview = false }: { preview?: boolean }) {
   const isolatedPreview = import.meta.env.DEV && preview,
     navigate = useNavigate(),
@@ -163,7 +163,7 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
             profile: account.status === "fulfilled" ? account.value : null,
             error:
               p.status === "rejected"
-                ? "Cinema DNA could not be loaded from your account."
+                ? "User Preferences could not be loaded from your account."
                 : "",
           });
       })
@@ -189,7 +189,7 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
         e.preventDefault();
         if (verified) {
           setUtility("search");
-          document.getElementById("aura-global-search")?.focus();
+          document.getElementById("member-global-search")?.focus();
         }
       }
     };
@@ -236,18 +236,18 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
           openUtility: setUtility,
         }}
       >
-        <div className="aura-shell">
-          <a className="aura-skip-link" href="#aura-main">
+        <div className="member-shell">
+          <a className="member-skip-link" href="#member-main">
             Skip to content
           </a>
           <AppHeader />
           {isolatedPreview && (
-            <div className="aura-preview-notice">
+            <div className="member-preview-notice">
               <span>
                 Development preview · no authenticated session · personal
                 actions are temporary
               </span>
-              <Link to="/dev/onboarding">Cinema DNA preview ↗</Link>
+              <Link to="/dev/onboarding">User Preferences preview ↗</Link>
             </div>
           )}
           <MovieActionsProvider
@@ -255,11 +255,11 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
             preview={isolatedPreview}
             userId={userId}
           >
-            <main id="aura-main" className="aura-main" tabIndex={-1}>
+            <main id="member-main" className="member-main" tabIndex={-1}>
               {verified ? (
                 <Outlet />
               ) : (
-                <section className="aura-access">
+                <section className="member-access">
                   <h1>
                     {access.error
                       ? "Access could not be confirmed."
@@ -272,7 +272,7 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
                   {access.error && (
                     <button
                       type="button"
-                      className="aura-subtle-button"
+                      className="member-subtle-button"
                       onClick={() => setCheck((v) => v + 1)}
                     >
                       Retry session check
@@ -285,7 +285,7 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
             {verified && (
               <Suspense
                 fallback={
-                  <p className="aura-overlay-loading" role="status">
+                  <p className="member-overlay-loading" role="status">
                     Opening…
                   </p>
                 }
@@ -307,7 +307,7 @@ export default function AppShell({ preview = false }: { preview?: boolean }) {
               </Suspense>
             )}
           </MovieActionsProvider>
-          <details className="aura-credits">
+          <details className="member-credits">
             <summary>Catalogue credits</summary>
             <img
               src="/credits/tmdb-approved.svg"

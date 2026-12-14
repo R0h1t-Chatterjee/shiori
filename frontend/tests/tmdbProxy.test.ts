@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { createCatalogProxy, validateCatalogRequest } from "../dev/tmdbProxy";
 const request = (path: string, method = "GET") =>
   new Request(`http://localhost/__dev/catalog${path}`, { method });
-const SENTINEL = "SHIORI_TEST_CREDENTIAL_NOT_A_REAL_KEY";
+const ADMIN = "SHIORI_TEST_CREDENTIAL_NOT_A_REAL_KEY";
 
 describe("restricted TMDB development proxy", () => {
   test.each([
@@ -43,7 +43,7 @@ describe("restricted TMDB development proxy", () => {
   });
   test("mutations never reach TMDB", async () => {
     let calls = 0;
-    const proxy = createCatalogProxy(SENTINEL, (async () => {
+    const proxy = createCatalogProxy(ADMIN, (async () => {
       calls++;
       return Response.json({});
     }) as typeof fetch);
@@ -58,14 +58,14 @@ describe("restricted TMDB development proxy", () => {
   test("credential travels only in upstream Authorization and never in the response or URL", async () => {
     let url = "",
       authorization = "";
-    const proxy = createCatalogProxy(SENTINEL, (async (
+    const proxy = createCatalogProxy(ADMIN, (async (
       input: string,
       init: RequestInit,
     ) => {
       url = input;
       authorization = new Headers(init.headers).get("Authorization") ?? "";
       return Response.json({
-        api_key: SENTINEL,
+        api_key: ADMIN,
         results: [
           { id: 11, title: "Fixture", adult: false },
           { id: 12, adult: true },
@@ -74,28 +74,28 @@ describe("restricted TMDB development proxy", () => {
     }) as typeof fetch);
     const response = await proxy(request("/movie/popular"));
     const body = await response.text();
-    expect(url).not.toContain(SENTINEL);
+    expect(url).not.toContain(ADMIN);
     expect(url.startsWith("https://api.themoviedb.org/3/movie/popular?")).toBe(
       true,
     );
-    expect(authorization).toBe(`Bearer ${SENTINEL}`);
-    expect(body).not.toContain(SENTINEL);
+    expect(authorization).toBe(`Bearer ${ADMIN}`);
+    expect(body).not.toContain(ADMIN);
     expect(JSON.parse(body).results).toHaveLength(1);
     expect(response.headers.get("Cache-Control")).toBe("no-store");
   });
   test("unauthorized upstream errors are sanitized without retrying", async () => {
     let calls = 0;
-    const response = await createCatalogProxy(SENTINEL, (async () => {
+    const response = await createCatalogProxy(ADMIN, (async () => {
       calls++;
-      return new Response(SENTINEL, { status: 401 });
+      return new Response(ADMIN, { status: 401 });
     }) as typeof fetch)(request("/movie/popular"));
     expect(response.status).toBe(401);
-    expect(await response.text()).not.toContain(SENTINEL);
+    expect(await response.text()).not.toContain(ADMIN);
     expect(calls).toBe(1);
   });
   test("rate limiting retries at most once and preserves a retry hint", async () => {
     let calls = 0;
-    const proxy = createCatalogProxy(SENTINEL, (async () => {
+    const proxy = createCatalogProxy(ADMIN, (async () => {
       calls++;
       return new Response("rate limited", { status: 429 });
     }) as typeof fetch);
@@ -106,7 +106,7 @@ describe("restricted TMDB development proxy", () => {
   });
   test("a longer upstream Retry-After is respected without an immediate retry", async () => {
     let calls = 0;
-    const response = await createCatalogProxy(SENTINEL, (async () => {
+    const response = await createCatalogProxy(ADMIN, (async () => {
       calls++;
       return new Response("busy", {
         status: 429,
@@ -120,7 +120,7 @@ describe("restricted TMDB development proxy", () => {
     let time = 0,
       calls = 0;
     const proxy = createCatalogProxy(
-      SENTINEL,
+      ADMIN,
       (async () => {
         calls++;
         return Response.json({ genres: [] });
@@ -135,17 +135,17 @@ describe("restricted TMDB development proxy", () => {
     expect(calls).toBe(2);
   });
   test("network errors and cancelled requests cannot produce success", async () => {
-    const failed = await createCatalogProxy(SENTINEL, (async () => {
-      throw Error(SENTINEL);
+    const failed = await createCatalogProxy(ADMIN, (async () => {
+      throw Error(ADMIN);
     }) as typeof fetch)(request("/movie/popular"));
     expect(failed.status).toBe(502);
-    expect(await failed.text()).not.toContain(SENTINEL);
+    expect(await failed.text()).not.toContain(ADMIN);
     const controller = new AbortController();
     controller.abort();
     const aborted = new Request(
       "http://localhost/__dev/catalog/movie/popular",
       { signal: controller.signal },
     );
-    expect((await createCatalogProxy(SENTINEL)(aborted)).status).toBe(499);
+    expect((await createCatalogProxy(ADMIN)(aborted)).status).toBe(499);
   });
 });

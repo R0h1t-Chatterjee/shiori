@@ -56,7 +56,7 @@
 .glass-frosted {
   --glass-tint: rgb(15 21 28 / 0.94);
 }
-.glass-prism {
+.glass-refractive {
   --glass-tint: rgb(255 255 255 / 0.035);
   border-radius: 42px;
 }

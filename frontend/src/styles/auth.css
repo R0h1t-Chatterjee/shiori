@@ -36,26 +36,29 @@
 .prism-dialog[data-admin="true"] {
   --prism-accent: var(--cyan);
 }
-.prism-dialog[data-sentinel-category="SUPER_ADMIN"] { --prism-accent: var(--amber); }
-.sentinel-stage-heading { margin: 0 0 14px; font-size: 17px; font-weight: 500; }
-.sentinel-stage-heading:focus { outline: none; }
-.sentinel-auth[data-phase="exit"] { animation: prism-mode-exit 120ms ease-in both; }
-.sentinel-auth[data-phase="enter"] { animation: prism-mode-enter 120ms ease-out both; }
-.sentinel-categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
-.sentinel-categories button { min-height: 44px; padding: 9px; border: 1px solid #46515d; border-radius: 8px; background: var(--graphite); color: var(--titanium); font-size: 12px; }
-.sentinel-categories button[aria-pressed="true"] { color: var(--prism-accent); border-color: var(--prism-accent); }
-.sentinel-input,.sentinel-recovery-codes { box-sizing: border-box; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #46515d; border-radius: 9px; background: var(--graphite); color: var(--platinum); font: inherit; font-size: 16px; }
-.sentinel-otp { font-variant-numeric: tabular-nums; letter-spacing: .3em; }
-.sentinel-enrollment { display: grid; justify-items: center; gap: 10px; min-width: 0; }
-.sentinel-enrollment-qr { display: block; width: min(210px,100%); height: auto; background: white; }
-.sentinel-manual-seed { max-width: 100%; overflow-wrap: anywhere; color: var(--platinum); font-size: 13px; user-select: all; }
-.sentinel-recovery-codes { height: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
-.sentinel-recovery-codes:focus-visible { outline: 2px solid var(--prism-accent); outline-offset: 3px; }
-.sentinel-control-room { --prism-accent: var(--amber); max-width: 900px; margin: auto; padding: clamp(20px,5vw,64px); color: var(--platinum); }
-.sentinel-control-room :is(section,details) { min-width: 0; padding: 20px; margin-block: 20px; border: 1px solid #35404b; border-radius: 14px; background: var(--graphite); overflow-wrap: anywhere; }
-.sentinel-control-room summary { min-height: 44px; cursor: pointer; }
-.sentinel-control-room a { color: var(--prism-accent); }
-.sentinel-control-room :is(input,button,select,summary,a):focus-visible { outline: 2px solid var(--prism-accent); outline-offset: 3px; }
+.prism-dialog[data-admin-category="SUPER_ADMIN"] { --prism-accent: var(--amber); }
+.admin-stage-heading { margin: 0 0 14px; font-size: 17px; font-weight: 500; }
+.admin-stage-heading:focus { outline: none; }
+.admin-auth[data-phase="exit"] { animation: prism-mode-exit 120ms ease-in both; }
+.admin-auth[data-phase="enter"] { animation: prism-mode-enter 120ms ease-out both; }
+.admin-categories { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.admin-categories button { min-height: 44px; padding: 9px; border: 1px solid #46515d; border-radius: 8px; background: var(--graphite); color: var(--titanium); font-size: 12px; }
+.admin-categories button[aria-pressed="true"] { color: var(--prism-accent); border-color: var(--prism-accent); }
+.admin-input,.admin-recovery-codes { box-sizing: border-box; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; border: 1px solid #46515d; border-radius: 9px; background: var(--graphite); color: var(--platinum); font: inherit; font-size: 16px; }
+.admin-otp { font-variant-numeric: tabular-nums; letter-spacing: .3em; }
+.admin-enrollment { display: grid; justify-items: center; gap: 10px; min-width: 0; }
+.admin-enrollment-qr { display: block; width: min(210px,100%); height: auto; background: white; }
+.admin-manual-seed { max-width: 100%; overflow-wrap: anywhere; color: var(--platinum); font-size: 13px; user-select: all; }
+.admin-recovery-codes { height: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.admin-recovery-codes:focus-visible { outline: 2px solid var(--prism-accent); outline-offset: 3px; }
+.admin-auth { display: grid; gap: 12px; }
+.admin-auth .prism-form { padding: 0; }
+.admin-auth .prism-form fieldset { display: grid; gap: 12px; }
+.admin-route { --prism-accent: var(--amber); max-width: 900px; margin: auto; padding: clamp(20px,5vw,64px); color: var(--platinum); }
+.admin-route :is(section,details) { min-width: 0; padding: 20px; margin-block: 20px; border: 1px solid #35404b; border-radius: 14px; background: var(--graphite); overflow-wrap: anywhere; }
+.admin-route summary { min-height: 44px; cursor: pointer; }
+.admin-route a { color: var(--prism-accent); }
+.admin-route :is(input,button,select,summary,a):focus-visible { outline: 2px solid var(--prism-accent); outline-offset: 3px; }
 .prism-dialog::backdrop {
   background: rgb(9 13 17 / 82%);
   backdrop-filter: blur(8px);

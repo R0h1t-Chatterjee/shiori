@@ -23,7 +23,8 @@ were preserved.
 | Before correction | Fresh `mvn -B -o clean verify` compiled 27 main/four test sources; seven tests passed and 24 explicitly gated database tests skipped. The supplied diagnostics were editor warnings, not compiler failures. |
 | Regression reproduction | Three new configuration tests failed before the configuration changes: forwarded-header strategy was not bound to the current property, current error settings were unbound, and custom metadata was absent. All three passed after correction. |
 | Complete backend verification | `mvn -B -o clean verify` with explicit disposable-loopback JDBC/acknowledgement properties PASS: 34 tests, zero failures/errors/skips. Java 25.0.5.1, Maven 3.9.11, Bun 1.4.5 and a new PostgreSQL 17 container were used. Includes the actual TypeScript adapter → Spring HTTP → database probe and the existing account/MFA/session/authorization/concurrency regressions. |
-| Packaged resources | Application JAR contains the eight-property configuration metadata and exactly V1 users, V2 onboarding and V3 SENTINEL migrations. |
+| Packaged resources | Application JAR contains the eight-property configuration metadata and exactly V1 users, V2 onboarding and V3 admin security migrations. |
+| Follow-up QR catch hint | Replaced the QR helper's broad `Exception` catch with explicit ZXing `WriterException` and `RuntimeException` handling, preserving the generic message without exposing encoder/authenticator details. A fresh disposable-PostgreSQL `mvn -B -o clean verify` passed all 34 tests with zero failures/errors/skips, including QR decoding and the real TypeScript HTTP probe. |
 | Documentation | Validation on a tracked-files-only snapshot reports the same nine pre-existing issues: 34 documents, 560 local links, 165 important sources and 10 SVG assets. The new metadata and test are mapped. `git diff --check` passed; no validator change was made. |
 | Cleanup / limits | The task's disposable container was stopped and its automatic removal verified. No shared database, account, deployment or Git write was performed. Maven/Mockito still emit existing JVM deprecation/dynamic-agent warnings. The live editor Problems counter was not directly inspected; an editor refresh may be needed to replace cached diagnostics. |
 
@@ -57,7 +58,7 @@ operation was performed.
 ## Flyway duplicate-version correction (2026-12-11)
 
 The supplied Render log reports two V2 migrations in the packaged application.
-Sentinel is now `V3__SentinelRealm.sql`; byte comparison confirms its SQL is
+The administrator migration is now `V3__SentinelRealm.sql`; byte comparison confirms its SQL is
 unchanged, and Git comparison confirms V1 and onboarding V2 are unchanged.
 The offline classpath migration-version test reproduced the duplicate before the
 rename and passed afterward. `mvn clean verify` passed (7 tests passed, 24
@@ -74,9 +75,9 @@ The documentation validator was invoked with Node because Bun is unavailable:
 links/anchors and source-map entries outside this correction. No validator change
 or unrelated documentation repair was made. `git diff --check` passed.
 
-## PROJECT SENTINEL
+## Admin security implementation
 
-Evidence collected 2026-12-11 IST. [SENTINEL operating/security handover](SENTINEL.md) owns the exact contracts, source inventory, configuration/provisioning/recovery procedures and threat model. This is an approved full-stack security milestone, not reopening landing/ECLIPSE visual design.
+Evidence collected 2026-12-11 IST. [admin security operating/security handover](ADMIN-SECURITY.md) owns the exact contracts, source inventory, configuration/provisioning/recovery procedures and threat model. This is an approved full-stack security milestone, not reopening landing/frontend updates visual design.
 
 | Check | Actual evidence / limitation |
 |---|---|
@@ -86,62 +87,46 @@ Evidence collected 2026-12-11 IST. [SENTINEL operating/security handover](SENTIN
 | Persistence/migration | PostgreSQL18.7 disposable loopback only: V1+V2 apply/validate and C-collation case/unique/constraint checks PASS. Historical V1 unchanged. No shared Neon/private record access, migration or account provisioning. Generated fixture identities are test-only. |
 | QR/password cost | Local QR matrix decodes to the standard authenticator URI. Final configured cost12 probe: enrollment301.2ms/login235.8ms means over3samples, including local DB/QR. Production sizing/real authenticator scan unverified. |
 | Independent review | Passive polling previously refreshed idle; cross-identity UI retained secrets. Both corrected/re-probed with regressions. No remaining concrete hole found in the focused review; not a comprehensive production security clearance. |
-| Preservation | Final 159-path non-secret baseline has no missing files; existing modifications limited to five authorized frontend integration/style/config files, frontend README, backend POM and backend README. Member source/security/V1, PHANTOM/Waterline/AURA/DNA and dependencies/locks otherwise match. |
+| Preservation | Final 159-path non-secret baseline has no missing files; existing modifications limited to five authorized frontend integration/style/config files, frontend README, backend POM and backend README. Member source/security/V1, poster gallery/landing navigation/member app/Movie Preferences and dependencies/locks otherwise match. |
 | Browser / production | UNVERIFIED: Interceptor preflight exits2, executable absent. No rendered screenshot/scroll/keyboard/autofill/mobile/engine evidence or production TLS/proxy/key-custody/audit-policy acceptance. |
 | Documentation / cleanup | docs:check PASS: 33 documents / 521 links / 161 sources / 8 SVGs. docs:test PASS: 9 tests / 17 assertions; git diff --check PASS. Validator unchanged; backend example placeholder-only; production preview isolation probe PASS. Final clean compile copies the upstream ZXing Apache-2.0 text into application resources. Disposable test container stopped and removal verified; branch/HEAD/index unchanged. No Git write/deployment. |
 
 Source and isolated functional authentication are implemented. Shared deployment configuration, migration/provisioning approval, staff identity review and final visual acceptance remain separate; no production-ready claim.
 
-## Member authentication R03-R05
+## Frontend update R03: authentication motion and poster gallery captions
 
-Evidence collected 2026-12-14 against the current `member-auth-rebuild` working tree. This section covers the local member lifecycle only. The previous browser/Vite 403 is still unresolved and is not marked fixed.
-
-| Check | Evidence / limitation |
-|---|---|
-| Registration and persistence | Actual HTTP requests to an embedded Spring Boot server backed by disposable loopback PostgreSQL 18.7: 201 creates full name, normalized email, BCrypt hash, null username and unset email verification; 400 invalid/missing/stale terms; 409 duplicate normalized email; concurrent duplicate yields one account; trigger failure rolls back the account and terms row. |
-| Login and session | Actual HTTP: valid email/password 204, independent `/api/auth/me` requests return database ID/USER/onboarding state; unknown, wrong-password, suspended and ADMIN credentials share generic 401. A pre-existing anonymous session ID rotates at login; logout returns 204 and its old cookie cannot be reused. Suspended accounts lose an established session on the next member request. |
-| CSRF and origin | Exact development Origin `http://127.0.0.1:5173` is allowed by the isolated test configuration; matching cookie/header allows valid requests and invalid CSRF receives 403 `CSRF_REJECTED`. This was direct HTTP to the embedded backend, not a real browser through the Vite proxy. The historical browser 403 remains unresolved. |
-| Persistence/migrations | Flyway validated and applied V1–V5 to isolated PostgreSQL 18.7. No migration was added. V4 SHA-256 `4dcf2ab2ef47e816fe426846c6e28c1f165a94cc74b30673f82a709ced9a7c20`; V5 SHA-256 `04ca9b7ac12951689d18cfd91fe6ef9bd4d909bd40a9d285115ecc8e6d97099b`. No Neon or production DB access. |
-| Backend suite | `mvn clean test` with both explicit disposable local databases: 59 tests, 0 failures, 0 errors, 0 skips, including 9 member PostgreSQL tests and 24 Sentinel PostgreSQL tests. |
-| Frontend | PASS: 281 Bun tests / 15,778 assertions / 0 failures; `bun run typecheck`; `bun run build`. Spring adapter tests cover cookie/header CSRF, terms/version payload, email login, authoritative session mapping, CSRF error classification and logout transport. No actual browser session or visual acceptance is claimed. |
-| Configuration | Production terms disabled by default; only a conspicuously disclosed development fixture is enabled in `application-dev.properties`. Production session cookies are HttpOnly/Secure/SameSite=Lax; loopback profile disables Secure only for local HTTP. |
-
-No onboarding persistence was added. `/api/auth/me` reports the stored onboarding flag and the frontend routes accordingly, but saving/completing Cinema DNA remains a separate backend integration gate. Shared Neon connectivity, browser-through-Vite behavior, deployment routing and production readiness remain unverified.
-
-## ECLIPSE Revision 03: PRISM motion and PHANTOM captions
-
-Evidence collected 2026-12-11 IST; [focused report](ECLIPSE-R03.md) owns root causes, motion, changed files, performance and reproduction protocol. Both annotated owner screenshots were found as PNG equivalents and viewed; no new browser screenshot is claimed.
+Evidence collected 2026-12-11 IST; [focused report](AUTH-CAPTION-UPDATES.md) owns root causes, motion, changed files, performance and reproduction protocol. Both annotated owner screenshots were found as PNG equivalents and viewed; no new browser screenshot is claimed.
 
 | Check | Evidence / limitation |
 |---|---|
 | Source corrections | Compact matte forms, progressive email/phone region disclosure, one existing dialog scroll owner, bounded size motion and wrapped non-scrolling caption previews with measured Read more. Validation/session/QR boundaries unchanged. |
 | Automated | TypeScript/build PASS; 207 frontend tests / 7,303 assertions / zero failures across 18 files. Resize/disclosure/runtime-motion-hook, long metadata and early Read more preserving tilt regressions pass. Geometry doubles do not prove browser dimensions. |
 | Independent review | Early expansion cancelled focus readiness; dedicated typing timers and replay/regression now pass. Wrapped-title access uses actual width/height. No remaining concrete source defect found in focused review. |
-| Preservation | 177-path non-secret baseline: 7 existing source files and 2 tests changed, no missing files; Waterline/gallery physics, auth contracts/validation/QR, AURA/DNA/backend/dependencies unchanged. No Git writes. |
+| Preservation | 177-path non-secret baseline: 7 existing source files and 2 tests changed, no missing files; landing navigation/gallery physics, auth contracts/validation/QR, member app/Movie Preferences/backend/dependencies unchanged. No Git writes. |
 | Browser / final visual acceptance | UNVERIFIED at all six sizes. Interceptor missing; permitted CUA fallback reports browser host unavailable. No fresh scroll measurements, before/after captures, native-keyboard/select/zoom or frame-time proof. Owner final visual acceptance pending. |
 | Documentation | docs:check PASS: 31 docs / 470 links / 142 sources / 8 SVGs. docs:test PASS: 9 tests / 17 assertions; git diff --check PASS. Validator unchanged. |
 
 This supersedes only R01/R02 auth sizing/motion and focused-caption presentation. Historical evidence and backend/licensing/device gaps remain separate.
 
-## ECLIPSE Revision 02: PHANTOM × WATERLINE
+## Frontend update R02: poster gallery and landing navigation
 
-The owner-supplied Phantom ZIP/source and subsequently pasted full Waterline source were read before adaptation. Both exact component listings identify MIT; attribution/permission notices ship with the build. The new public gallery/navigation replace R01's provisional spiral/plain section links, while earlier auth/onboarding/application evidence remains historical and preserved.
+The owner-supplied poster gallery ZIP/source and subsequently pasted full landing navigation source were read before adaptation. Both exact component listings identify MIT; attribution/permission notices ship with the build. The new public gallery/navigation replace R01's provisional spiral/plain section links, while earlier auth/onboarding/application evidence remains historical and preserved.
 
 | Check | Evidence / limitation |
 |---|---|
-| Source/physics | Supplied desktop constants, Phantom arc/focus/typewriter and Waterline SDF/springs/optics adopted; responsive/pooling/time/lifecycle/semantic adaptations are recorded in [R02](ECLIPSE-R02.md). |
+| Source/physics | Supplied desktop constants, poster gallery arc/focus/typewriter and landing navigation SDF/springs/optics adopted; responsive/pooling/time/lifecycle/semantic adaptations are recorded in [R02](POSTER-GALLERY-NAVIGATION.md). |
 | Automated | Fresh frontend typecheck/tests/build pass; 200 tests / 7,237 assertions / zero failures. New DOM/clock/GL/hook fixtures do not establish browser behavior. |
-| Documentation / build isolation | Root docs:check passes 30 docs / 447 links / 139 sources / 8 SVGs; docs:test passes 9 tests / 17 assertions. DEV baseline/legacy graphics/proxy/credential-name/audio sentinels absent from compiled JS; attribution notice ships. |
+| Documentation / build isolation | Root docs:check passes 30 docs / 447 links / 139 sources / 8 SVGs; docs:test passes 9 tests / 17 assertions. DEV baseline/legacy graphics/proxy/credential-name/audio markers absent from compiled JS; attribution notice ships. |
 | Review corrections | Keyed cell ownership plus keyboard stabilization prevent focused-label recycling; focus perspective is scoped to the gallery. Runtime suspension/cleanup and StrictMode/context-loss fixtures pass. |
-| Preservation | 176-path pre-revision fingerprint comparison reports no missing files or protected changes. Auth/DNA/AURA/backend/dependencies match; no Git write, deployment or SENTINEL implementation. |
+| Preservation | 176-path pre-revision fingerprint comparison reports no missing files or protected changes. Authentication/Movie Preferences/member app/backend/dependencies match; no Git write, deployment or admin security implementation. |
 | Browser / exact fidelity | UNVERIFIED: missing Interceptor, no screenshots, frame-timing captures, browser-engine or requested six-size acceptance. CSS detection is not refraction proof. |
 | Publication | MIT-listed source notices retained; TMDB/artwork rights, older reference provenance and production integration remain separate obligations. No production-readiness claim. |
 
 Evidence snapshot: 2026-12-08. This document separates implementation facts, approved intent, reported acceptance and unverified behavior. It does not repeat the earlier 81-requirement audit.
 
-## ECLIPSE scoped evidence (2026-12-10)
+## Frontend presentation update evidence (2026-12-10)
 
-The owner-approved PRISM V3 matte refactor supersedes V2 decorative optics; earlier acceptance/discrepancies below remain historical. Current source has darker splash panels, primary lazy helical gallery/static fallbacks, retained glass alternative, DEV-only dither and content-driven matte auth. See [ECLIPSE](ECLIPSE.md) for reference inspection, measured bundles and limitations.
+The owner-approved authentication V3 matte refactor supersedes V2 decorative optics; earlier acceptance/discrepancies below remain historical. Current source has darker splash panels, primary lazy helical gallery/static fallbacks, retained glass alternative, DEV-only dither and content-driven matte auth. See [frontend updates](FRONTEND-UPDATES.md) for reference inspection, measured bundles and limitations.
 
 | Evidence | Status / scope |
 |---|---|
@@ -149,7 +134,7 @@ The owner-approved PRISM V3 matte refactor supersedes V2 decorative optics; earl
 | Existing catalogue transport | PASS: development popular catalogue returns HTTP 200, 20 results and poster paths. No browser or artwork-rights claim. |
 | Regression/source checks | Independent review found and corrected glass observer mount, DEV auth reopen/password fallback and canvas-readiness issues. Current-source handler tests cover glass mount, reopening, QR fallback and interrupted transitions; no browser pass inferred. |
 | Backend / contracts / dependencies | Preserved: integration checkout contains owner-merged backend source; no backend implementation, auth service/types/validation, production QR authority, catalogue transport or dependency changes. |
-| Production isolation / performance | DEV laboratory/route/dither controls and proxy/credential variable names absent from compiled JS. Entry chunk 610.15 → 265.31 kB; all-JS totals 1,634.68 → 1,639.42 kB raw. AURA static import closure excludes landing/Three/R3F. Existing large graphics chunk warning remains; GPU/device timing unverified. |
+| Production isolation / performance | DEV laboratory/route/dither controls and proxy/credential variable names absent from compiled JS. Entry chunk 610.15 → 265.31 kB; all-JS totals 1,634.68 → 1,639.42 kB raw. member app static import closure excludes landing/Three/R3F. Existing large graphics chunk warning remains; GPU/device timing unverified. |
 | Browser acceptance | DEFERRED-VERIFY: Interceptor executable absent, preflight exit 2. No captures at requested six sizes; visual quality, focus/zoom/keyboard/virtual-keyboard/dropdown/QR-motion/GPU acceptance remains unverified. |
 | Licensing / real authentication | Pending independently of source checks; no production session or new licence clearance claimed. |
 
@@ -170,25 +155,25 @@ No commits, deployment, backend restoration or database operation was performed.
 | Track | Recorded status | Evidence and limits |
 |---|---|---|
 | Public landing | Implementation and visual approval completed, as reported | Development Workflow V2 states completion; matching landing modules exist. No new browser audit performed here. |
-| PRISM manual acceptance | Reported PASS, all 12 final manual checks | Development Workflow V2 reports animations, validation, QR interfaces, administrator portal, accessibility, responsiveness and final build. Exact 12-item checklist, capture set and accepted source revision were not supplied with this report; do not fabricate them. |
-| Current PRISM source parity | Discrepancy; reconciliation pending | Concrete checkout markers below differ from the approved correction direction. Reported acceptance is retained, not recast as fresh verification of this checkout. |
-| Operational authentication | Pending / UNVERIFIED | Frontend adapter remains unconfigured; separate origin/backend 1f16fe8 has session-auth source, not a verified integrated service. Form validation, branch declarations or success UI do not establish operational authentication. |
+| authentication manual acceptance | Reported PASS, all 12 final manual checks | Development Workflow V2 reports animations, validation, QR interfaces, administrator portal, accessibility, responsiveness and final build. Exact 12-item checklist, capture set and accepted source revision were not supplied with this report; do not fabricate them. |
+| Current authentication source parity | Discrepancy; reconciliation pending | Concrete checkout markers below differ from the approved correction direction. Reported acceptance is retained, not recast as fresh verification of this checkout. |
+| Operational authentication at 2026-12-08 bootstrap | Historical pending snapshot; superseded by the member integration described below | Adapter absence and the separate-branch observation applied only to that dated checkout. The current local integration branch configures the Spring adapter before render; browser authentication must still be verified independently. |
 | Browser behavior | Reported manual acceptance retained; independent current-checkout verification UNVERIFIED | No new motion, focus, screen-reader, mobile-keyboard or cross-browser evidence gathered for this docs task. |
-| Component licensing | Pending / UNVERIFIED | ATLAS adds the previously missing [notices record](../frontend/THIRD_PARTY_NOTICES.md); it does not verify AuthGlass's asserted MIT adaptation or provide missing original licence evidence. |
+| Component licensing | Pending / UNVERIFIED | repository handover adds the previously missing [notices record](../frontend/THIRD_PARTY_NOTICES.md); it does not verify AuthGlass's asserted MIT adaptation or provide missing original licence evidence. |
 | Production readiness | Pending / UNVERIFIED | No production service, deployment, security, load or full device verification in this milestone. |
 
 ## Focused checkout discrepancies
 
-These findings came from limited source checks during the documentation bootstrap, not a reopened full audit. That task changed no authentication code; Cinema DNA subsequently changes only the member destination selection, not PRISM's forms or optics.
+These findings came from limited source checks during the documentation bootstrap, not a reopened full audit. That task changed no authentication code; Movie Preferences subsequently changes only the member destination selection, not authentication's forms or optics.
 
 | Approved direction | Source found on 2026-12-08 |
 |---|---|
 | Approximately 600–700ms mode transition | [AuthDialog.tsx](../frontend/src/features/auth/AuthDialog.tsx) uses 1020ms completion; [auth.css](../frontend/src/styles/auth.css) uses 1020ms fragment/flare/ripple animations |
 | Remember me preference | [AuthForm.tsx](../frontend/src/features/auth/AuthForm.tsx) shows identifier copy instead; [auth.types.ts](../frontend/src/features/auth/auth.types.ts) has no persistence-preference field |
 | Distinct awaiting phone approval | QrStatus currently has waiting/scanned/confirmed/expired only; see [API-CONTRACTS](API-CONTRACTS.md) |
-| Control Room administrator heading | AuthDialog currently says Administrator access. |
+| Admin dashboard administrator heading | AuthDialog currently says Administrator access. |
 
-Locate the accepted PRISM version or authorize a focused source reconciliation before asserting parity. A documentation task or Cinema DNA implementation is not permission to apply an older correction bundle or redesign PRISM.
+Locate the accepted authentication version or authorize a focused source reconciliation before asserting parity. A documentation task or Movie Preferences implementation is not permission to apply an older correction bundle or redesign authentication.
 
 ## Documentation bootstrap checks (historical milestone)
 
@@ -203,7 +188,7 @@ Locate the accepted PRISM version or authorize a focused source reconciliation b
 
 These are the prior bootstrap's deterministic documentation checks, not renewed product/browser acceptance. That bootstrap performed no Git command, dependency installation, backend edit, application redesign or onboarding implementation.
 
-## Cinema DNA: Milestone 03 evidence
+## Movie Preferences: Milestone 03 evidence
 
 Implemented on 2026-12-08 against the supplied four-act specification. **Frontend source implementation and three live catalogue transport probes pass; browser acceptance remains UNVERIFIED.** No production authentication/catalogue/preference adapter is configured by this milestone.
 
@@ -217,26 +202,26 @@ Implemented on 2026-12-08 against the supplied four-act specification. **Fronten
 | Focused automated suite | 87 tests passed across five files, covering preferences, catalogue mapping/failures, proxy restrictions, static markup and persistence/routing races. Fixtures are isolated tests, not live TMDB responses or real sessions. |
 | Independent security review | Two reproduced races were corrected and independently re-probed: session switch during load/save, and aborted older save overwriting completion. Backend still must enforce authoritative ordering/version protection. |
 | Development runtime transport | On port 5178, app-shell requests and official logo return 200; unconfigured catalogue returns 503; forbidden query parameters return 400; POST returns 405; direct dev-server source access returns 403. HTTP delivery is not browser/SPA-flow verification. |
-| Production isolation / credential protection | Eleven focused boundary checks pass, including sentinel absence from generated client assets, absence of dev route/proxy/preview storage in production, empty env example and ignored local-env pattern. No real key was printed or embedded. |
-| Existing work preservation | A 27-file baseline detects no unexpected PRISM, landing or backend changes. Reconstruction confirms auth service changes only approved member destinations and GlassPanels only extracts the existing pixel bucket sampler; optical conversion/shaders remain unchanged. |
+| Production isolation / credential protection | Eleven focused boundary checks pass, including admin security absence from generated client assets, absence of dev route/proxy/preview storage in production, empty env example and ignored local-env pattern. No real key was printed or embedded. |
+| Existing work preservation | A 27-file baseline detects no unexpected authentication, landing or backend changes. Reconstruction confirms auth service changes only approved member destinations and GlassPanels only extracts the existing pixel bucket sampler; optical conversion/shaders remain unchanged. |
 | Pointer/hover/selection/tour/progress/reveal/completion animation | Implemented in CSS/SVG/React; rendered motion and interaction quality remain UNVERIFIED. No new Three.js scene or runtime/animation dependency. |
 | Mobile, keyboard, reduced motion and overflow | Responsive, semantic, focus and motion alternatives implemented; actual browser/device/screen-reader behavior UNVERIFIED because Interceptor preflight reports no executable. |
 | Live genres/search/provider data | PASS at the API transport boundary on 2026-12-08 after the locally configured token was corrected and Vite restarted: genre list HTTP 200/19 records, Arrival search HTTP 200/20 records, India provider list HTTP 200/90 records; all expected response arrays present. No token value was inspected or printed. Browser search interaction, poster rendering and other upstream operations are not verified by these three probes. |
-| TMDB attribution | Required notice and official unmodified logo are included in Credits; logo was downloaded from the official attribution page and viewed as a rasterized asset. Intended-use licensing/artwork obligations and existing PRISM component licensing remain separate pending items. |
+| TMDB attribution | Required notice and official unmodified logo are included in Credits; logo was downloaded from the official attribution page and viewed as a rasterized asset. Intended-use licensing/artwork obligations and existing authentication component licensing remain separate pending items. |
 
 Source/file groups changed: `src/features/onboarding/`, `src/pages/onboarding/`, `src/services/movieCatalog/`, `src/utils/artworkColor.ts`, `src/styles/onboarding.css`, `dev/tmdbProxy.ts`, `vite.config.ts`, `.env.example`, `tests/`, App routing, the two scoped existing source changes above, package/lock/typecheck configuration and the owning project docs/ISA. No backend source or Git operation was involved. Run from `frontend/`: `bun run test`, `bun run typecheck`, `bun run build`. Preview path: `/dev/onboarding` on the development Vite origin, not a deployed public URL.
 
-Before production, agree and connect AuthAdapter, OnboardingPreferenceAdapter and the Spring Boot-backed MovieCatalogAdapter; verify ownership, persistence, monotonic completion, retries/unknown write outcomes, real identity transitions and host SPA rewrites. At the DNA milestone `/app/home` was a guarded handoff; AURA subsequently replaces that notice within its approved scope.
+Before production, agree and connect AuthAdapter, OnboardingPreferenceAdapter and the Spring Boot-backed MovieCatalogAdapter; verify ownership, persistence, monotonic completion, retries/unknown write outcomes, real identity transitions and host SPA rewrites. At the Movie Preferences milestone `/app/home` was a guarded handoff; member app subsequently replaces that notice within its approved scope.
 
-## AURA V3: Milestone 04 evidence
+## Member app shell and Home: milestone evidence
 
-See [the focused handover](AURA-V3.md) for implementation inventory, automated probes, independently reproduced reliability corrections, live catalogue transport evidence and browser/performance limitations. Browser acceptance is deferred: Interceptor preflight exits 2 because its executable is not on PATH. No source/static/unit-test result is described as optical, keyboard, motion or device acceptance. Backend integration, licensing and production readiness remain separate.
+See [the focused handover](MEMBER-AREA.md) for implementation inventory, automated probes, independently reproduced reliability corrections, live catalogue transport evidence and browser/performance limitations. Browser acceptance is deferred: Interceptor preflight exits 2 because its executable is not on PATH. No source/static/unit-test result is described as optical, keyboard, motion or device acceptance. Backend integration, licensing and production readiness remain separate.
 
-## SHIORI ATLAS: repository milestone
+## Repository documentation milestone
 
-ATLAS follows the owner-selected written visual specification. The [handover](ATLAS.md) records current read-only inspection, one unused-export cleanup, preservation of the dirty tree/backend and the independent documentation/standalone-SVG review. Fresh frontend typecheck/build pass; all 157 frontend tests and 9 documentation-validator fixtures pass. Documentation validation checks 22 documents, 367 relative links, 99 important source/tool paths and 8 owned SVGs in the recorded run.
+repository handover follows the owner-selected written visual specification. The [handover](REPOSITORY-HANDOVER.md) records current read-only inspection, one unused-export cleanup, preservation of the dirty tree/backend and the independent documentation/standalone-SVG review. Fresh frontend typecheck/build pass; all 157 frontend tests and 9 documentation-validator fixtures pass. Documentation validation checks 22 documents, 367 relative links, 99 important source/tool paths and 8 owned SVGs in the recorded run.
 
-The owner reported AURA visual checking in the ATLAS request; this is **reported acceptance**, not independent browser/device/security/production proof. Cinema DNA's earlier pending browser checks remain pending. ATLAS's standalone assets were rendered/viewed; actual GitHub/browser rendering is UNVERIFIED because the Interceptor preflight reports no executable. Reference-component/poster rights and production services remain separate blockers. Concurrent root Neon work is preserved under explicit owner instruction and is not an ATLAS implementation or integration claim.
+The owner reported member app visual checking in the repository handover request; this is **reported acceptance**, not independent browser/device/security/production proof. Movie Preferences's earlier pending browser checks remain pending. repository handover's standalone assets were rendered/viewed; actual GitHub/browser rendering is UNVERIFIED because the Interceptor preflight reports no executable. Reference-component/poster rights and production services remain separate blockers. Concurrent root Neon work is preserved under explicit owner instruction and is not an repository handover implementation or integration claim.
 
 ## Post-merge documentation reconciliation
 
@@ -253,10 +238,46 @@ Owner-reported post-merge validation is retained as **157 frontend tests, zero f
 | Missing-artwork / GPU fallback source | PRESENT: GlassPanels keeps artwork mix at zero on failed load, HeroFallback plus hero-scene.css supplies a static background, onboarding Poster and app MovieCard render placeholders on image failure |
 | Fallback browser behavior / permitted artwork | Runtime appearance not retested; no permission-cleared curated image set established. Resolve assets/rights or accept the fallback experience explicitly before publication. |
 
-Samriddha Dey is included from incoming commit 2f0eb86. Original ATLAS, PRISM, Cinema DNA and AURA evidence is preserved with its original scope. Backend contracts/runtime acceptance, licensing, main-removal rationale and independent browser/device verification remain open.
+Samriddha Dey is included from incoming commit 2f0eb86. Original repository handover, authentication, Movie Preferences and member app evidence is preserved with its original scope. Backend contracts/runtime acceptance, licensing, main-removal rationale and independent browser/device verification remain open.
 
 ## Evidence required for future implementation completion
 
 For a frontend code milestone, record actual commands/results for `bun run typecheck`, `bun run build` and focused assertions against repository source. `bun run test` discovers the current suite in frontend/tests, now eleven files. Scope previous results by milestone/version; a scratch proposal passing tests does not prove that applied source passed.
 
 For visual/interaction work, separately record browser, viewport, motion-preference, keyboard/focus, error/loading, overflow and tall/mobile-keyboard checks and any available captures. A build or CSS keyframe is insufficient. For live authentication/domain work, add server-side identity/authorization, recovery, real QR approval and authoritative transition tests. Track licensing independently.
+
+## Plain naming and administrator dashboard (2026-12-13 IST)
+
+Source and documentation use ordinary names for current folders, components, routes, CSS selectors, Java packages and test files. The former project labels are listed in [Naming](NAMING.md). The Super Admin dashboard is under `frontend/src/features/admin/`; it has overview, administrator invitation, security and audit sections, with activity counts drawn from server audit events. The backend does not list existing administrator accounts, and the UI reports that gap instead of inventing rows or analytics.
+
+The existing Super Admin/Moderator sign-in choices and forms were left unchanged. The dashboard uses the SHIORI dark, gray, amber and cyan colors. Historical migration/table identifiers, legacy configuration aliases and the saved development preference key remain unchanged for compatibility; no database schema was renamed.
+
+Checks for this naming cleanup: `bun run docs:check` PASS (36 documents, 634 local links, 169 inventoried sources, 10 SVG assets); `bun run typecheck` PASS; `bun run build` PASS (Vite 7.3.8, 264 modules). The build reports React Router's existing ignored `use client` directive as a nonfatal bundler warning. No test suite was run. Browser appearance, responsive layout, motion and keyboard behavior remain UNVERIFIED until checked in the running application.
+
+## Feature terminology standardization (2026-12-14 IST)
+
+Updated current frontend labels and active product/engineering documentation to the approved vocabulary in [Naming](NAMING.md). Source checks found no former feature names in rendered frontend copy; two remaining test matches intentionally assert that old labels do not render. Other retained matches are the mapping itself, compatibility identifiers, exact third-party attribution and dated milestone evidence. Component names, filenames, selectors, routes, API contracts, storage keys, packages and schema were preserved by this terminology pass. No visual design, authentication/security behavior or product rules were changed. Browser appearance and interaction acceptance remain UNVERIFIED.
+
+| Check | Actual result / limitation |
+|---|---|
+| `bun --no-env-file run typecheck` in `frontend/` | PASS; no TypeScript diagnostics. |
+| `bun --no-env-file run test` in `frontend/` | FAIL: 192 pass, 25 fail and one module error across 20 files / 6,214 assertions. Failures outside the terminology edits: 24 attempts to assign read-only `globalThis` properties, one `AdminDashboard is not defined` in a lifecycle harness, and one stale `navigation` import. The changed terminology assertions for navigation/utility names, Cinema Arena names, User Preferences and Administrator Authentication passed. No test was weakened or unrelated functionality changed. |
+| `bun --no-env-file run build` in `frontend/` | PASS; Vite 7.3.8 built 264 modules. React Router's ignored `use client` directive remains a nonfatal warning. |
+| `bun --no-env-file run docs:check` at repository root | PASS: 36 documents, 638 local links, 169 inventoried sources and 10 SVG assets. |
+| `bun --no-env-file run docs:test` at repository root | PASS: 9 tests, 17 assertions. |
+| `git diff --check` | PASS. No staging, commit, push, merge or branch change was performed. |
+
+## Frontend/admin merge integration (2026-12-14 IST)
+
+This merge joins the existing member auth backend to the frontend/Admin naming update. Member registration, login, server session, CSRF, logout, terms behavior and V1–V5 remain unchanged. The administrator interface now has one `frontend/src/features/admin/` implementation; member QR login remains retired while administrator TOTP enrollment QR remains. Login returns 204, and test/profile configuration uses the current `shiori.admin.*` property names.
+
+| Check | Evidence / limitation |
+|---|---|
+| Backend regression | `mvn -B -o -f backend/pom.xml clean test` with explicitly named disposable loopback PostgreSQL databases: 61 tests, 0 failures, 0 errors, 0 skips. PostgreSQL 18.7 was used; Neon was not accessed. |
+| Frontend regression | In `frontend/`, `bun run typecheck`, `bun test`, and `bun run build` pass; 283 tests / 15,795 assertions. Vite reports the existing ignored React Router `use client` directive as a nonfatal warning. |
+| Documentation | Root `bun run docs:check` passes (36 documents, 644 local links, 190 important sources, 10 SVGs); `bun run docs:test` passes (9 tests / 17 assertions). |
+| Migration integrity | SHA-256 for V1–V5 exactly matches commit `1b3ae53`; no migration changes were made. |
+| Browser integration | UNVERIFIED: browser access host returned unavailable. Local backend and Vite started, but no browser session could be opened. Automated real-HTTP persistence/session tests passed; they are not browser evidence. |
+| Runtime scope | Both local servers use the isolated loopback PostgreSQL test database and development terms fixture. No Neon or production service was accessed. Development preview route source is guarded by `import.meta.env.DEV`; production bundle check remains source/build evidence, not a browser route attempt. |
+
+The historical browser 403 is not declared fixed. Manual browser verification, with the local backend and Vite running, is: open `http://127.0.0.1:5173/register`; use a disposable name/email/password, accept the clearly labelled development terms fixture and submit; then open `/login`, sign in with the same credentials and verify the browser reaches `/onboarding` and `/api/auth/me` reports that account's real ID with `onboardingComplete:false`. Independently open `/dev/onboarding`, `/dev/app/home`, `/dev/app/discover` and `/dev/preview` to check the development-only previews. Logout is covered by the isolated real-HTTP integration test; the authenticated dashboard journey still requires a persisted account with onboarding complete, which this merge does not implement. After testing, stop the local Spring/Vite/PostgreSQL processes; no shared database is involved.

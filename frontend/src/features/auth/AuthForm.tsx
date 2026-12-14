@@ -12,7 +12,7 @@ import {
   resumeMemberSession,
   publicAuthError,
 } from "./auth.service";
-import type { AuthDraft, AuthFormMode } from "./auth.types";
+import type { AuthDraft, MemberAuthFormMode } from "./auth.types";
 import type { FieldErrors } from "./auth.validation";
 import {
   DEFAULT_PASSWORD_POLICY,
@@ -22,7 +22,7 @@ import {
 } from "./auth.validation";
 
 interface FormProps {
-  mode: AuthFormMode;
+  mode: MemberAuthFormMode;
   active: boolean;
   draft: AuthDraft;
   onDraftChange: (patch: Partial<AuthDraft>) => void;
@@ -32,14 +32,12 @@ interface FormProps {
   preview?: boolean;
   previewFeedback?: "pending" | "long-error" | null;
 }
-
 interface FieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   name: string;
   error?: string | undefined;
   secret?: boolean;
 }
-
 function Field({
   label,
   name,
@@ -123,7 +121,6 @@ export function AuthForm({
   const passkeyButton = useRef<HTMLButtonElement>(null);
   const touched = useRef(new Set<string>());
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [mfaChallenge, setMfaChallenge] = useState<string | null>(null);
   const [termsVersion, setTermsVersion] = useState<string | null>(null);
   const [termsNotice, setTermsNotice] = useState<string | null>(null);
   const [termsLoading, setTermsLoading] = useState(false);
@@ -170,7 +167,6 @@ export function AuthForm({
 
 
   const newPassword = mode === "signup" || mode === "reset";
-  const isAdmin = mode === "admin";
 
   function currentErrors(): FieldErrors {
     return form.current
@@ -342,99 +338,7 @@ export function AuthForm({
           return "Password updated. Sign in with your new password.";
         }
 
-        const result = await adapter.adminSignIn(
-          {
-            email: text(data, "email").trim(),
-            password: text(data, "password"),
-          },
-          signal,
-        );
-
-        if (signal.aborted) return;
-
-        if (result.next === "mfa") {
-          if (!result.challengeId) {
-            throw new AuthProblem("Your security check could not be started.");
-          }
-
-          setMfaChallenge(result.challengeId);
-          return;
-        }
-
-        if (result.next !== "session") {
-          throw new AuthProblem(
-            "Administrator sign-in could not be confirmed.",
-          );
-        }
-
-        await finishAuthentication("admin", signal);
     });
-  }
-
-  if (isAdmin && mfaChallenge) {
-    const canContinue = Boolean(getAuthAdapter()?.continueAdminMfa);
-
-    return (
-      <section className="prism-mfa" aria-label="Administrator verification">
-        <p role="status">
-          An additional security check is required. Access remains locked until
-          it is completed.
-        </p>
-
-        <button
-          type="button"
-          className="prism-submit"
-          disabled={!canContinue || pending}
-          onClick={() => {
-            void action.run(async (signal) => {
-              const adapter = requireAuthAdapter();
-
-              if (!adapter.continueAdminMfa) {
-                throw new AuthProblem(
-                  "Additional verification is currently unavailable.",
-                );
-              }
-
-              await adapter.continueAdminMfa(mfaChallenge, signal);
-
-              await finishAuthentication("admin", signal);
-            });
-          }}
-        >
-          {pending ? "Verifying…" : "Continue verification"}
-        </button>
-
-        {!canContinue && (
-          <p className="prism-help">
-            Additional verification is currently unavailable. Contact your
-            administrator.
-          </p>
-        )}
-
-        <button
-          type="button"
-          className="prism-text-button"
-          disabled={pending}
-          onClick={() => {
-            setMfaChallenge(null);
-            action.clearNotice();
-          }}
-        >
-          Back to administrator sign-in
-        </button>
-
-        <Notice
-          notice={
-            import.meta.env.DEV && preview && previewFeedback === "long-error"
-              ? {
-                  kind: "error",
-                  text: "Preview only: this deliberately long validation message checks wrapping and reachability at browser zoom and on small screens. No account request was sent. Please review your details and try again after checking your connection.",
-                }
-              : action.notice
-          }
-        />
-      </section>
-    );
   }
 
   const submitLabel = {
@@ -442,7 +346,6 @@ export function AuthForm({
     signup: "Create account",
     forgot: "Send reset instructions",
     reset: "Update password",
-    admin: "Sign in as administrator",
   }[mode];
 
 
@@ -498,12 +401,12 @@ export function AuthForm({
             </>
           )}
 
-          {(mode === "signup" || mode === "forgot" || isAdmin) && (
+          {(mode === "signup" || mode === "forgot") && (
             <Field
-              label={isAdmin ? "Administrator email" : "Email address"}
+              label="Email address"
               name="email"
               type="email"
-              autoComplete={isAdmin ? "username" : "email"}
+              autoComplete="email"
               autoCapitalize="none"
               spellCheck={false}
               required
@@ -674,8 +577,4 @@ export function AuthForm({
       )}
     </>
   );
-}
-
-export function AdminAuthForm(props: Omit<FormProps, "mode">) {
-  return <AuthForm {...props} mode="admin" />;
 }

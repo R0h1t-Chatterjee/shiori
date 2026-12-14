@@ -140,7 +140,7 @@ function makeAuthAdapter(
     destinations: {
       memberOnboarding: "/onboarding",
       memberDashboard: "/app/home",
-      adminDashboard: "/admin/control-room",
+      adminDashboard: "/admin/dashboard",
     },
     termsUrl: "/terms",
   };

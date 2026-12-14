@@ -143,15 +143,15 @@ R03 completes the frontend native WebAuthn passkey authentication engineering an
   - [frontend/src/features/auth/auth.service.ts](frontend/src/features/auth/auth.service.ts)
   - [frontend/src/features/auth/AuthDialog.tsx](frontend/src/features/auth/AuthDialog.tsx)
   - [frontend/src/features/auth/AuthForm.tsx](frontend/src/features/auth/AuthForm.tsx)
-  - [frontend/src/pages/public/EclipsePreview.tsx](frontend/src/pages/public/EclipsePreview.tsx)
+  - [frontend/src/pages/public/DevelopmentPreview.tsx](frontend/src/pages/public/DevelopmentPreview.tsx)
   - [frontend/src/styles/auth.css](frontend/src/styles/auth.css)
 - Removed obsolete application source:
   - `frontend/src/features/auth/QrSignIn.tsx` (deleted after full consumer audit)
 - Modified tests:
   - [frontend/tests/passkey.test.ts](frontend/tests/passkey.test.ts)
   - [frontend/tests/passkey-lifecycle.test.ts](frontend/tests/passkey-lifecycle.test.ts)
-  - [frontend/tests/eclipse.test.tsx](frontend/tests/eclipse.test.tsx)
-  - [frontend/tests/eclipse.lifecycle.test.ts](frontend/tests/eclipse.lifecycle.test.ts)
+  - [frontend/tests/development-preview.test.tsx](frontend/tests/development-preview.test.tsx)
+  - [frontend/tests/development-preview.lifecycle.test.ts](frontend/tests/development-preview.lifecycle.test.ts)
   - [frontend/tests/r03-layout-motion.test.tsx](frontend/tests/r03-layout-motion.test.tsx)
   - [frontend/tests/onboarding.persistence.test.ts](frontend/tests/onboarding.persistence.test.ts)
 - Modified documentation:
@@ -209,8 +209,8 @@ R03 completes the frontend native WebAuthn passkey authentication engineering an
 
 ### Removed or retained obsolete QR code
 
-- **Removed**: `frontend/src/features/auth/QrSignIn.tsx`, `QrStatus`, `QrChallenge`, `QrUpdate`, `AuthAdapter.qr`, `AuthView` `"qr"` variant (replaced by `"passkey"`), `onQr` / `qrOpen` props/state in `AuthDialog.tsx` / `AuthForm.tsx`, `.prism-qr*` / `.prism-code*` / `.prism-scan-line` / `.prism-phone-stamp` / `.prism-confirmed-stamp` / `.prism-countdown` / `.prism-demo-pattern` / `.prism-demo-label` / `@keyframes prism-scan` CSS rules, and the `QrSignInPreview` fixture (migrated to `PasskeyPanel` preview assertion in `eclipse.test.tsx`).
-- **Retained (authorized & distinct)**: SENTINEL's local authenticator TOTP enrollment QR (`<svg className="sentinel-enrollment-qr">` in `SentinelAuth.tsx`), `.prism-eyebrow` (used by `ControlRoom.tsx`), `.prism-demo-controls` (used by `AuthDialog.tsx` DEV controls), and `AuthAdapter.adminSignIn` / `continueAdminMfa` compatibility fields.
+- **Removed**: `frontend/src/features/auth/QrSignIn.tsx`, `QrStatus`, `QrChallenge`, `QrUpdate`, `AuthAdapter.qr`, `AuthView` `"qr"` variant (replaced by `"passkey"`), `onQr` / `qrOpen` props/state in `AuthDialog.tsx` / `AuthForm.tsx`, `.prism-qr*` / `.prism-code*` / `.prism-scan-line` / `.prism-phone-stamp` / `.prism-confirmed-stamp` / `.prism-countdown` / `.prism-demo-pattern` / `.prism-demo-label` / `@keyframes prism-scan` CSS rules, and the `QrSignInPreview` fixture (migrated to `PasskeyPanel` preview assertion in `development-preview.test.tsx`).
+- **Retained (authorized & distinct)**: administrator local authenticator TOTP enrollment QR (`<svg className="sentinel-enrollment-qr">` in `frontend/src/features/admin/AdminAuth.tsx`), `.prism-eyebrow` (used by `AdminDashboard.tsx`), `.prism-demo-controls` (used by `AuthDialog.tsx` DEV controls), and dormant `AuthAdapter.adminSignIn` / `continueAdminMfa` compatibility fields.
 
 ### Proposed backend contracts (NOT implemented)
 
@@ -378,7 +378,7 @@ Login fields are email (`type=email`, `autocomplete=username`) and password (`au
 
 Proposed, not implemented: `POST /api/auth/register` with `{fullName,email,password,acceptedTermsVersion}` → `202 {status:"verification_pending"}`; `POST /api/auth/login` with `{email,password}` → acknowledgement followed by a server session query. The actual backend currently uses `{username,email,password}` and `{usernameOrEmail,password}`. Backend agreement must settle account verification, CSRF/session cookie policy and safe errors before an adapter can use these proposals. Potential schema changes include a full-name column, immutable internal user ID, unique normalized email and versioned terms acceptance; inspect the existing schema and agree migrations rather than assuming these are absent.
 
-Files changed for member refinement: `frontend/src/features/auth/AuthForm.tsx` (fields, payload, cleanup); `auth.validation.ts` (email and password validation); `auth.types.ts` (registration input); `frontend/tests/prism-member.test.ts` (new boundary and async tests); `frontend/tests/eclipse.test.tsx` and `frontend/tests/r03-layout-motion.test.tsx` (updated field expectations); `ISA.md` and this report (scope and evidence). Other dirty files include previous SENTINEL changes and are preserved.
+Files changed for member refinement: `frontend/src/features/auth/AuthForm.tsx` (fields, payload, cleanup); `auth.validation.ts` (email and password validation); `auth.types.ts` (registration input); `frontend/tests/prism-member.test.ts` (new boundary and async tests); `frontend/tests/development-preview.test.tsx` and `frontend/tests/r03-layout-motion.test.tsx` (updated field expectations); `ISA.md` and this report (scope and evidence). The current integrated API contract and evidence are maintained in [docs/API-CONTRACTS.md](docs/API-CONTRACTS.md) and [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
 
 Verification: Bun typecheck, 232 tests / 7,395 assertions and Vite production build pass. Dedicated tests cover seven/eight characters, UTF-8 byte limits, absent phone, invalid email, empty name, terms, confirmation, short login password, unconfigured adapter, duplicate suppression, cancellation and stale server-session response. Handler doubles do not prove browser autofill, keyboard behavior, layout or device rendering. The existing nine unrelated documentation-check failures reproduce at committed HEAD.
 
@@ -424,7 +424,7 @@ Administrator: category hint + exact case-sensitive administrator ID + password 
 
 The following payloads are design proposals for team approval, not existing endpoints: `POST /api/auth/register` `{fullName,email,password,acceptedTermsVersion,phoneE164?}` → `202 {status:"verification_pending"}`; `POST /api/auth/login` `{identifier,password}` → generic acknowledgement followed by `GET /api/auth/me`; recovery request `{email}` → generic `202`, reset `{token,newPassword}` → generic acknowledgement. The current backend actually uses `{username,email,password}` for registration and `{usernameOrEmail,password}` for login. Exact status, error, CSRF and field semantics require agreement before implementing an adapter.
 
-Proposed persistence requires a display name, normalized unique verified email, email-verification state, optional phone plus ownership-verification state, terms version/acceptance time, hashed expiring single-use verification/reset challenges and session revocation metadata. These are requirements to review, not migrations. Google needs backend-owned authorization state, nonce, PKCE, callback and explicit safe account linking. QR needs random expiring single-use server challenges, explicit approval from an authenticated device, polling/cancel operations and a newly verified browser session. Cookie-authenticated mutations require CSRF protection, session rotation and secure cookie configuration. Existing SENTINEL contracts and operational instructions are in [docs/SENTINEL.md](docs/SENTINEL.md).
+Proposed persistence requires a display name, normalized unique verified email, email-verification state, optional phone plus ownership-verification state, terms version/acceptance time, hashed expiring single-use verification/reset challenges and session revocation metadata. These are requirements to review, not migrations. Google needs backend-owned authorization state, nonce, PKCE, callback and explicit safe account linking. The retired member QR proposal required random expiring single-use server challenges, explicit approval from an authenticated device, polling/cancel operations and a newly verified browser session; it is not the current passkey transport. Cookie-authenticated mutations require CSRF protection, session rotation and secure cookie configuration. Current administrator contracts and operator instructions are in [docs/ADMIN-SECURITY.md](docs/ADMIN-SECURITY.md).
 
 Recommended backend order: agree identity and terms semantics; implement email verification and secure sessions; implement reset and delivery; connect the member adapter; implement OAuth and safe linking; then implement verified-phone and QR approval flows. No endpoint, schema or deployment was changed here.
 

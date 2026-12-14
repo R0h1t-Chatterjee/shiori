@@ -19,7 +19,7 @@ export default function MovieDetails({
     region = preferences?.region ?? "IN",
     actions = useMovieActions(id);
   const detail = useCatalogResource<CatalogMovie | null>(
-    `aura-detail-${id}`,
+    `member-detail-${id}`,
     null,
     (c, signal) => c.movie(id, signal),
   );
@@ -28,7 +28,7 @@ export default function MovieDetails({
     availability: MovieAvailability | null;
     errors: string[];
   }>(
-    `aura-extra-${id}-${region}`,
+    `member-extra-${id}-${region}`,
     { videos: [], availability: null, errors: [] },
     async (c, signal) => {
       const [v, p] = await Promise.allSettled([
@@ -70,7 +70,7 @@ export default function MovieDetails({
         <>
           {detail.data.backdropUrl && (
             <img
-              className="aura-detail-backdrop"
+              className="member-detail-backdrop"
               src={detail.data.backdropUrl}
               alt=""
               width="1280"
@@ -81,7 +81,7 @@ export default function MovieDetails({
               }}
             />
           )}
-          <p className="aura-muted">
+          <p className="member-muted">
             {detail.data.year}
             {detail.data.runtime ? ` · ${detail.data.runtime} min` : ""}
             {detail.data.language
@@ -92,12 +92,12 @@ export default function MovieDetails({
             {detail.data.overview ||
               "A synopsis is not available for this movie."}
           </p>
-          <div className="aura-personal-actions">
+          <div className="member-personal-actions">
             {(["like", "dislike", "wishlist", "watched"] as const).map(
               (action) => (
                 <button
                   type="button"
-                  className="aura-subtle-button"
+                  className="member-subtle-button"
                   key={action}
                   disabled={!actions.available || actions.pending}
                   aria-pressed={!!actions.value[action]}
@@ -117,7 +117,7 @@ export default function MovieDetails({
               Remind · pending
             </button>
           </div>
-          <p className="aura-small" role="status">
+          <p className="member-small" role="status">
             {actions.error ||
               (actions.pending
                 ? "Waiting for server acknowledgement…"
@@ -139,7 +139,7 @@ export default function MovieDetails({
               ))}
               {extras.data.videos.slice(0, 2).map((v) => (
                 <a
-                  className="aura-text-link"
+                  className="member-text-link"
                   key={v.url}
                   href={v.url}
                   target="_blank"
@@ -150,14 +150,14 @@ export default function MovieDetails({
                 </a>
               ))}
               {!extras.data.videos.length && (
-                <p className="aura-muted">
+                <p className="member-muted">
                   No trailer is available from the catalogue.
                 </p>
               )}
             </>
           )}
           <h3>Where to watch · {region}</h3>
-          <p className="aura-small">
+          <p className="member-small">
             Availability data by JustWatch via TMDB. Listings can change; SHIORI
             does not host or stream movies.
           </p>
@@ -178,7 +178,7 @@ export default function MovieDetails({
               )}
               {extras.data.availability.link ? (
                 <a
-                  className="aura-text-link"
+                  className="member-text-link"
                   href={extras.data.availability.link}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -186,14 +186,14 @@ export default function MovieDetails({
                   Check current availability on TMDB ↗
                 </a>
               ) : (
-                <p className="aura-muted">
+                <p className="member-muted">
                   No regional availability link is listed.
                 </p>
               )}
             </>
           ) : (
             !extras.loading && (
-              <p className="aura-muted">
+              <p className="member-muted">
                 Regional availability is unavailable.
               </p>
             )

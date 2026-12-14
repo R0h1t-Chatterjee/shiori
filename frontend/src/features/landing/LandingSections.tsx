@@ -8,26 +8,26 @@ import "../../styles/landing-sections.css";
 const WORKFLOW = [
   {
     title: "Build your taste.",
-    copy: "Bring your preferences and viewing history into a personal cinema profile.",
+    copy: "Set your User Preferences and bring your viewing history into your User Dashboard.",
   },
   {
     title: "Shape the shortlist.",
-    copy: "Combine member nominations with AI Fusion suggestions, resolve bans and freeze the deck.",
+    copy: "Combine manual nominations with AI Fusion suggestions, use Request Ban when needed and freeze the shortlist.",
   },
   {
     title: "Vote privately.",
-    copy: "Choose YES, MAYBE or NO, mark your strongest picks and confirm your ballot with Vote Lock.",
+    copy: "Choose YES, MAYBE or NO, select Priority Picks and confirm your ballot with Vote Lock.",
   },
   {
     title: "Choose together.",
-    copy: "Move through the collective result, Final Cut or repair when needed, then plan where to watch.",
+    copy: "Complete Decision Conclusion, use Final Cut when required, confirm the collective winner and plan movie night.",
   },
 ];
 
 const FEATURES = [
   {
-    title: "Cinema Fingerprint",
-    copy: "A personal starting point built around your movie preferences and viewing history.",
+    title: "User Preferences",
+    copy: "A personal starting point built around User Preferences and viewing history.",
   },
   {
     title: "AI Fusion",
@@ -42,8 +42,8 @@ const FEATURES = [
     copy: "Make your own choice before group pressure gets a chance to make it for you.",
   },
   {
-    title: "Consensus Repair",
-    copy: "Explore alternatives when a voting round produces no accepted movie, with No Match as an honest possible outcome.",
+    title: "Decision Conclusion",
+    copy: "Evaluate the collective result and explore alternatives when a voting round produces no accepted movie, with No Match as an honest possible outcome.",
   },
   {
     title: "Regional availability",
@@ -60,7 +60,7 @@ const FAQS = [
   {
     question: "Can other members see my individual votes?",
     answer:
-      "Individual ballots remain private during active Arena voting. Each member can choose YES, MAYBE or NO independently.",
+      "Individual ballots remain private during active Cinema Arena voting. Each member can choose YES, MAYBE or NO independently.",
   },
   {
     question: "What does Vote Lock do?",
@@ -75,15 +75,15 @@ const FAQS = [
   {
     question: "What if the group cannot agree?",
     answer:
-      "A round with no accepted movies can enter a limited repair process with alternative recommendations. If consensus still cannot be reached, the session can end with No Match.",
+      "A round with no accepted movies can enter Decision Conclusion and a limited alternative flow. If consensus still cannot be reached, the session can end with No Match.",
   },
   {
-    question: "Does liking a movie change my Arena vote?",
+    question: "Does liking a movie change my Cinema Arena vote?",
     answer:
-      "No. Personal Like, Dislike, Wishlist and Watched actions remain independent of Arena ballots.",
+      "No. Personal Like, Dislike, Wishlist and Watched actions remain independent of Cinema Arena ballots.",
   },
   {
-    question: "Is this Arena demonstration a live room?",
+    question: "Is this Cinema Arena demonstration a live room?",
     answer:
       "No. It uses local sample data, simulated members and scripted outcome examples. It does not create accounts, contact a room backend or calculate authoritative movie results.",
   },
@@ -349,7 +349,7 @@ export function LandingFooter() {
             </h2>
           </div>
 
-          <PaneButton href="#cinema-arena">Try the Arena preview</PaneButton>
+          <PaneButton href="#cinema-arena">Try the Cinema Arena preview</PaneButton>
         </div>
 
         <div className="landing-footer-bottom">

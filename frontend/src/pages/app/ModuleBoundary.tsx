@@ -12,17 +12,17 @@ export default function ModuleBoundary() {
     item = appNavigation.find((entry) => entry.id === module);
   if (!item || module === "home")
     return (
-      <section className="aura-module-boundary">
+      <section className="member-module-boundary">
         <h1>That application page isn’t here.</h1>
         <Link to={appPath(preview, "home")}>Return Home</Link>
       </section>
     );
   return (
-    <section className="aura-module-boundary">
+    <section className="member-module-boundary">
       <OpticalGlass material="smoked">
-        <div className="aura-module-inner">
+        <div className="member-module-inner">
           <AppIcon name={item.icon} />
-          <p className="aura-eyebrow">Your next chapter</p>
+          <p className="member-eyebrow">Your next chapter</p>
           <h1>{item.name}</h1>
           <p>
             {module === "arena"
@@ -35,14 +35,14 @@ export default function ModuleBoundary() {
                     ? "Your cinema, shared with your people. Friends and social activity are not connected yet."
                     : "A wider world of cinema is ahead. Use global search to explore real catalogue titles while Discover is prepared."}
           </p>
-          <div className="aura-boundary-actions">
-            <Link className="aura-primary-button" to={appPath(preview, "home")}>
+          <div className="member-boundary-actions">
+            <Link className="member-primary-button" to={appPath(preview, "home")}>
               Return Home
             </Link>
             {module === "discover" && (
               <button
                 type="button"
-                className="aura-subtle-button"
+                className="member-subtle-button"
                 onClick={() => openUtility("search")}
               >
                 Search movies

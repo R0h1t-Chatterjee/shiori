@@ -2,9 +2,9 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
-import { needsPhoneRegion, observeAuthSize } from "../src/features/auth/auth.motion";
+import { observeAuthSize } from "../src/features/auth/auth.motion";
 import { AuthForm } from "../src/features/auth/AuthForm";
-import { createPhantomCaption } from "../src/features/landing/phantom/phantomCaption";
+import { createPosterCaption } from "../src/features/landing/poster-gallery/posterCaption";
 
 function geometryHarness() {
   const saved = new Map(["ResizeObserver", "requestAnimationFrame", "cancelAnimationFrame", "document", "getComputedStyle"].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
@@ -91,16 +91,20 @@ describe("R03 auth sizing and phone disclosure", () => {
       else Reflect.deleteProperty(globalThis, "window");
     }
   });
-  test("member sign-in presents an email field without phone controls", () => {
-    for (const value of ["", " person@example.com", "a", "123@example.com"]) expect(needsPhoneRegion(value)).toBe(false);
-    for (const value of ["+44", "9876543210", " (212) 555-1212"]) expect(needsPhoneRegion(value)).toBe(true);
-    const props = { mode: "signin" as const, active: true, onDraftChange() {}, onForgot() {}, onPasskey() {} };
-    const draft = { fullName: "", email: "", identifier: "person@example.com", phone: "", country: "IN" as const };
-    const email = renderToStaticMarkup(<AuthForm {...props} draft={draft} />);
-    const phone = renderToStaticMarkup(<AuthForm {...props} draft={{ ...draft, identifier: "9876543210" }} />);
-    expect(email).not.toContain('class="prism-phone-region"');
-    expect(phone).not.toContain('class="prism-phone-region"');
-    expect(email).toContain('name="identifier"');
+  test("member forms keep email login and the approved username-free, phone-optional registration contract", () => {
+    const props = { active: true, onDraftChange() {}, onForgot() {}, onPasskey() {} };
+    const draft = { fullName: "", email: "person@example.com", identifier: "person@example.com", phone: "", country: "IN" as const };
+    const signin = renderToStaticMarkup(<AuthForm {...props} mode="signin" draft={draft} />);
+    const signup = renderToStaticMarkup(<AuthForm {...props} mode="signup" draft={draft} />);
+    expect(signin).toContain('name="identifier"');
+    expect(signin).toContain('type="email"');
+    expect(signin).not.toContain('name="phone"');
+    expect(signup).toContain('name="fullName"');
+    expect(signup).toContain('name="email"');
+    expect(signup).toContain('name="confirmation"');
+    expect(signup).toContain('name="terms"');
+    expect(signup).not.toContain('name="username"');
+    expect(signup).not.toContain('name="phone"');
   });
   test("resize starts at previous natural height, coalesces, restores auto sizing and cancels on interruption", () => {
     const h = geometryHarness();
@@ -140,7 +144,7 @@ describe("R03 focused caption expansion", () => {
       const caption = new h.Box(), box = new h.Box(), text = new h.Box(), toggle = new h.Box(), title = new h.Box();
       let completed = 0;
       text.offsetHeight = 17;
-      const controller = createPhantomCaption({ caption, box, text, toggle, title } as any, "Full real description", false, () => completed++, "A real title");
+      const controller = createPosterCaption({ caption, box, text, toggle, title } as any, "Full real description", false, () => completed++, "A real title");
       const full = box.children[0]!, fullTitle = caption.children[0]!;
       full.offsetHeight = 34; fullTitle.offsetHeight = 17;
       h.notify(); h.flush();
@@ -182,7 +186,7 @@ describe("R03 focused caption expansion", () => {
     const h = geometryHarness();
     try {
       const caption = new h.Box(), box = new h.Box(), text = new h.Box(), toggle = new h.Box(), title = new h.Box();
-      const c = createPhantomCaption({ caption, box, text, toggle, title } as any, "word".repeat(500), true, () => {});
+      const c = createPosterCaption({ caption, box, text, toggle, title } as any, "word".repeat(500), true, () => {});
       box.children[0]!.offsetHeight = 500; text.offsetHeight = 85;
       h.notify(); h.flush();
       expect(toggle.hidden).toBe(false);
@@ -191,8 +195,8 @@ describe("R03 focused caption expansion", () => {
     } finally { h.restore(); }
   });
   test("CSS gives normal captions safe wrapping and reserves scrolling for deliberate expansion", () => {
-    const css = readFileSync(new URL("../src/features/landing/phantom/PhantomGallery.styles.css", import.meta.url), "utf8");
-    const normal = css.match(/\.phantom-caption\s*\{([^}]+)\}/)![1]!;
+    const css = readFileSync(new URL("../src/features/landing/poster-gallery/poster-gallery.css", import.meta.url), "utf8");
+    const normal = css.match(/\.poster-caption\s*\{([^}]+)\}/)![1]!;
     expect(normal).toContain("min-width: 0");
     expect(normal).toContain("white-space: normal");
     expect(normal).toContain("overflow-wrap: anywhere");
